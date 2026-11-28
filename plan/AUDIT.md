@@ -30,6 +30,22 @@
 
 ## Done
 
+### [x] [user-issue #152] [HIGH] heartbeat: march realized cadence below 40% — closed 2026-11-28, same owner call as #149/#145/#144/#143/#139/#137/#132/#131/#130/#129/#127/#96/#91
+- category: external-issue
+- resolution: recurrence confirmed (`templates/scripts/cloud/cadence.mjs
+  realized` against `gh run list --workflow march --event
+  schedule -L 1000` this tick: 8 of 24 promised slots in 72h,
+  33%), the same reading #149 (2026-11-28) made earlier the same
+  day. No new lever exists beyond what #96/#127/#129/#130/#131/
+  #132/#137/#139/#143/#144/#145/#149 already settled: the
+  owner's cron, every 3 hours at `:17`, off the busy top of the
+  hour, keeps delivering under 40% of the promised slots on
+  purpose because chained ticks, not the cron, carry the
+  throughput. The fix is already in flight:
+  `plan/79-cadence-alarm-acknowledged-tradeoff.md` is
+  auto-promoted and Held, veto window open until 2026-11-30
+  (#151). Closed with a comment pointing at #149 and spec 79.
+
 ### [x] [user-issue #149] [HIGH] heartbeat: march realized cadence below 40% — closed 2026-11-28, same owner call as #145/#144/#143/#139/#137/#132/#131/#130/#129/#127/#96/#91
 - category: external-issue
 - resolution: recurrence confirmed (`templates/scripts/cloud/cadence.mjs
