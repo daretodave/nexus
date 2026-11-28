@@ -1,7 +1,7 @@
 # Kit audit
 
-> Last pass: 2026-11-27
-> Pass count: 139
+> Last pass: 2026-11-28
+> Pass count: 140
 > Bias: none
 
 ## Pending
@@ -29,6 +29,32 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [MED, 4.0] /onboarding/welcome @ mobile (plain-folder) — the stepper's current-step star floats disconnected from its own "Next" label — this commit
+- category: ui-comprehension
+- impact: 5, ease: 8
+- evidence: `walk-45750701422`,
+  plain-folder--mobile--onboarding-welcome.png (reproduced this
+  tick with fleet-to-tug: the mobile breakpoint
+  (`packages/cli/src/styles/nexus.css:916-919`) hides every step
+  but the current one, which renders as a centered column (star
+  above label) — sitting apart from the "1 of 8 · Next:
+  Permissions" text with no visual tie to it.
+- fix: `.stp.is-current` now switches to a row layout inside the
+  existing `max-width: 760px` block (`packages/cli/src/styles/
+  nexus.css`, mirrored into `packages/cli/design/handoff/
+  nexus.css`), so the star sits inline beside its own label on
+  the same line as the count/next text instead of floating
+  below it. Verified: a fresh mobile walk on `/onboarding/
+  welcome` shows the star and label reading as one line; `npm
+  --prefix packages/cli test` — 1019/1058 pass, the same 38
+  pre-existing sandbox-artifact failures
+  (`safe.bareRepository=explicit`) plus one more
+  (`token-term.test.mjs`'s "nexus.css is byte-identical to
+  HEAD") that checks for an uncommitted diff against `HEAD` and
+  self-resolves once this commit lands.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #153
 
 ### [x] [user-issue #152] [HIGH] heartbeat: march realized cadence below 40% — closed 2026-11-28, same owner call as #149/#145/#144/#143/#139/#137/#132/#131/#130/#129/#127/#96/#91
 - category: external-issue

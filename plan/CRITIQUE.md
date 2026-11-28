@@ -38,26 +38,17 @@
   e.g. "(chunks and verbs explained in What you get, below)."
 - source: dry-run
 
-### [ ] [LOW] /onboarding/welcome @ mobile (plain-folder) — the stepper's current-step star floats disconnected from its own "Next" label
-- category: ui-comprehension
-- observation: on mobile the full step rail collapses to the
-  "1 of 8 · Next: Permissions" text plus a single current-step
-  star ("Welcome") — but the star sits off to the side with no
-  connecting line or visual tie to the text beside it, reading
-  as an orphaned element on the first screen a new user meets.
-  Reproduces identically across all three scenarios.
-- evidence: plain-folder--mobile--onboarding-welcome.png (same
-  in cloud-token--mobile--onboarding-welcome.png and
-  fleet-to-tug--mobile--onboarding-welcome.png); walk-45750701422;
-  `Stepper` in packages/cli/src/ui/feedback.jsx:12-31; mobile
-  rule at packages/cli/src/styles/nexus.css:916
-- suggested fix: in the mobile breakpoint
-  (packages/cli/src/styles/nexus.css:916), either connect the
-  current-step star to the `.stp-count`/`.stp-next` text with a
-  line, or hide the lone star on mobile and keep only the text.
-- source: walk
-
 ## Done
+
+### [x] [LOW] /onboarding/welcome @ mobile (plain-folder) — the stepper's current-step star floats disconnected from its own "Next" label — this commit
+- category: ui-comprehension
+- resolution: `.stp.is-current` now lays out as a row inside the
+  mobile breakpoint (`packages/cli/src/styles/nexus.css:916-921`,
+  mirrored into `packages/cli/design/handoff/nexus.css`), so the
+  star sits inline beside its own label on the same line as the
+  "1 of 8 · Next: Permissions" text instead of floating below it
+  as a separate column.
+- source: walk
 
 ### [x] [LOW] README.md:146-149 vs playbooks/new-project.md:633-637 — the "what landed" checklist omits package.json, which step 6 creates from scratch — this commit
 - category: instruction-drift

@@ -917,6 +917,8 @@ textarea.field { resize: none; }
   .stp-lines, .stp:not(.is-current) { display: none; }
   .stp-count { display: block; }
   .stp-next { display: inline; }
+  .stp.is-current { flex-direction: row; width: auto; align-items: center; gap: 6px; margin-left: 8px; }
+  .stp.is-current .stp-star { margin-top: 0; }
   .pboard { grid-template-columns: 1fr; }
 }
 
