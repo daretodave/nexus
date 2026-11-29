@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-11-27
-> Pass count: 41
+> Last pass: 2026-11-29
+> Pass count: 42
 
 ## Pending
 
@@ -37,6 +37,113 @@
 - suggested fix: README.md:3-8 — add a short forward pointer,
   e.g. "(chunks and verbs explained in What you get, below)."
 - source: dry-run
+
+### [ ] [HIGH] playbooks/new-project.md:373-378,584,624 vs 633-637 — hooks arm before `package.json` exists, so the playbook's own next two commits hit a pre-commit hook with no verify script to run
+- category: ordering
+- observation: §4 (line 373-378) arms the hooks (`node
+  scripts/install-hooks.mjs`) right after `scripts/` is copied,
+  and the hook it writes is the literal shell line
+  `<PACKAGE_MANAGER> verify` with no existence guard
+  (`templates/scripts/install-hooks.mjs:41-42`). The very same
+  §4 then says "Commit the templates as a single commit" (line
+  584), and §5 says "commit both specs" (line 624) — both
+  before §6 creates `package.json` at all (line 633: "No
+  `package.json` exists yet at this point in the walk"). Worse,
+  the search-and-replace sweep's scope (line 410-411: `./skills
+  ./.claude ./plan ./agents.md ./scripts ./.env.example
+  ./data`) never includes `.git/hooks`, so the installed hook
+  keeps the literal, unresolved `<PACKAGE_MANAGER>` token
+  forever — never a runnable command, even after step 6. A
+  stranger following the playbook top to bottom hits a failing
+  pre-commit hook on their very first post-hook commit, with
+  nothing in the doc explaining why.
+- evidence: `playbooks/new-project.md:373-378` (arm), `:584`
+  ("Commit the templates as a single commit"), `:624` ("commit
+  both specs"), `:633` ("No `package.json` exists yet at this
+  point in the walk"), `:410-411` (sweep scope, no `.git`);
+  `templates/scripts/install-hooks.mjs:40-42`
+  (`'pre-commit': '<PACKAGE_MANAGER> verify\n'`, no guard).
+- suggested fix: move the `node scripts/install-hooks.mjs` call
+  from §4 to §6/§7 (once `package.json` + the `verify` script
+  exist) — the way `prompts/adopt.md`'s delegated path already
+  orders it ("run `node scripts/install-hooks.mjs` after the
+  adoption commit, before the push") — or have
+  `install-hooks.mjs` write a pre-commit hook that no-ops
+  gracefully when `package.json` or its `verify` script is
+  still missing.
+- source: dry-run
+
+### [ ] [LOW] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined
+- category: comprehension
+- observation: the playbook's opening "By the end, you'll have"
+  list promises "Two specs ready to ship, chunked (the
+  bootstrap + the canonical sibling)" (line 17) with no
+  definition yet; the term isn't explained until §3, roughly
+  280 lines later ("Keep `01-bootstrap.md` first and make
+  `02-canonical-sibling.md` your first feature surface"). A
+  first-time reader meets unexplained jargon in the file's
+  opening promise.
+- evidence: `playbooks/new-project.md:17` (first use, undefined)
+  vs `:299-311` (§3, where it's actually explained).
+- suggested fix: add a short parenthetical at first use, e.g.
+  "the canonical sibling (your first real feature spec,
+  renamed from `02-canonical-sibling.md` — see §3)".
+- source: dry-run
+
+### [ ] [MED] /onboarding/welcome @ mobile (plain-folder) — the stepper's "Next" hint reads before the current step's own name
+- category: ui-comprehension
+- observation: on a phone-width viewport the header reads, left
+  to right: "1 of 8 · Next: Permissions · (star) Welcome" — a
+  stranger scanning left-to-right hits "Next: Permissions"
+  before the current-step label "Welcome," reading as if
+  Permissions were already active rather than what comes next.
+  `Stepper` (`packages/cli/src/ui/feedback.jsx`) renders
+  `.stp-count`, then `.stp-next` ("Next: {label}"), then the
+  step list, with no `order` override — on the mobile
+  breakpoint where only the current star+label survives
+  (`nexus.css:917-920`), DOM order is also visual order, so
+  "Next" prints ahead of "current."
+- evidence: `plain-folder--mobile--onboarding-welcome.png`,
+  walk folder `critique-2026-11-29T00-14-37-920Z`;
+  `packages/cli/src/ui/feedback.jsx:16-19`; `nexus.css:917-920`.
+- suggested fix: `packages/cli/src/ui/feedback.jsx` — reorder
+  the `Stepper` markup so the current step's star+label renders
+  before `.stp-next`'s "Next: …" hint, so mobile reads "Welcome
+  (current) → next is Permissions" in that order.
+- source: walk
+
+### [ ] [LOW] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
+- category: ui-comprehension
+- observation: "Using another agent? Here's the prompt to give
+  it." is the only way into the non-Claude-Code path, but it
+  renders as small, low-contrast gray text with a tiny chevron
+  and no button chrome — it looks like a disabled caption, not
+  something to click, even though it's a real toggle
+  (`aria-expanded`) that swaps the whole right-hand panel for a
+  copyable prompt.
+- evidence: `plain-folder--desktop--onboarding-welcome.png`,
+  walk folder `critique-2026-11-29T00-14-37-920Z`.
+- suggested fix: `packages/cli/src/screens/onboarding/Welcome.jsx`
+  — give the `.ob-link` toggle a visible affordance (a
+  border/background box, or a filled chevron) so it reads as
+  interactive rather than secondary disclaimer text.
+- source: walk
+
+### [ ] [LOW] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
+- category: ui-comprehension
+- observation: the page offers two routes into the same next
+  step with different verbs — the button reads "Set up this
+  repo" while the footer hint reads "Press ⏎ to begin." A
+  first-time stranger could read these as two different actions
+  (configuring vs. starting something) rather than realizing
+  Enter just triggers the same button.
+- evidence: `plain-folder--desktop--onboarding-welcome.png`,
+  walk folder `critique-2026-11-29T00-14-37-920Z`.
+- suggested fix: `packages/cli/src/screens/onboarding/Welcome.jsx`
+  — align the footer's "Press ⏎ to begin" copy with the
+  button's own label (e.g. "Press ⏎ to set up this repo") so
+  the keyboard hint and the button read as the same action.
+- source: walk
 
 ## Done
 
