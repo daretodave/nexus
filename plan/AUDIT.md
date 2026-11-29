@@ -1,7 +1,7 @@
 # Kit audit
 
-> Last pass: 2026-11-28
-> Pass count: 140
+> Last pass: 2026-11-29
+> Pass count: 141
 > Bias: none
 
 ## Pending
@@ -29,6 +29,31 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [HIGH, 7.2] playbooks/new-project.md §4 vs §6-7 — hooks arm before `package.json` exists, breaking §4's own "commit the templates" step — this commit (closes #155)
+- category: ordering
+- impact: 9, ease: 8
+- evidence: §4 (line 373-378) ran `node scripts/install-hooks.mjs`
+  right after `scripts/` was copied — before the placeholder
+  sweep and before `package.json` exists (§6). The written
+  pre-commit hook is the literal `<PACKAGE_MANAGER> verify`
+  (`templates/scripts/install-hooks.mjs`'s `HOOKS` table, no
+  runtime substitution); the sweep's scope never includes
+  `.git/hooks`, so arming before the sweep locks the unresolved
+  placeholder in forever, and even resolved, no `verify` script
+  exists until §6 — a reader following the playbook in order
+  hits a failing pre-commit hook on §4's own "commit the
+  templates" step, then again on §5's "commit both specs."
+- fix: moved the arm-hooks step out of §4 (replaced with a
+  one-line explanation of why it waits) to the end of §7, once
+  `package.json` + the verify script exist and step 4's sweep
+  has already resolved `<PACKAGE_MANAGER>` inside
+  `scripts/install-hooks.mjs`'s own source — matching
+  `prompts/adopt.md`'s delegated-path ordering ("run
+  install-hooks after the adoption commit, before the push").
+  §2's forward pointer updated from "see §4" to "see §7."
+- source: plan/CRITIQUE.md (Pending)
+- issue: #155
 
 ### [x] [MED, 4.0] /onboarding/welcome @ mobile (plain-folder) — the stepper's current-step star floats disconnected from its own "Next" label — this commit
 - category: ui-comprehension

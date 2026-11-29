@@ -38,41 +38,6 @@
   e.g. "(chunks and verbs explained in What you get, below)."
 - source: dry-run
 
-### [ ] [HIGH] playbooks/new-project.md:373-378,584,624 vs 633-637 — hooks arm before `package.json` exists, so the playbook's own next two commits hit a pre-commit hook with no verify script to run
-- category: ordering
-- observation: §4 (line 373-378) arms the hooks (`node
-  scripts/install-hooks.mjs`) right after `scripts/` is copied,
-  and the hook it writes is the literal shell line
-  `<PACKAGE_MANAGER> verify` with no existence guard
-  (`templates/scripts/install-hooks.mjs:41-42`). The very same
-  §4 then says "Commit the templates as a single commit" (line
-  584), and §5 says "commit both specs" (line 624) — both
-  before §6 creates `package.json` at all (line 633: "No
-  `package.json` exists yet at this point in the walk"). Worse,
-  the search-and-replace sweep's scope (line 410-411: `./skills
-  ./.claude ./plan ./agents.md ./scripts ./.env.example
-  ./data`) never includes `.git/hooks`, so the installed hook
-  keeps the literal, unresolved `<PACKAGE_MANAGER>` token
-  forever — never a runnable command, even after step 6. A
-  stranger following the playbook top to bottom hits a failing
-  pre-commit hook on their very first post-hook commit, with
-  nothing in the doc explaining why.
-- evidence: `playbooks/new-project.md:373-378` (arm), `:584`
-  ("Commit the templates as a single commit"), `:624` ("commit
-  both specs"), `:633` ("No `package.json` exists yet at this
-  point in the walk"), `:410-411` (sweep scope, no `.git`);
-  `templates/scripts/install-hooks.mjs:40-42`
-  (`'pre-commit': '<PACKAGE_MANAGER> verify\n'`, no guard).
-- suggested fix: move the `node scripts/install-hooks.mjs` call
-  from §4 to §6/§7 (once `package.json` + the `verify` script
-  exist) — the way `prompts/adopt.md`'s delegated path already
-  orders it ("run `node scripts/install-hooks.mjs` after the
-  adoption commit, before the push") — or have
-  `install-hooks.mjs` write a pre-commit hook that no-ops
-  gracefully when `package.json` or its `verify` script is
-  still missing.
-- source: dry-run
-
 ### [ ] [LOW] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined
 - category: comprehension
 - observation: the playbook's opening "By the end, you'll have"
@@ -146,6 +111,18 @@
 - source: walk
 
 ## Done
+
+### [x] [HIGH] playbooks/new-project.md:373-378,584,624 vs 633-637 — hooks arm before `package.json` exists, so the playbook's own next two commits hit a pre-commit hook with no verify script to run — this commit (closes #155)
+- category: ordering
+- resolution: moved the `node scripts/install-hooks.mjs` call
+  from §4 to the end of §7 (once `package.json` + the verify
+  script exist and §4's sweep has already resolved
+  `<PACKAGE_MANAGER>` inside `scripts/install-hooks.mjs`'s own
+  source) — matching `prompts/adopt.md`'s delegated-path
+  ordering. §2's forward pointer and §4's own text updated to
+  match.
+- source: dry-run
+- issue: #155
 
 ### [x] [LOW] /onboarding/welcome @ mobile (plain-folder) — the stepper's current-step star floats disconnected from its own "Next" label — this commit
 - category: ui-comprehension

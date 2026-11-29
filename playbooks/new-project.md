@@ -197,8 +197,8 @@ owner is the default when you own the repo). Either way,
 `.owner` and `.nexus/` go in `.gitignore` (step 3 writes it);
 the owner's checkout also gets an untracked `.owner`. With no
 `.owner`, every change lands as a pull request. Before the
-first push, arm the hooks in either mode — see §4, once
-`scripts/` is copied in.
+first push, arm the hooks in either mode — see §7, once
+`package.json` and the verify script exist.
 
 Before that question, confirm the remote exists: `git remote
 get-url origin`. None yet (a fresh `git init`, nothing pushed):
@@ -370,12 +370,13 @@ no manifest"). That's fine: `grep -rl`'s trailing
 path that doesn't exist, so the sweep never needs
 `.env.example` to be there.)
 
-`scripts/` now exists, so arm the hooks before the first push
-(either mode, [`owner-mode.md`](./owner-mode.md) Step 2):
-
-```bash
-node scripts/install-hooks.mjs
-```
+Hold off on hooks here: `node scripts/install-hooks.mjs`
+writes a pre-commit hook running the literal
+`<PACKAGE_MANAGER> verify`, and the sweep below never touches
+`.git/hooks` — arming now would both lock in the unresolved
+placeholder and block every commit through §6 with a `verify`
+script that doesn't exist yet. §7 arms them once both are
+fixed, right before the first push.
 
 ### Replace placeholders
 
@@ -709,6 +710,16 @@ Commit `package.json` + `scripts/deploy-check.mjs` + `.env.example`.
 
 **Do not commit `.env`.** Confirm `.env` and `.env.workspace` are
 in `.gitignore` (`nexus/customization/secrets.md`).
+
+`package.json` and the verify script exist now, and step 4's
+sweep already resolved `<PACKAGE_MANAGER>` inside
+`scripts/install-hooks.mjs` itself — so arm the hooks before
+the first push (either mode,
+[`owner-mode.md`](./owner-mode.md) Step 2):
+
+```bash
+node scripts/install-hooks.mjs
+```
 
 ---
 
