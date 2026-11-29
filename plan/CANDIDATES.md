@@ -1,7 +1,7 @@
 # Candidates
 
 > Last pass: 2026-11-29
-> Pass count: 33
+> Pass count: 34
 > Posture: bold
 > Last field research: 2026-11-27
 
@@ -500,58 +500,6 @@
 - estimated chunks: 1
 - conflicts: none.
 
-### [ ] [score 7.0] Onboarding Welcome's mobile screen keeps shedding one ui-comprehension finding per patch instead of closing the class
-- proposed: 2026-11-25 (expand)
-- filed score: 6.0
-- kind: product
-- source signals: signal F (product telemetry, via
-  `plan/CRITIQUE.md` pass 38's walk rows, `walk-44909096461`) —
-  three pending findings against the same mobile Welcome
-  screen at once: a [HIGH] row where `.ob { overflow: hidden }`
-  (`packages/cli/src/styles/nexus.css:779,1304`) clips the
-  footer's local-only trust line off-screen with no scroll; a
-  [MED] row where the mobile stepper collapses to a bare "1 of
-  8" with every step name hidden
-  (`nexus.css:901-917`); and a [MED] row where the desktop
-  stepper's step names (`packages/cli/src/ui/steps.js:9-16`)
-  carry no `title`/hover hint. This is the same screen a
-  rejected 2026-11-18 candidate already named once (Welcome
-  headline + Stepper + Oversight filter row, all "fixed ad
-  hoc, no spec needed") — and the mobile stepper's own fix from
-  that round (`da4d724`'s `.stp-count` collapse) is what
-  directly produced this pass's "every step name hidden"
-  finding, the second time a patch on this screen has traded
-  one visibility gap for another instead of closing it.
-- rationale: three independent comprehension gaps on one
-  screen, discovered in one walk pass, after two prior rounds
-  of one-off CSS patches on the identical screen (one build
-  cycle already closed, one new regression it caused) — the
-  pattern read as the same shape agents.md calls out for
-  playbooks/new-project.md's step-4 block: ad hoc fixes keep
-  the symptom count flat while moving which symptom shows.
-  Adopter-facing (the first screen a stranger meets on a
-  phone), cheap to scope (CSS/JSX only, no template API
-  surface).
-- proposed scope: one structural pass over
-  `packages/cli/src/screens/onboarding/Welcome.jsx` and the
-  `.ob`/`.stepper` rules in `packages/cli/src/styles/nexus.css`
-  (mirrored into `packages/cli/design/handoff/nexus.css` per
-  its own contract): let the footer's trust line stay reachable
-  on mobile (a bounded scroll region instead of `overflow:
-  hidden`, or a shorter `.ob-grid`) and give the mobile stepper
-  a step name alongside its position instead of a bare count;
-  add a `title`/hint per step (`packages/cli/src/ui/steps.js`)
-  for both viewports so the desktop jargon finding closes in
-  the same commit. Closes all three current CRITIQUE rows
-  together.
-- estimated chunks: 1
-- conflicts: none known — CSS/JSX only; distinct from the
-  2026-11-18 rejected row (that row's own fixes produced two of
-  these three new findings, not a re-evidence of it).
-- re-evidence:
-  - 2026-11-26 · F a01871a · independent, +0.5 · three more ad-hoc single-screen patches landed since filing (a01871a stepper next-step label, ec03e70 desktop hover hint, 3962535 footer scroll fix that itself red-ran cli-ci on 45687001768) — each closed one of the row's three cited findings separately rather than the one structural pass proposed, the exact churn pattern repeating
-  - 2026-11-29 · F c38300f · independent, +0.5 · a fourth single-screen ad-hoc patch landed on the same mobile Welcome stepper (current-step star inline fix), closing one more symptom instead of the structural pass this candidate proposes
-
 ### [ ] [score 5.5] `spec-close` fired at the chunk commit, not the spec's last chunk — issue #133 stuck open though spec 76 shipped hours ago
 - proposed: 2026-11-25 (digest)
 - kind: guard
@@ -617,6 +565,59 @@
 ## Promoted
 
 (moves to the build plan via /oversight)
+
+### [promoted 2026-11-29 → spec 80] [score 7.0] Onboarding Welcome's mobile screen keeps shedding one ui-comprehension finding per patch instead of closing the class
+- proposed: 2026-11-25 (expand)
+- filed score: 6.0
+- kind: product
+- source signals: signal F (product telemetry, via
+  `plan/CRITIQUE.md` pass 38's walk rows, `walk-44909096461`) —
+  three pending findings against the same mobile Welcome
+  screen at once: a [HIGH] row where `.ob { overflow: hidden }`
+  (`packages/cli/src/styles/nexus.css:779,1304`) clips the
+  footer's local-only trust line off-screen with no scroll; a
+  [MED] row where the mobile stepper collapses to a bare "1 of
+  8" with every step name hidden
+  (`nexus.css:901-917`); and a [MED] row where the desktop
+  stepper's step names (`packages/cli/src/ui/steps.js:9-16`)
+  carry no `title`/hover hint. This is the same screen a
+  rejected 2026-11-18 candidate already named once (Welcome
+  headline + Stepper + Oversight filter row, all "fixed ad
+  hoc, no spec needed") — and the mobile stepper's own fix from
+  that round (`da4d724`'s `.stp-count` collapse) is what
+  directly produced this pass's "every step name hidden"
+  finding, the second time a patch on this screen has traded
+  one visibility gap for another instead of closing it.
+- rationale: three independent comprehension gaps on one
+  screen, discovered in one walk pass, after two prior rounds
+  of one-off CSS patches on the identical screen (one build
+  cycle already closed, one new regression it caused) — the
+  pattern read as the same shape agents.md calls out for
+  playbooks/new-project.md's step-4 block: ad hoc fixes keep
+  the symptom count flat while moving which symptom shows.
+  Adopter-facing (the first screen a stranger meets on a
+  phone), cheap to scope (CSS/JSX only, no template API
+  surface).
+- proposed scope: one structural pass over
+  `packages/cli/src/screens/onboarding/Welcome.jsx` and the
+  `.ob`/`.stepper` rules in `packages/cli/src/styles/nexus.css`
+  (mirrored into `packages/cli/design/handoff/nexus.css` per
+  its own contract): let the footer's trust line stay reachable
+  on mobile (a bounded scroll region instead of `overflow:
+  hidden`, or a shorter `.ob-grid`) and give the mobile stepper
+  a step name alongside its position instead of a bare count;
+  add a `title`/hint per step (`packages/cli/src/ui/steps.js`)
+  for both viewports so the desktop jargon finding closes in
+  the same commit. Closes all three current CRITIQUE rows
+  together.
+- estimated chunks: 1
+- conflicts: none known — CSS/JSX only; distinct from the
+  2026-11-18 rejected row (that row's own fixes produced two of
+  these three new findings, not a re-evidence of it).
+- re-evidence:
+  - 2026-11-26 · F a01871a · independent, +0.5 · three more ad-hoc single-screen patches landed since filing (a01871a stepper next-step label, ec03e70 desktop hover hint, 3962535 footer scroll fix that itself red-ran cli-ci on 45687001768) — each closed one of the row's three cited findings separately rather than the one structural pass proposed, the exact churn pattern repeating
+  - 2026-11-29 · F c38300f · independent, +0.5 · a fourth single-screen ad-hoc patch landed on the same mobile Welcome stepper (current-step star inline fix), closing one more symptom instead of the structural pass this candidate proposes
+- promoted: 2026-11-29, auto (expand pass 34), veto #154
 
 ### [promoted 2026-11-28 → spec 79] [score 8.3] Heartbeat's realized-cadence alarm re-fires for a cron tradeoff the owner already explicitly accepted, now 10 times
 - proposed: 2026-11-27 (expand)
