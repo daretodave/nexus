@@ -55,28 +55,6 @@
   renamed from `02-canonical-sibling.md` — see §3)".
 - source: dry-run
 
-### [ ] [MED] /onboarding/welcome @ mobile (plain-folder) — the stepper's "Next" hint reads before the current step's own name
-- category: ui-comprehension
-- observation: on a phone-width viewport the header reads, left
-  to right: "1 of 8 · Next: Permissions · (star) Welcome" — a
-  stranger scanning left-to-right hits "Next: Permissions"
-  before the current-step label "Welcome," reading as if
-  Permissions were already active rather than what comes next.
-  `Stepper` (`packages/cli/src/ui/feedback.jsx`) renders
-  `.stp-count`, then `.stp-next` ("Next: {label}"), then the
-  step list, with no `order` override — on the mobile
-  breakpoint where only the current star+label survives
-  (`nexus.css:917-920`), DOM order is also visual order, so
-  "Next" prints ahead of "current."
-- evidence: `plain-folder--mobile--onboarding-welcome.png`,
-  walk folder `critique-2026-11-29T00-14-37-920Z`;
-  `packages/cli/src/ui/feedback.jsx:16-19`; `nexus.css:917-920`.
-- suggested fix: `packages/cli/src/ui/feedback.jsx` — reorder
-  the `Stepper` markup so the current step's star+label renders
-  before `.stp-next`'s "Next: …" hint, so mobile reads "Welcome
-  (current) → next is Permissions" in that order.
-- source: walk
-
 ### [ ] [LOW] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
 - category: ui-comprehension
 - observation: "Using another agent? Here's the prompt to give
@@ -111,6 +89,17 @@
 - source: walk
 
 ## Done
+
+### [x] [MED] /onboarding/welcome @ mobile (plain-folder) — the stepper's "Next" hint reads before the current step's own name — this commit
+- category: ui-comprehension
+- resolution: `Stepper` (`packages/cli/src/ui/feedback.jsx`) now
+  renders `.stp-next`'s "Next: …" hint after the step list
+  instead of before it. Desktop is unaffected (`.stp-next` is
+  `display: none` there); on the mobile breakpoint, where only
+  the current star+label survives (`nexus.css:916-921`), DOM
+  order now reads "1 of 8" → current step → "Next: …", matching
+  visual scan order.
+- source: walk
 
 ### [x] [HIGH] playbooks/new-project.md:373-378,584,624 vs 633-637 — hooks arm before `package.json` exists, so the playbook's own next two commits hit a pre-commit hook with no verify script to run — this commit (closes #155)
 - category: ordering

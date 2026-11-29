@@ -16,7 +16,6 @@ export function Stepper({ steps = STEPS, current, done = [], skipped = [], hrefF
   return (
     <nav className="stepper" aria-label={label}>
       <span className="stp-count" aria-hidden="true">{stepCount(current, steps)}</span>
-      {next && <span className="stp-next" aria-hidden="true">Next: {next.label}</span>}
       <span className="stp-lines" aria-hidden="true">{steps.slice(0, -1).map((s, i) => <i key={s.id} className={lit(i) ? 'lit' : undefined} />)}</span>
       {steps.map((s) => {
         const state = s.id === current ? 'is-current' : skipped.includes(s.id) ? 'is-skipped' : done.includes(s.id) ? 'is-done' : '';
@@ -26,6 +25,7 @@ export function Stepper({ steps = STEPS, current, done = [], skipped = [], hrefF
           </NavA>
         );
       })}
+      {next && <span className="stp-next" aria-hidden="true">Next: {next.label}</span>}
     </nav>
   );
 }

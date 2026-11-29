@@ -1,7 +1,7 @@
 # Kit audit
 
 > Last pass: 2026-11-29
-> Pass count: 141
+> Pass count: 142
 > Bias: none
 
 ## Pending
@@ -28,7 +28,53 @@
   and verbs explained in What you get, below").
 - source: plan/CRITIQUE.md (Pending)
 
+### [ ] [LOW, 2.4] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined
+- category: comprehension
+- impact: 3, ease: 8
+- evidence: the opening "By the end, you'll have" list promises
+  "the canonical sibling" (line 17) with no definition until §3,
+  roughly 280 lines later.
+- next: add a short parenthetical at first use pointing to §3.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
+- category: ui-comprehension
+- impact: 4, ease: 7
+- evidence: the only entry into the non-Claude-Code path
+  renders as small, low-contrast gray text with a tiny chevron
+  and no button chrome, though it is a real `aria-expanded`
+  toggle.
+- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
+  give the `.ob-link` toggle a visible affordance.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.7] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
+- category: ui-comprehension
+- impact: 3, ease: 9
+- evidence: the button reads "Set up this repo" while the
+  footer hint reads "Press ⏎ to begin" — different verbs for
+  the same action.
+- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
+  align the footer hint's wording with the button label.
+- source: plan/CRITIQUE.md (Pending)
+
 ## Done
+
+### [x] [MED, 4.0] /onboarding/welcome @ mobile (plain-folder) — the stepper's "Next" hint reads before the current step's own name — this commit
+- category: ui-comprehension
+- impact: 5, ease: 8
+- evidence: on a phone-width viewport the header read, left to
+  right, "1 of 8 · Next: Permissions · (star) Welcome" — the
+  current-step label trailed the next-step hint. `Stepper`
+  (`packages/cli/src/ui/feedback.jsx`) rendered `.stp-next`
+  before the step list, with no `order` override; on the mobile
+  breakpoint where only the current star+label survives
+  (`nexus.css:916-921`), DOM order is also visual order.
+- fix: moved `.stp-next`'s JSX to render after the step list
+  instead of before it (`packages/cli/src/ui/feedback.jsx`).
+  Desktop is unaffected (`.stp-next` stays `display: none`
+  there); mobile now reads "1 of 8" → current step → "Next: …".
+- source: plan/CRITIQUE.md (Pending)
 
 ### [x] [HIGH, 7.2] playbooks/new-project.md §4 vs §6-7 — hooks arm before `package.json` exists, breaking §4's own "commit the templates" step — this commit (closes #155)
 - category: ordering
