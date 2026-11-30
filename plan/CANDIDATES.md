@@ -3,7 +3,7 @@
 > Last pass: 2026-11-29
 > Pass count: 34
 > Posture: bold
-> Last field research: 2026-11-27
+> Last field research: 2026-11-30
 
 ## Pending
 
@@ -395,6 +395,8 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-11-24
+- re-evidence:
+  - 2026-11-30 · field · +0 · A mid-2026 static-analysis study scanning many agent repositories found dozens of likely infinite-loop defects where a loop kept making model calls, tool calls, retries or handoffs with no stop condi…
 
 ### [ ] [score 6.0] Pick's stated order and skip rules go unverified against what order.mjs would compute
 - proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
@@ -561,6 +563,24 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-11-27
+
+### [ ] [score 6.0] Fanning a build out to more parallel agents helps less than isolating each one and verifying its ow…
+- proposed: 2026-11-30 (research)
+- source signals: field (2026-11-30): A benchmark of asynchronous coding-agent setups found gains came from giving each agent its own isolated workspace plus a verification step, not from simply running more agents side by side.
+- rationale: This kit already offers worktree isolation for agent dispatch and a gate before every commit; independent benchmarking suggests the isolation-plus-verify pair is the lever worth tuning, ahead of raising agent count when sizing a delegated build.
+- proposed scope: whether guidance on sizing a delegated build (a builder, a workflow fan-out) should favor per-task isolation and a verify step over adding more concurrent agents
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-11-30
+
+### [ ] [score 6.0] Headless review and build agents in CI are steered toward read-only checkouts and an explicit file…
+- proposed: 2026-11-30 (research)
+- source signals: field (2026-11-30): Guidance for running LLM agents inside a CI pipeline recommends a read-only checkout and an explicit allowlist of files or paths the agent may touch, and warns against letting the agent merge or depl…
+- rationale: This kit's cloud tick already pushes straight to main in owner mode with no human merge gate; outside guidance treats that gate as a safety-critical default, worth checking whether the kit's own docs state the owner-mode tradeoff as a deliberate, justified departure rather than leaving it implicit.
+- proposed scope: agents.md rule 1 / .github/CLOUD_LOOP.md — whether the no-human-merge-gate stance in owner mode needs an explicit stated rationale alongside the existing push-policy guard
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-11-30
 
 ## Promoted
 
