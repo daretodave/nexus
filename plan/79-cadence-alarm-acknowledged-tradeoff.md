@@ -31,27 +31,33 @@ inherits the same permanent false-positive, not just nexus.
 
 ## Design
 
-- Pick one of the two fixes `CANDIDATES.md` named, by whichever
-  reads simpler against `templates/scripts/cloud/cadence.mjs`'s
-  current shape:
-  - **Measurement swap:** `cadence.mjs realized` counts actual
-    tick throughput (chained dispatches included, matching the
-    design's own stated invariant — "chained ticks carry the
-    throughput") instead of raw cron-schedule-event delivery.
-  - **Acknowledged-tradeoff lock:** a `since:` / `until:` /
-    `max_age:` lock (the same locks-time-out shape
-    `concepts/plan-shape.md` already defines for Held lines and
-    `[needs-user-call]` rows) that the realized-cadence step
-    reads before filing; present and unexpired, it skips the
-    file instead of opening a fresh issue. The lock still times
-    out on its own `max_age`, so a real future regression isn't
-    silenced forever.
-- Whichever fix lands, it closes in the one place the drift
-  keeps recurring: `.github/workflows/heartbeat.yml`'s realized-
-  cadence step **and** its `templates/.github/workflows/
-  heartbeat.yml` mirror (`agents.md` rule 7 — adopters copy the
-  same workflow and would inherit the same false-positive loop
-  on their own throttled cron).
+- The fix is the **acknowledged-tradeoff lock**, not the
+  measurement swap `CANDIDATES.md` also named: a `since:` /
+  `until:` / `max_age:` lock (the same locks-time-out shape
+  `concepts/plan-shape.md` already defines for Held lines and
+  `[needs-user-call]` rows) that the realized-cadence step
+  reads before filing; present and unexpired, it skips the
+  file instead of opening a fresh issue. The lock still times
+  out on its own `max_age`, so a real future regression isn't
+  silenced forever.
+- Not the swap: `cadence.mjs`'s `realized` function and the
+  issue body it files both say "schedule events only; chains,
+  nudges and dispatches do not count" — deliberately, so a
+  throttled schedule is never masked by chained ticks that run
+  regardless of whether the cron actually fired. Counting
+  chained-dispatch throughput instead would defeat the alarm's
+  own documented purpose (detecting real GitHub throttling),
+  and it changes what "realized cadence" means for every
+  adopter's cloud loop (`templates/` public API, `agents.md`
+  rule 7). The lock keeps that invariant intact and still
+  re-alarms once it expires; the swap would not.
+- The fix lands in the one place the drift keeps recurring:
+  `.github/workflows/heartbeat.yml`'s realized-cadence step
+  **and** its `templates/.github/workflows/heartbeat.yml`
+  mirror, in the same commit (`agents.md` rule 7). The
+  template ships with no lock set (default: the alarm fires as
+  it does today); nexus's own copy carries the lock for its own
+  acknowledged cron tradeoff.
 - `#91`, `#96`, `#127`, `#129`-`#132`, `#137`, `#139`, `#143`-
   `#145`, `#149` stay closed; no reopening. The fix only stops
   the next one.
@@ -60,29 +66,31 @@ inherits the same permanent false-positive, not just nexus.
 
 - **A1** The realized-cadence step no longer opens a new
   "Heartbeat: march realized cadence below 40%" issue for the
-  same already-acknowledged cron tradeoff — either because it
-  now measures chained-dispatch throughput instead of raw
-  schedule-event delivery, or because an owner-set lock
-  suppresses the re-file while unexpired.
+  same already-acknowledged cron tradeoff while nexus's own
+  lock stays unexpired.
 - **A2** The fix lands in both `.github/workflows/heartbeat.yml`
   and `templates/.github/workflows/heartbeat.yml` in the same
-  commit.
+  commit; the template's copy ships with no lock set.
 - **A3** A genuine future cadence regression (not the
-  acknowledged tradeoff) still alarms — a measurement swap
-  keeps a real-throughput floor; a lock carries its own
-  `max_age` and times out.
-
-## Open questions
-
-- Measurement swap vs. acknowledged-tradeoff lock is an owner
-  call: the former changes what "realized cadence" means for
-  every adopter's cloud loop (templates/ public API, `agents.md`
-  rule 7); the latter is narrower (one suppression, nexus's own
-  cron) but needs a human to set the lock's `until:`/`max_age:`
-  the first time. Whichever chunk builds this should check in
-  with the Held-lane/lock convention before picking.
+  acknowledged tradeoff) still alarms: the lock carries its own
+  `max_age` and times out, and the step alarms as today once it
+  does.
 
 ## Chunks
 Measure: 3 open · 0 closed · next A4
 
-Not chunked yet.
+- [ ] **79.1** The realized-cadence step reads a since/until/
+  max_age lock before filing; present and unexpired, it skips
+  the file; expired or absent, it alarms as today · M · closes
+  A1, A2, A3 · needs —
+  - `cadence.mjs` (and its `templates/scripts/cloud/`
+    original — `scripts/cadence-twins.mjs`'s `BUNDLED` pair)
+    gets the lock-check, tested: unexpired skips, expired or
+    absent alarms.
+  - Both `heartbeat.yml` copies' "Alarm if march's realized
+    cadence is below 40%" step wire it in, named step and
+    flags identical (`cadence-twins` leg); only nexus's own
+    copy sets a live lock, for its own cron tradeoff — pick
+    `since`/`until`/`max_age` the way the Held lane and
+    `promote_after_days`/`veto_days` already do (days, not an
+    open-ended lock).
