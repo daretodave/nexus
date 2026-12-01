@@ -1,9 +1,99 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-11-29
-> Pass count: 42
+> Last pass: 2026-12-01
+> Pass count: 43
 
 ## Pending
+
+### [ ] [MED] README.md:327,422 — the verify gate's leg count is stated twice, and neither matches the current gate
+- category: instruction-drift
+- observation: the kit-tree comment at README.md:327 lists 14
+  legs for `scripts/verify.mjs`
+  (links·tree·discover·placeholders·anatomy·emoji·dualshell·chunks·scripts·workflows·diagrams·gifs·secrets·upgrade),
+  and README.md:422 separately claims "fifteen hermetic legs"
+  in the "nexus runs on nexus" credibility pitch. Running
+  `node scripts/verify.mjs --help` lists 21 legs today (adds
+  `cadence-twins, plugin, state-size, changelog, scripts-git,
+  adopt-dryrun, design` — three of those opt-in per agents.md
+  rule 3, leaving 18 hard-gated). A stranger who runs the gate
+  to sanity-check this exact claim finds both printed numbers
+  wrong, which undercuts the surrounding "this repo eats its
+  own dogfood" pitch.
+- evidence: README.md:327 (14-leg list), README.md:422
+  ("fifteen hermetic legs"); `node scripts/verify.mjs --help`
+  → 21 legs (18 hard-gated + `adopt-dryrun`, `scripts-git`,
+  `design` opt-in per agents.md rule 3).
+- suggested fix: regenerate both counts from `scripts/verify.mjs`'s
+  own leg list (or state "18 hard-gated legs, plus three
+  opt-in" to match agents.md rule 3), ideally behind a gate
+  check so this can't drift again; or soften the prose to stop
+  naming an exact count.
+- source: dry-run
+
+### [ ] [LOW] README.md:466-469 — "Hard rules ... worth surfacing upfront" sits second-to-last, not upfront
+- category: voice
+- observation: the section header promises front-loading
+  ("worth surfacing upfront") immediately above six
+  non-negotiable rules, yet `## Hard rules carried across every
+  project` is the second-to-last of 15 top-level sections in a
+  ~500-line file — right before `## License`, after
+  `## Provenance`. A stranger reading top to bottom hits this
+  after already picking a door and possibly pasting a
+  delegation prompt, the opposite of "upfront."
+- evidence: README.md:466-469 (header + lead-in); `grep -n "^## "
+  README.md` lists it 14th of 15 top-level sections.
+- suggested fix: move the section nearer "Is this for you?" /
+  before "Three doors in," or reword the lead-in to stop
+  claiming "upfront" (e.g. "worth repeating here").
+- source: dry-run
+
+### [ ] [LOW] playbooks/new-project.md §3-4 — every copy/sweep one-liner hardcodes the `../nexus/` sibling path, with no submodule variant after the one-time caveat
+- category: instruction-drift
+- observation: §2 (line 102) notes once, "adjust if you put
+  your checkout somewhere else (e.g. `./.nexus` if
+  submoduled)," but every subsequent literal command in §3/§4
+  (the `cp` lists at lines 109, 229-233, the `node -e
+  fs.cpSync` one-liner at 338, and lines 351, 780) hardcodes
+  `../nexus/...` with no submodule twin — unlike the
+  bash/PowerShell twins already given per step. A submodule
+  adopter has to remember and hand-edit the path inside dense
+  one-liners pasted hundreds of lines after the one-time
+  caveat.
+- evidence: playbooks/new-project.md:100-102 (the caveat);
+  :109,229-233,338,351,780 (hardcoded `../nexus/`, no
+  submodule twin).
+- suggested fix: parameterize the one-liners (a `NEXUS_ROOT`
+  shell variable set once near §2, referenced throughout), or
+  add a one-line submodule-path twin alongside each hardcoded
+  command, matching how the Windows twins are already handled.
+- source: dry-run
+
+### [ ] [MED] /onboarding/welcome @ mobile (plain-folder) — the stepper's step hints are hover-only with no visible affordance, and mobile hides every step but the current one
+- category: ui-comprehension
+- observation: `Stepper` (packages/cli/src/ui/feedback.jsx)
+  renders each step's `hint` only via the native `title`
+  attribute on the link — nothing in the row (icon, underline,
+  cursor cue) signals a step name is hoverable, so a stranger
+  scanning "Detect / Shape / Secrets / Plot / Cloud loop" sees
+  unexplained jargon with no visible way to learn what a step
+  does before clicking in. On mobile
+  (`packages/cli/src/styles/nexus.css`'s `max-width: 760px`
+  block, `.stp-lines, .stp:not(.is-current) { display: none
+  }`) even that hover path disappears along with every step
+  but the current one, leaving only "1 of 8 · Welcome · Next:
+  Permissions" — the rest of the unfamiliar 8-step path stays
+  invisible until each step is reached in turn.
+- evidence: `{plain-folder,cloud-token,fleet-to-tug}--{desktop,mobile}--onboarding-welcome.png`,
+  walk folder `.scratch/walk/critique-2026-12-01T16-15-35-538Z/`;
+  `packages/cli/src/ui/feedback.jsx` (`<NavA ... title={s.hint}>`);
+  `packages/cli/src/styles/nexus.css` (`.stp-lines,
+  .stp:not(.is-current) { display: none }`).
+- suggested fix: `packages/cli/src/ui/feedback.jsx` — render
+  the current step's hint as visible inline text instead of
+  hover-only `title` (e.g. beside `.stp-next`), and give the
+  mobile stepper at least a glanceable cue for upcoming step
+  names rather than only the current one.
+- source: walk
 
 ### [ ] [LOW] README.md:41-90 — "Three doors in" heading promises three but a 4th sibling heading follows
 - category: voice
