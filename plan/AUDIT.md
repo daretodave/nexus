@@ -1,7 +1,7 @@
 # Kit audit
 
-> Last pass: 2026-11-30
-> Pass count: 143
+> Last pass: 2026-12-01
+> Pass count: 144
 > Bias: none
 
 ## Pending
@@ -59,6 +59,21 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [MED, 5.4] README.md:327,422 — the verify gate's leg count is stated twice, and neither matches the current gate — this commit
+- category: instruction-drift
+- impact: 6, ease: 9
+- evidence: README.md:327's kit-tree comment listed 14 legs for
+  `scripts/verify.mjs`; README.md:422 separately claimed
+  "fifteen hermetic legs." `node scripts/verify.mjs --help`
+  lists 21 legs (18 hard-gated + `adopt-dryrun`, `scripts-git`,
+  `design` opt-in per `agents.md` rule 3) — both printed
+  numbers were wrong.
+- fix: README.md:327 now lists all 18 hard-gated legs plus a
+  `(+ opt-in adopt-dryrun·scripts-git·design)` note, matching
+  `agents.md` rule 3's own enumeration; README.md:422 now reads
+  "18 hard-gated legs plus three opt-in (`agents.md` rule 3)".
+- source: plan/CRITIQUE.md (Pending)
 
 ### [x] [user-issue #160] [HIGH] heartbeat: march realized cadence below 40% — closed 2026-12-01, same owner call as #159/#158/#157/#152/#149/#145/#144/#143/#139/#137/#132/#131/#130/#129/#127/#96/#91
 - category: external-issue

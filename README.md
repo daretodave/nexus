@@ -324,7 +324,7 @@ nexus/
 ├── assets/                            # generated SVG diagrams (scripts/diagrams.mjs); hand edits fail the gate
 │   └── gifs/fleet-to-tug.gif          # + its .png poster: the GUI in motion, recorded from a demo scenario
 ├── scripts/                           # verify.mjs's legs, one dir per concern; __tests__/ siblings omitted
-│   ├── verify.mjs                     # the gate: links·tree·discover·placeholders·anatomy·emoji·dualshell·chunks·scripts·workflows·diagrams·gifs·secrets·upgrade
+│   ├── verify.mjs                     # the gate: links·tree·discover·placeholders·anatomy·emoji·dualshell·chunks·scripts·workflows·cadence-twins·diagrams·plugin·gifs·secrets·upgrade·state-size·changelog (+ opt-in adopt-dryrun·scripts-git·design)
 │   ├── diagrams.mjs                   # + gifs.mjs, cadence-twins.mjs, pulse.mjs: assets, README GIFs, cron agreement, the offline panel
 │   ├── plan/                          # + generators/: plan machinery (settle, progress, order, triage-match, promote, lanes, refill, motion, support, improve, locks, state, ui-rows, critique-gui, loop-rows, unreleased) and queue refills (issue-age, mirror-orphan, stale-candidate, motion, research, cli-ci-red, cli-deps, ui-walk)
 │   ├── design/                        # + cloud/: the Claude Design round trip (ingest, render, compare, port-map, port.workflow.js, prompt) and cloud-loop machinery (probe-latency, patch-v1)
@@ -418,8 +418,9 @@ adapt them.
 This repo eats its own dogfood — it is an adopted nexus
 project, concretely:
 
-- **Its own verify gate** — `node scripts/verify.mjs`, fifteen
-  hermetic legs; its first run caught five real defects here.
+- **Its own verify gate** — `node scripts/verify.mjs`, 18
+  hard-gated legs plus three opt-in (`agents.md` rule 3); its
+  first run caught five real defects here.
 - **Its own plan and skills** — `plan/README.md` carries the
   kit's own chunks; the best skill is `/critique` — not the
   templated, product version a row above describes (visiting

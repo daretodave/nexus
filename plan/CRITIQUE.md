@@ -5,31 +5,6 @@
 
 ## Pending
 
-### [ ] [MED] README.md:327,422 — the verify gate's leg count is stated twice, and neither matches the current gate
-- category: instruction-drift
-- observation: the kit-tree comment at README.md:327 lists 14
-  legs for `scripts/verify.mjs`
-  (links·tree·discover·placeholders·anatomy·emoji·dualshell·chunks·scripts·workflows·diagrams·gifs·secrets·upgrade),
-  and README.md:422 separately claims "fifteen hermetic legs"
-  in the "nexus runs on nexus" credibility pitch. Running
-  `node scripts/verify.mjs --help` lists 21 legs today (adds
-  `cadence-twins, plugin, state-size, changelog, scripts-git,
-  adopt-dryrun, design` — three of those opt-in per agents.md
-  rule 3, leaving 18 hard-gated). A stranger who runs the gate
-  to sanity-check this exact claim finds both printed numbers
-  wrong, which undercuts the surrounding "this repo eats its
-  own dogfood" pitch.
-- evidence: README.md:327 (14-leg list), README.md:422
-  ("fifteen hermetic legs"); `node scripts/verify.mjs --help`
-  → 21 legs (18 hard-gated + `adopt-dryrun`, `scripts-git`,
-  `design` opt-in per agents.md rule 3).
-- suggested fix: regenerate both counts from `scripts/verify.mjs`'s
-  own leg list (or state "18 hard-gated legs, plus three
-  opt-in" to match agents.md rule 3), ideally behind a gate
-  check so this can't drift again; or soften the prose to stop
-  naming an exact count.
-- source: dry-run
-
 ### [ ] [LOW] README.md:466-469 — "Hard rules ... worth surfacing upfront" sits second-to-last, not upfront
 - category: voice
 - observation: the section header promises front-loading
@@ -179,6 +154,16 @@
 - source: walk
 
 ## Done
+
+### [x] [MED] README.md:327,422 — the verify gate's leg count is stated twice, and neither matches the current gate — this commit
+- category: instruction-drift
+- resolution: README.md:327's kit-tree comment now lists all 18
+  hard-gated legs (adds `cadence-twins, plugin, state-size,
+  changelog`) plus a `(+ opt-in adopt-dryrun·scripts-git·design)`
+  note, matching `agents.md` rule 3's own list; README.md:422's
+  "fifteen hermetic legs" now reads "18 hard-gated legs plus
+  three opt-in (`agents.md` rule 3)".
+- source: dry-run
 
 ### [x] [MED] /onboarding/welcome @ mobile (plain-folder) — the stepper's "Next" hint reads before the current step's own name — this commit
 - category: ui-comprehension
