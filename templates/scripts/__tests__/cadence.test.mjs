@@ -10,11 +10,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, it } from 'node:test';
 import {
   CADENCES, DEFAULT_CADENCE, OFF_MARKER, PRESETS, REALIZED_FLOOR, REALIZED_HOURS, applyPreset, cronOf, cronSlots,
-  cronsOf, describe as line, main, parseCron, presetOf, realized, resolve, setCeiling, setCron, setHeartbeatHours,
+  cronsOf, describe as line, describeRealized, lockActive, main, parseCron, presetOf, realized, resolve, setCeiling,
+  setCron, setHeartbeatHours,
 } from '../cloud/cadence.mjs';
 
 const TEMPLATES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT = path.resolve(TEMPLATES, '..');
 const tpl = (rel) => fs.readFileSync(path.join(TEMPLATES, rel), 'utf8').replace(/\r\n/g, '\n');
+const own = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 const BOOTSTRAP_PATH = path.join(TEMPLATES, 'scripts', 'bootstrap.mjs');
 const noBootstrap = fs.existsSync(BOOTSTRAP_PATH)
   ? false
@@ -315,6 +318,47 @@ describe('realized cadence, replayed against September 2026', () => {
   });
 });
 
+describe('the acknowledged-tradeoff lock (spec 79)', () => {
+  it('lockActive: unexpired holds, expired or absent does not', () => {
+    const now = Date.UTC(2026, 11, 1); // 2026-12-01
+    assert.equal(lockActive({ since: '2026-11-21', maxAge: '180d', now }), true);
+    assert.equal(lockActive({ since: '2026-11-21', maxAge: 180, now }), true); // a bare integer, not just "Nd"
+    assert.equal(lockActive({ since: '2026-01-01', maxAge: '180d', now }), false); // older than max_age
+    assert.equal(lockActive({ since: null, maxAge: '180d', now }), false); // since absent
+    assert.equal(lockActive({ since: '2026-11-21', maxAge: null, now }), false); // max_age absent
+    assert.equal(lockActive({ since: '2026-11-21', maxAge: 'lots', now }), false); // max_age unparseable
+    assert.equal(lockActive({ since: 'soon', maxAge: '180d', now }), false); // since not ISO
+  });
+
+  it('a date-shaped until gone by ends the lock even inside max_age; a words until never does', () => {
+    const now = Date.UTC(2026, 11, 1);
+    assert.equal(lockActive({ since: '2026-11-21', until: '2026-11-25', maxAge: '180d', now }), false);
+    assert.equal(lockActive({ since: '2026-11-21', until: '2027-01-01', maxAge: '180d', now }), true);
+    assert.equal(lockActive({ since: '2026-11-21', until: 'the gap table reads zero', maxAge: '180d', now }), true);
+  });
+
+  it('realized(): an unexpired lock suppresses an alarm that would otherwise fire, and sets locked: true', () => {
+    const loop = FIXTURE.loops['adopter-40min'];
+    const now = Date.UTC(2026, 8, 20);
+    const base = realized({ crons: [loop.cron], runs: asRuns(loop), now });
+    assert.equal(base.alarm, true); // the floor breach this lock is suppressing
+    const locked = realized({ crons: [loop.cron], runs: asRuns(loop), now, lockSince: '2026-09-01', lockMaxAge: '30d' });
+    assert.equal(locked.alarm, false);
+    assert.equal(locked.locked, true);
+    assert.match(locked.why, /acknowledged-tradeoff lock is active/);
+    assert.match(describeRealized(locked, [loop.cron]), /acknowledged-tradeoff lock is active; alarm suppressed/);
+  });
+
+  it('realized(): an expired or absent lock alarms exactly as with no lock at all (byte-identical)', () => {
+    const loop = FIXTURE.loops['adopter-40min'];
+    const now = Date.UTC(2026, 8, 20);
+    const noLock = realized({ crons: [loop.cron], runs: asRuns(loop), now });
+    const expired = realized({ crons: [loop.cron], runs: asRuns(loop), now, lockSince: '2026-01-01', lockMaxAge: '30d' });
+    assert.deepEqual(expired, noLock);
+    assert.equal(noLock.locked, false);
+  });
+});
+
 describe('cadence.mjs realized', () => {
   function cli(argv) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cadence-realized-'));
@@ -337,6 +381,27 @@ describe('cadence.mjs realized', () => {
     assert.match(r.logged, /^march realized cadence: \d+ of 144 promised slots ran in 72h \(\d+%, alarm under 40%; cron '\*\/40 \* \* \* \*'\)$/);
     assert.match(r.out, /realized_slots=144\n/);
     assert.match(r.out, /realized_alarm=true\n/);
+  });
+
+  it('exits 0 (not 3) when a live --lock-* suppresses a 40%-floor breach, and the summary mentions the lock', () => {
+    const loop = FIXTURE.loops['adopter-40min'];
+    const r = cli((dir) => [
+      'realized', '--runs', write(dir, 'runs.json', asRuns(loop)), '--cron', loop.cron, '--now', '2026-09-20T00:00:00Z',
+      '--lock-since', '2026-09-01', '--lock-until', 'the gap table reads zero', '--lock-max-age', '30d',
+    ]);
+    assert.equal(r.code, 0);
+    assert.match(r.logged, /acknowledged-tradeoff lock is active; alarm suppressed/);
+    assert.match(r.out, /realized_alarm=false\n/);
+  });
+
+  it('an expired --lock-max-age still exits 3, same as no lock at all', () => {
+    const loop = FIXTURE.loops['adopter-40min'];
+    const r = cli((dir) => [
+      'realized', '--runs', write(dir, 'runs.json', asRuns(loop)), '--cron', loop.cron, '--now', '2026-09-20T00:00:00Z',
+      '--lock-since', '2026-01-01', '--lock-max-age', '30d',
+    ]);
+    assert.equal(r.code, 3);
+    assert.ok(!r.logged.includes('acknowledged-tradeoff'));
   });
 
   it('reads the cron from march.yml, and exits 0 when the schedule is delivered', () => {
@@ -369,5 +434,20 @@ describe('heartbeat runs the realized-cadence alarm', () => {
     assert.match(heartbeat, /--title "Heartbeat: march realized cadence below 40%"/);
     assert.equal(REALIZED_HOURS, 72);
     assert.equal(REALIZED_FLOOR, 0.4);
+  });
+
+  it("both heartbeat.yml copies pass the same --lock-* flag names into cadence.mjs realized (spec 79)", () => {
+    const ownHeartbeat = own('.github/workflows/heartbeat.yml');
+    const flagNames = (text) => {
+      const step = /- name: Alarm if march's realized cadence is below 40%\n(?: {8}.*\n|\n)+/.exec(text)[0];
+      return [...new Set([...step.matchAll(/(?<![\w-])--([a-z][\w-]*)/g)].map((m) => m[1]))].sort();
+    };
+    const names = flagNames(heartbeat);
+    assert.deepEqual(names, flagNames(ownHeartbeat));
+    assert.ok(names.includes('lock-since') && names.includes('lock-until') && names.includes('lock-max-age'));
+    // The template ships inert (no lock set); nexus's own copy carries its own acknowledged tradeoff.
+    assert.match(heartbeat, /LOCK_SINCE=""/);
+    assert.match(ownHeartbeat, /LOCK_SINCE="2026-11-21"/);
+    assert.match(ownHeartbeat, /LOCK_MAX_AGE="180d"/);
   });
 });

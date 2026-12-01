@@ -10,7 +10,8 @@
 //   node scripts/cloud/cadence.mjs apply <word> [--march <path>] [--heartbeat <path>] [--cron <expr>]
 //                                        [--ceiling <N>] [--write]
 //   node scripts/cloud/cadence.mjs realized --runs <file> [--march <path> | --cron <expr>] [--since <ISO>]
-//                                           [--now <ISO>] [--hours <N>] [--floor <0..1>]
+//                                           [--now <ISO>] [--hours <N>] [--floor <0..1>] [--lock-since <ISO>]
+//                                           [--lock-until <date-or-text>] [--lock-max-age <N|Nd>]
 //   node scripts/cloud/cadence.mjs show
 //
 // | Preset | Cron written   | Heartbeat h | Ceiling | Chain max | Idle backoff |
@@ -36,10 +37,15 @@
 //
 // realized: heartbeat.yml's realized-cadence alarm. --runs is `gh run list --workflow march --event schedule --json
 // createdAt,event`; the cron comes from --cron or the march.yml at --march (default .github/workflows/march.yml);
-// --since (the commit that last changed the cron line) cuts the window's start. Prints one line, writes the outputs
+// --since (the commit that last changed the cron line) cuts the window's start. --lock-since/--lock-until/
+// --lock-max-age name an acknowledged-tradeoff lock (concepts/plan-shape.md "Locks time out": since/until/max_age,
+// the same shape a Held line or a lane lock carries) read before filing: present and unexpired, it suppresses the
+// alarm the raw ratio would otherwise fire, and the summary line says so; expired, or --lock-since/--lock-max-age
+// missing or unparseable, or a date-shaped --lock-until gone by, it alarms as if no lock were named (a words
+// --lock-until is never mechanically checked, only --lock-max-age bounds it). Prints one line, writes the outputs
 // `realized_runs`, `realized_slots`, `realized_pct` and `realized_alarm` and the line to the step summary, and exits 3
-// when the schedule delivered under --floor (default 0.4) of the slots in the last --hours (default 72); 0 otherwise,
-// an unreadable input included (never a false alarm).
+// when the schedule delivered under --floor (default 0.4) of the slots in the last --hours (default 72) and no lock
+// suppresses it; 0 otherwise, an unreadable input included (never a false alarm).
 //
 // Zero dependencies.
 import fs from 'node:fs';
@@ -277,18 +283,50 @@ export function cronsOf(yml) {
   return [...block[1].matchAll(/- cron: ['"]([^'"]+)['"]/g)].map((m) => m[1]);
 }
 
+// ---- the acknowledged-tradeoff lock ----------------------------------------------------------------------------
+//
+// concepts/plan-shape.md "Locks time out": the same since/until/max_age shape a Held line or a lane lock carries,
+// read here before filing so an already-acknowledged cron tradeoff does not re-open the same issue every window. A
+// missing or unparseable `since` or `maxAge` reads as no lock - never silently "active" (the same "never a false
+// alarm" spirit `realized` already keeps). A date-shaped `until` gone by ends the lock too, even inside `maxAge`; a
+// words `until` (not a date) is never mechanically checked - only `maxAge` bounds it.
+
+const LOCK_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** `maxAge` as whole days: a bare integer or `"<n>d"`; anything else null. */
+function lockMaxAgeDays(maxAge) {
+  const m = /^(\d+)d?$/.exec(String(maxAge ?? '').trim());
+  return m ? Number(m[1]) : null;
+}
+
+/** Whether a since/until/maxAge lock still holds at `now` (ms since epoch, or anything Date.parse reads). */
+export function lockActive({ since, until, maxAge, now = Date.now() } = {}) {
+  if (!LOCK_DATE.test(String(since ?? '').trim())) return false;
+  const days = lockMaxAgeDays(maxAge);
+  if (days === null) return false;
+  const nowMs = typeof now === 'number' ? now : Date.parse(now);
+  const sinceMs = Date.parse(`${since}T00:00:00Z`);
+  if (!Number.isFinite(nowMs) || !Number.isFinite(sinceMs)) return false;
+  if (nowMs > sinceMs + days * 86400000) return false;
+  const u = String(until ?? '').trim();
+  if (LOCK_DATE.test(u) && nowMs > Date.parse(`${u}T00:00:00Z`)) return false;
+  return true;
+}
+
 /**
  * The realized cadence: schedule-event runs started in the window against the slots the crons promised. The window
  * is the last `hours`, cut to start no earlier than `since` (the commit that last changed march.yml's cron line, so a
- * new cron is measured only against itself). Returns { measured, why, slots, runs, ratio, alarm, start, end }:
- * measured false (no alarm) when there is no cron, the window is under REALIZED_MIN_HOURS, or it promised nothing.
+ * new cron is measured only against itself). `lockSince`/`lockUntil`/`lockMaxAge` name an acknowledged-tradeoff lock
+ * (see `lockActive` above): unexpired, it suppresses the alarm the raw ratio would otherwise fire. Returns
+ * { measured, why, slots, runs, ratio, alarm, locked, start, end }: measured false (no alarm) when there is no cron,
+ * the window is under REALIZED_MIN_HOURS, or it promised nothing.
  */
-export function realized({ crons, runs, now = Date.now(), since, hours = REALIZED_HOURS, floor = REALIZED_FLOOR, minHours = REALIZED_MIN_HOURS }) {
+export function realized({ crons, runs, now = Date.now(), since, hours = REALIZED_HOURS, floor = REALIZED_FLOOR, minHours = REALIZED_MIN_HOURS, lockSince, lockUntil, lockMaxAge }) {
   const end = typeof now === 'number' ? now : Date.parse(now);
   let start = end - hours * 3600000;
   const s = since ? Date.parse(since) : NaN;
   if (Number.isFinite(s) && s > start) start = s;
-  const base = { measured: false, alarm: false, slots: 0, runs: 0, ratio: null, start, end, hours, floor };
+  const base = { measured: false, alarm: false, locked: false, slots: 0, runs: 0, ratio: null, start, end, hours, floor };
   if (!crons?.length) return { ...base, why: 'no schedule in march.yml - nothing to measure' };
   if (end - start < minHours * 3600000) {
     return { ...base, why: `the cron line changed ${new Date(start).toISOString()}, under ${minHours}h ago - measured once ${minHours}h have passed` };
@@ -301,7 +339,10 @@ export function realized({ crons, runs, now = Date.now(), since, hours = REALIZE
   }).length;
   if (!slots) return { ...base, runs: count, why: 'the cron promised no slot in the window - nothing to measure' };
   const ratio = count / slots;
-  return { ...base, measured: true, slots, runs: count, ratio, alarm: ratio < floor, why: '' };
+  const raw = ratio < floor;
+  const locked = raw && lockActive({ since: lockSince, until: lockUntil, maxAge: lockMaxAge, now: end });
+  const why = locked ? `an acknowledged-tradeoff lock is active (since ${lockSince}, max_age ${lockMaxAge}) - alarm suppressed` : '';
+  return { ...base, measured: true, slots, runs: count, ratio, alarm: locked ? false : raw, locked, why };
 }
 
 /** The one line: `march realized cadence: 18 of 72 promised slots ran in 72h (25%, alarm under 40%; cron '0 * * * *')`. */
@@ -309,7 +350,8 @@ export function describeRealized(r, crons = []) {
   const cron = crons.length ? `; cron ${crons.map((c) => `'${c}'`).join(', ')}` : '';
   if (!r.measured) return `march realized cadence: not measured (${r.why})`;
   const h = Math.round((r.end - r.start) / 3600000);
-  return `march realized cadence: ${r.runs} of ${r.slots} promised slots ran in ${h}h (${Math.round(r.ratio * 100)}%, alarm under ${Math.round(r.floor * 100)}%${cron})`;
+  const locked = r.locked ? ' (an acknowledged-tradeoff lock is active; alarm suppressed)' : '';
+  return `march realized cadence: ${r.runs} of ${r.slots} promised slots ran in ${h}h (${Math.round(r.ratio * 100)}%, alarm under ${Math.round(r.floor * 100)}%${cron})${locked}`;
 }
 
 // ---- the command -----------------------------------------------------------------------------------------------
@@ -325,7 +367,7 @@ function flags(rest) {
   return out;
 }
 
-const USAGE = 'usage: node scripts/cloud/cadence.mjs resolve [--cadence <word>] [--dial <word>] [--ceiling <N>] [--chain-max <N>] [--idle-backoff <N>] [--heartbeat-hours <N|none>] | apply <word> [--march <path>] [--heartbeat <path>] [--cron <expr>] [--ceiling <N>] [--write] | realized --runs <file> [--march <path> | --cron <expr>] [--since <ISO>] [--now <ISO>] [--hours <N>] [--floor <0..1>] | show';
+const USAGE = 'usage: node scripts/cloud/cadence.mjs resolve [--cadence <word>] [--dial <word>] [--ceiling <N>] [--chain-max <N>] [--idle-backoff <N>] [--heartbeat-hours <N|none>] | apply <word> [--march <path>] [--heartbeat <path>] [--cron <expr>] [--ceiling <N>] [--write] | realized --runs <file> [--march <path> | --cron <expr>] [--since <ISO>] [--now <ISO>] [--hours <N>] [--floor <0..1>] [--lock-since <ISO>] [--lock-until <date-or-text>] [--lock-max-age <N|Nd>] | show';
 
 export function main(argv, { env = process.env, log = console.log, warn = console.error } = {}) {
   const [cmd, ...rest] = argv;
@@ -375,7 +417,10 @@ export function main(argv, { env = process.env, log = console.log, warn = consol
     const at = f.now ? Date.parse(f.now) : NaN;
     let r;
     try {
-      r = realized({ crons, runs, now: Number.isFinite(at) ? at : Date.now(), since: f.since, hours: num(f.hours, REALIZED_HOURS), floor: num(f.floor, REALIZED_FLOOR) });
+      r = realized({
+        crons, runs, now: Number.isFinite(at) ? at : Date.now(), since: f.since, hours: num(f.hours, REALIZED_HOURS), floor: num(f.floor, REALIZED_FLOOR),
+        lockSince: f['lock-since'], lockUntil: f['lock-until'], lockMaxAge: f['lock-max-age'],
+      });
     } catch (e) {
       log(`march realized cadence: not measured (${e.message})`);
       return 0;

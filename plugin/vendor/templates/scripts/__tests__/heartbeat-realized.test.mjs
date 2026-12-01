@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import { runScripts } from '../workflow-lint.mjs';
+import { lockActive } from '../cloud/cadence.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const KIT = path.resolve(HERE, '..');
@@ -50,6 +51,12 @@ esac
 `;
 
 const DAY = 86400000;
+
+/** The step's own --lock-since/--lock-until/--lock-max-age shell literals (spec 79), read straight from its script. */
+function lockOf(script) {
+  const get = (name) => new RegExp(`${name}="([^"]*)"`).exec(script)?.[1] ?? '';
+  return { since: get('LOCK_SINCE'), until: get('LOCK_UNTIL'), maxAge: get('LOCK_MAX_AGE') };
+}
 
 /** A loop's September runs, shifted by whole days (slots stay on their minutes) so September's end is now or later. */
 function shifted(loop) {
@@ -99,9 +106,18 @@ function runStep(rel, name, env = {}, opts = {}) {
 describe('heartbeat alarms on realized cadence', { skip: !bashOk && 'no posix bash here' }, () => {
   for (const rel of FILES) {
     for (const name of ['adopter-hourly', 'adopter-40min']) {
-      it(`${rel}: ${name}'s throttled September schedule opens the one issue`, () => {
+      it(`${rel}: ${name}'s throttled September schedule opens the one issue (unless a live lock suppresses it)`, () => {
+        // Replayed against the real wall clock (shifted()): while nexus's own acknowledged-tradeoff lock is live
+        // (.github/workflows/heartbeat.yml carries one, the template's own copy never does), ANY floor breach -
+        // not just the real cron's own tradeoff - is suppressed until the lock's own max_age times out (spec 79).
+        const locked = lockActive({ ...lockOf(realizedScript(rel)), now: Date.now() });
         const r = runStep(rel, name);
         assert.match(r.out, /march realized cadence: \d+ of \d+ promised slots ran in 72h \(\d+%, alarm under 40%/);
+        if (locked) {
+          assert.equal(r.created, '');
+          assert.match(r.out, /acknowledged-tradeoff lock is active/);
+          return;
+        }
         assert.equal(r.created.split('\n').filter(Boolean).length, 1);
         assert.ok(r.created.includes(`--title ${TITLE}`), r.created);
         assert.match(r.created, /promised slots ran in 72h/);

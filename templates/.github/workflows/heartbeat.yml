@@ -243,7 +243,10 @@ jobs:
             exit 0
           fi
           rc=0
-          line=$(node scripts/cloud/cadence.mjs realized --march .github/workflows/march.yml --runs "$runs" --since "$since") || rc=$?
+          LOCK_SINCE=""
+          LOCK_UNTIL=""
+          LOCK_MAX_AGE=""
+          line=$(node scripts/cloud/cadence.mjs realized --march .github/workflows/march.yml --runs "$runs" --since "$since" --lock-since "$LOCK_SINCE" --lock-until "$LOCK_UNTIL" --lock-max-age "$LOCK_MAX_AGE") || rc=$?
           echo "$line"
           [ "$rc" = 3 ] || exit 0
           # One open issue at a time, and only the workflow token's
