@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-11-29
-> Pass count: 34
+> Last pass: 2026-12-01
+> Pass count: 35
 > Posture: bold
 > Last field research: 2026-11-30
 
@@ -581,6 +581,45 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-11-30
+
+### [ ] [score 6.0] Kit docs keep introducing a term or heading promise before the reader reaches its definition
+- proposed: 2026-12-01 (expand)
+- kind: product
+- source signals: A — three independent, unrelated AUDIT/CRITIQUE
+  rows share one root cause, each filed from a separate
+  critique dry-run: `README.md:3-8` uses "chunks" and the verb
+  list ("pick, build, gate, commit, push") in the opening pitch,
+  but chunks aren't explained until `README.md:194-198` and the
+  verbs aren't tabulated until `README.md:217-238`; `README.md:
+  41-90`'s `## Three doors in` heading promises three entry
+  points but a fourth sibling H3 ("Used v1? On v2?") follows
+  under the same H2 with no transition; `playbooks/new-
+  project.md:17` promises "the canonical sibling" in the
+  opening "By the end, you'll have" list, undefined until §3,
+  roughly 280 lines later. Each scored LOW (2.4: impact 3,
+  ease 8) on its own — too cheap and narrow to clear the 3.0
+  floor individually — yet three distinct instances surfacing
+  independently across the kit's two most-read onboarding docs
+  is a pattern, not a coincidence.
+- rationale: these are exactly the docs a stranger reads first
+  (README's opening pitch, the new-project playbook's opening
+  promise list) — forward-referencing a term before its
+  definition costs a first-time reader the most right when the
+  kit can least afford friction. The floor is correctly
+  blocking three one-line, low-impact patches from each
+  consuming their own tick, but nothing currently checks whether
+  this is a recurring authoring habit that will keep producing a
+  fourth and fifth instance the same way.
+- proposed scope: fix the three cited instances (each `next:`
+  already states a one-line forward-pointer or heading split)
+  in one pass, then decide whether the kit needs a standing
+  check — a `/critique` or `/iterate` sub-pass that greps a
+  doc's first-use of its own glossary terms against where they
+  are later defined — or whether three instances in the kit's
+  lifetime is noise the floor should keep absorbing one at a
+  time.
+- estimated chunks: 1
+- conflicts: none known.
 
 ## Promoted
 
