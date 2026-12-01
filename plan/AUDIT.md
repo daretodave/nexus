@@ -60,6 +60,21 @@
 
 ## Done
 
+### [x] [user-issue #160] [HIGH] heartbeat: march realized cadence below 40% — closed 2026-12-01, same owner call as #159/#158/#157/#152/#149/#145/#144/#143/#139/#137/#132/#131/#130/#129/#127/#96/#91
+- category: external-issue
+- resolution: recurrence confirmed (the issue's own reading: 8
+  of 24 promised slots in 72h, 33%), the same owner call #159
+  (2026-11-30) made the day before. No new lever exists beyond
+  what #96 (2026-11-21), #127 (2026-11-23), #129/#130/#131
+  (2026-11-24), #132 (2026-11-25), #137/#139 (2026-11-26),
+  #143/#144/#145 (2026-11-27), #149/#152 (2026-11-28) and
+  #157/#158/#159 (2026-11-29/30) already settled. This tick's
+  own veto sweep moved the difference: `plan/79-cadence-alarm-
+  acknowledged-tradeoff.md`'s Held line (#151) passed its veto
+  window and released, so the fix is no longer just "in
+  flight" — it is this tick's ready chunk. Closed with a
+  comment pointing at #159 and spec 79.
+
 ### [x] [user-issue #159] [HIGH] heartbeat: march realized cadence below 40% — closed 2026-11-30, same owner call as #158/#157/#152/#149/#145/#144/#143/#139/#137/#132/#131/#130/#129/#127/#96/#91
 - category: external-issue
 - resolution: recurrence confirmed (`templates/scripts/cloud/cadence.mjs
