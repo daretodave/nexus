@@ -33,7 +33,6 @@ line goes; each line is a lock that times out, so it carries
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 80 | Onboarding Welcome's mobile screen stops shedding findings one patch at a time | [80-onboarding-welcome-patch-pattern.md](80-onboarding-welcome-patch-pattern.md) | planned | 1 of 1 chunks |
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
 are archived; 20 and 32 were the two left blocked when the

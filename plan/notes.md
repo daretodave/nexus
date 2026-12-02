@@ -90,3 +90,16 @@ Defaults taken under this cloud tick:
   `placeholders` leg reads as an unknown real placeholder token (it
   scans every doc repo-wide, not just `templates/`) — reworded; gate
   is green.
+
+- 2026-12-02 · chunk 80.1 (cloud): while reading
+  `packages/cli/src/styles/nexus.css`'s `.ob`/`.stp` mobile
+  overrides, noticed the same cascade shape elsewhere and
+  outside this chunk's scope — `.pboard { grid-template-
+  columns: 1fr; }` inside the `@media (max-width: 760px)`
+  block at line ~922 is same-specificity-overridden by later
+  unconditional `.pboard` rules (~1570, ~1666) the same way
+  `.ob`/`.ob-grid` once were before 3962535's fix. Not
+  reproduced by a walk (no `/board` finding) and not confirmed
+  as a live bug — worth a future `/iterate` or `/critique`
+  pass checking whether `.pboard`'s mobile grid is meant to
+  collapse to one column and currently doesn't.
