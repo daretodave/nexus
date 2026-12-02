@@ -69,4 +69,19 @@ symptom count flat while moving which symptom shows next.
 ## Chunks
 Measure: 3 open · 0 closed · next A4
 
-Not chunked yet.
+- [ ] **80.1** Fresh walk confirms `/onboarding/welcome` is
+  clean, cite the four prior fixes, fold the mobile CSS block
+  only if it's a real simplification · M · closes A1, A2, A3 ·
+  needs —
+  - Run `npm --prefix packages/cli run walk` across both
+    viewports, every `/onboarding/welcome` scenario, read it
+    whole rather than finding-by-finding. Clean: cite
+    `a01871a`, `ec03e70`, `3962535`, `c38300f` together in the
+    commit as closing this candidate's named instances, then
+    read `.stp`/`.stp-*` and the `.ob` mobile overrides in
+    `packages/cli/src/styles/nexus.css` (mirrored into
+    `packages/cli/design/handoff/nexus.css`) once, structurally
+    — fold only what merges without changing behavior, no fix
+    for its own sake. Finds something: fix it like any other
+    `H` row, closing the actual defect instead of a fifth
+    patch.
