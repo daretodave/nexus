@@ -60,6 +60,19 @@
 
 ## Done
 
+### [x] [user-issue #163] [HIGH] heartbeat: march has flatlined (2026-12-03) — this commit (closes #163)
+- category: external-issue
+- resolution: `gh run list --workflow march -L 30` this tick
+  shows every run in the window completed `success` — no
+  failing run, no auth error, just a genuine ~26.2h gap with
+  no scheduled firing between 2026-12-02T15:06:26Z and this
+  tick's own 2026-12-03T17:17:23Z (run 47160657426). Same
+  shape as #93's 2026-11-07 close and #128's 2026-11-23/24
+  close ("schedule throttling, not a code defect"): the
+  watchdog's own job is firing this tick, so the gap already
+  recovered. No new code lever; closed with a comment pointing
+  at #93 and #128.
+
 ### [x] [MED, 5.4] README.md:327,422 — the verify gate's leg count is stated twice, and neither matches the current gate — this commit
 - category: instruction-drift
 - impact: 6, ease: 9
