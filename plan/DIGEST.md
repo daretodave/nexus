@@ -1,82 +1,72 @@
-# Digest — 2026-12-02
+# Digest — 2026-12-03
 
 > Written nightly by `/digest` (see `skills/digest.md`).
 > Overwritten whole each pass; history lives in git.
 
 ## Headline
 
-One chained march run did a day's work in 71 minutes: released
-spec 79 from its veto window, closed the cadence-heartbeat
-alarm's 18th identical recurrence (`#160`), built and shipped
-chunk 79.1 end to end, ran a critique pass (4 findings) and an
-audit pass that fixed the critique's own top finding same-tick,
-then filed one expand candidate — nothing blocks tonight's pass.
+A short chained march run released spec 80 from its veto
+window, chunked it, and closed it same-tick: a fresh walk
+found the onboarding Welcome mobile CSS already clean, so the
+chunk shipped as a confirmation with no code change, and the
+tick noted a same-shaped `.pboard` cascade hazard for a future
+pass instead of chasing it unscoped — the plan now carries no
+unchunked specs at all.
 
 ## While you were out
 
-`seven_day utilization: 0.01 (allowed, resets
+`seven_day utilization: 0.03 (allowed, resets
 2026-12-07T08:00:00Z)`.
 
-Window: since the last digest commit (2026-11-30 23:32:16 UTC).
+Window: since the last digest commit (2026-12-02 08:12:43 UTC).
 
 | Tick (UTC) | Verb | Outcome |
 |---|---|---|
-| 12-01 16:02 → 16:07 | march → plan/triage | `4c106ef` veto sweep — vetoed 0, released 1 (spec 79); `d9c9aad` — 1 issue routed, `#160` closed (cadence-heartbeat recurrence, the 18th). |
-| 12-01 16:07 → 16:14 | march (chain) → plan | `a4089e6` — chunked spec 79 (one M chunk, 79.1, covering all three acceptance IDs). |
-| 12-01 16:14 → 16:28 | march (chain) → critique | `2d48af3` — pass 43, 4 findings (0 high, 2 med, 2 low). |
-| 12-01 16:28 → 16:47 | march (chain) → next | `c8257b9`/`85d9449`/`136e5bb` — built, closed and settled chunk 79.1 (an acknowledged-tradeoff lock skips the realized-cadence alarm). |
-| 12-01 16:47 → 16:54 | march (chain) → iterate | `362fce1` — AUDIT pass 144, README's stale verify-gate leg count fixed. |
-| 12-01 16:54 → 16:58 | march (chain) | no-op — nothing ready. |
-| 12-01 16:58 → 17:08 | march (retry) → expand | `341d84a` — pass 35, 1 candidate filed. |
-| 12-01 17:08 → 17:13 | march (chain) | no-op — nothing ready; chain ended; latest completed tick. |
+| 12-02 15:06 → 15:13 | march → plan | `a174457` veto sweep — vetoed 0, released 1 (spec 80); `b0bf7f0` chunked spec 80 (one M chunk, 80.1, covering all three acceptance IDs). |
+| 12-02 15:13 → 15:28 | march (chain) → next | `0c7787a` closed 80.1 — a fresh walk (24 screens, both viewports) found 0 findings; the four prior single-symptom fixes already cover every symptom the candidate named, so no CSS fold landed. |
+| 12-02 15:26 (same tick) | plan | `f330ab6` settled 80.1 — spec deleted, archived as spec-complete, and a same-shape `.pboard` mobile-cascade hazard noted in `plan/notes.md` for a future pass. |
+| 12-02 15:27 → 15:35 | march (chain) | no-op — nothing ready (spec 73.1 is local-session only; chain ended; latest completed tick). |
 
-`heartbeat` ran clean throughout (2/2 sampled). Quiet gaps:
-2026-11-30 23:32 → 2026-12-01 16:02 (~16h30m), 2026-12-01
-17:13 → 2026-12-02 08:09 (~14h56m, the gap this tick closes).
+`heartbeat` ran clean throughout (5/5 sampled). Quiet gaps:
+2026-12-02 08:13 → 15:06 (~6h53m), 2026-12-02 15:35 →
+2026-12-03 12:46 (~21h11m, the gap this tick closes).
 
 ## Shipped
 
-- Veto sweep released spec 79 from its Held line (window
-  elapsed 2026-11-30); triage closed `#160`, the heartbeat
-  cadence alarm's 18th identical recurrence since `#91`, the
-  same owner call as `#158`/`#159`.
-- Spec 79 was chunked and shipped in the same tick: chunk 79.1
-  wires a since/until/max_age lock into `cadence.mjs`'s
-  `realized()` (and both `heartbeat.yml` copies), suppressing
-  the floor-breach alarm while an acknowledged tradeoff is
-  unexpired — nexus's own copy carries a live lock (since
-  2026-11-21, max_age 180d, closing `#96`); templates/ ships
-  the mechanism inert. Spec 79 is complete, archived, deleted.
-- Critique pass 43 (dry-run adoption walk + GUI walk, 72
-  screens) filed 4 findings (0 high, 2 med, 2 low): a stale
-  verify-gate leg count, a "Hard rules" section buried
-  second-to-last in the README, a hardcoded `../nexus/`
-  sibling path in `playbooks/new-project.md`, and a mobile
-  stepper hover-only hint affordance gap.
-- AUDIT pass 144 fixed the critique's top finding in the same
-  tick: README's two stale verify-gate leg counts now read 18
-  hard-gated legs plus 3 opt-in, matching `scripts/verify.mjs
-  --help`.
-- Expand pass 35 found nothing clearing the 3.0 floor (top
-  score 2.8) and filed one candidate instead: three independent
-  AUDIT/CRITIQUE rows share one root cause — a term or heading
-  promised before its definition — across README.md and
-  `playbooks/new-project.md`.
+- Veto sweep released spec 80 from its Held line (window
+  elapsed); the same tick chunked it into one M chunk (80.1)
+  covering all three acceptance IDs.
+- Chunk 80.1 closed in the same chain: a fresh
+  `npm --prefix packages/cli run walk` across all 12 scenarios
+  and both viewports on `/onboarding/welcome` reported 0
+  findings, confirming the four prior single-symptom fixes
+  (`a01871a`, `ec03e70`, `3962535`, `c38300f`) already close
+  every symptom spec 80 named. The `.ob`/`.stp` mobile CSS was
+  read structurally: its two separate `@media (max-width:
+  760px)` blocks are cascade-ordering, not duplication (already
+  documented inline at `packages/cli/src/styles/nexus.css:1334-
+  1337`), so no fold landed.
+- Spec 80 settled: its spec file deleted, `plan/README.md` row
+  dropped, archived as spec-complete. A same-shaped `.pboard`
+  (plan board) mobile-cascade hazard — outside this chunk's
+  scope, not reproduced by a walk — was noted in
+  `plan/notes.md` for a future `/iterate` or `/critique` pass.
+- Net effect: the Build plan now lists one spec (73), still
+  blocked on a local-session `/doctor prompt-audit` run, and no
+  unchunked specs remain.
 
 ## Queues now
 
-- **Build plan:** 2 specs, 2 chunks left, 0 held (chunk-level).
-  73.1 still needs an interactive `/doctor prompt-audit` run;
-  73.2 waits on it. Spec 80 is not yet chunked; its Held veto
-  window (until 2026-12-01, `#154`) has elapsed — `promote.mjs
-  sweep` shows it due for release, not yet applied.
+- **Build plan:** 1 spec, 2 chunks left, 0 held. 73.1 still
+  needs an interactive `/doctor prompt-audit` run; 73.2 waits
+  on it. No spec is unchunked.
 - **AUDIT:** 5 pending (all LOW, 2.4–2.8: two README
   voice/comprehension rows, a playbook forward-reference, two
   onboarding-welcome ui-comprehension rows), last pass
-  2026-12-01 (pass 144) — not stale.
+  2026-12-01 16:53 UTC (pass 144, ~44h ago) — not stale.
 - **CRITIQUE:** 8 pending (1 MED, 7 LOW), last pass 2026-12-01
-  (pass 43) — not stale.
-- **CANDIDATES:** 17 pending (7 >21d), oldest 152d (proposed
+  (pass 43), 3d ago.
+- **CANDIDATES:** 17 pending (7 >21d), oldest 154d (proposed
   2026-07-03).
 - **Support (fix-all):** 0 open user issues · first response
   none (0 opened in 7d) · close none in 7d.
@@ -118,32 +108,30 @@ depth promotion, product-first pick, Research `<n>d`).
 
 ## Needs you
 
-- Issue `#133` (spec 76's mirror) is still open, now ~7 days
+- Issue `#133` (spec 76's mirror) is still open, now ~8 days
   after spec 76 shipped (2026-11-25) — nobody has closed it by
   hand yet. The `spec-close` root cause is already filed as a
-  candidate (`[score 5.5]`), not yet promoted.
-- auto-promoted none currently in window — spec 80's Held line
-  (veto until 2026-12-01, `#154`) has elapsed; `promote.mjs
-  sweep` reports it due for release (fallback: release), not
-  yet written. Candidate queue silting: 17 pending (7 >21d,
-  oldest 152d) — already tracked by a filed candidate
-  (`pulse.mjs` still counts the four already-promoted rows
-  left under `## Pending`), not a fresh finding.
+  candidate (`[score 5.5]`, line 505), not yet promoted.
+- auto-promoted none currently in window (`promote.mjs sweep`
+  reports clean — no spec's Held line is in its veto window
+  right now). Candidate queue silting: 17 pending (7 >21d,
+  oldest 154d, proposed 2026-07-03) — already tracked by a
+  filed candidate, not a fresh finding.
 
 ## Today's intent
 
 No cloud-pickable chunk: spec 73.1 still needs a
-local/interactive session and 73.2 waits on it; spec 80 isn't
-chunked yet and its Held window just elapsed. The top AUDIT
-finding is `[LOW, 2.8]` `/onboarding/welcome` @ desktop
-(plain-folder) — the "other agent" path renders as inert
-footnote text with no button chrome, though it is a real
-`aria-expanded` toggle.
+local/interactive session (`/doctor prompt-audit`) and 73.2
+waits on it; no spec is unchunked. The top AUDIT finding is
+`[LOW, 2.8]` `/onboarding/welcome` @ desktop (plain-folder) —
+the "other agent" path renders as inert footnote text with no
+button chrome, though it is a real `aria-expanded` toggle.
 
 ## Tuning proposals
 
-None. Tonight's pulse shows no new mistuned gate: the candidate
-queue's apparent age is the already-tracked `[promoted]`-row
-bookkeeping gap, spec 80's elapsed veto window resolves on the
-next sweep without owner input, and motion is `ok` against the
-floor (45 shipped vs. baseline 22.5, 2026-W48; 2 so far in W49).
+None. Tonight's pulse shows no new mistuned gate: spec 80
+cleared its Held window and closed itself within one chain
+with no owner input needed, the candidate queue's apparent age
+is the already-tracked bookkeeping gap, and motion is `ok`
+against the floor (45 shipped vs. baseline 22.5, 2026-W48; 3
+so far in W49).
