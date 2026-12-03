@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-01
-> Pass count: 43
+> Last pass: 2026-12-03
+> Pass count: 44
 
 ## Pending
 
@@ -152,6 +152,64 @@
   button's own label (e.g. "Press ⏎ to set up this repo") so
   the keyboard hint and the button read as the same action.
 - source: walk
+
+### [ ] [LOW] prompts/adopt.md:22-30 vs 43-47 — the read list's own "pick one" note lands before the criteria that lets an agent act on it
+- category: ordering
+- observation: line 22's preamble says "Read the following, in
+  order, before making a single change," and item 4 (lines
+  28-30) lists both `playbooks/new-project.md` AND
+  `playbooks/existing-project.md` with only the parenthetical
+  "— pick the one that applies" to go on. The actual decision
+  criteria (`git log --oneline | wc -l`, the file tree, an
+  existing spec.md check) doesn't appear until the "Then:"
+  section at lines 45-47, after the numbered read list. A
+  literal-minded agent following "read … in order … before
+  making a single change" has no way to act on "pick one" until
+  seven lines later, so it reads both playbooks in full first.
+- evidence: prompts/adopt.md:22-24 (the preamble), :28-30 (item
+  4's "pick the one that applies" with no criteria attached),
+  :43-47 (the actual criteria, after the read list).
+- suggested fix: move the greenfield/brownfield check (lines
+  45-47) above the numbered read list, or fold it into item 4
+  itself so the criteria sits next to the instruction it
+  resolves.
+- source: dry-run
+
+### [ ] [LOW] README.md:266-281 — "Pick a playbook" table cells are paragraphs, undercutting the table's own scan-first purpose
+- category: comprehension
+- observation: the table is introduced as a quick picker ("the
+  router above picked one of these"), but several `do this`
+  cells (`cloud-loop.md`'s row especially) pack a full
+  multi-sentence caveat into the cell ("Don't reach for this
+  until your verify gate is genuinely hermetic and the local
+  loop has run cleanly for a few days — the cloud surfaces
+  every flake."), so a reader scanning rows for a quick match
+  has to read prose-length cells instead of a one-line pointer.
+- evidence: README.md:266-281, especially the `cloud-loop.md`
+  row's trailing sentence and the `hands-off.md` row's
+  parenthetical list of six silent-death modes.
+- suggested fix: move each cell's trailing caveat sentence into
+  prose below the table (or into the linked playbook's own
+  intro), leaving one line per cell.
+- source: dry-run
+
+### [ ] [LOW] README.md:311-345 — the "What's in this kit" tree's inline comments read as a manifest, not an introduction, at the point a stranger is still reading top to bottom
+- category: voice
+- observation: `## What's in this kit` sits inside the
+  top-to-bottom read the TL;DR invites, but its per-line
+  comments enumerate dozens of files and scripts in dense
+  run-on fragments (e.g. the `scripts/verify.mjs` and
+  `scripts/plan/` lines each cram 8-15 sub-items into one
+  comment). It's a useful reference index but stalls a
+  first-time stranger read, which is the pass this section is
+  encountered during.
+- evidence: README.md:322 (`scripts/verify.mjs` line lists all
+  16+3 gate legs inline), :326 (`scripts/plan/` line lists 16
+  scripts + generators inline).
+- suggested fix: trim the tree's inline comments to one short
+  clause each; keep the full enumeration in `scripts/README.md`
+  or each subdirectory's own doc.
+- source: dry-run
 
 ## Done
 
