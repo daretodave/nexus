@@ -3,7 +3,7 @@
 > Last pass: 2026-12-01
 > Pass count: 35
 > Posture: bold
-> Last field research: 2026-11-30
+> Last field research: 2026-12-03
 
 ## Pending
 
@@ -620,6 +620,33 @@
   time.
 - estimated chunks: 1
 - conflicts: none known.
+
+### [ ] [score 6.0] Coding-agent loops are named by shape: turn, goal, time, or proactive
+- proposed: 2026-12-03 (research)
+- source signals: field (2026-12-03): Guidance for coding-agent loops sorts them into four shapes - turn, goal, time, and proactive based - and advises starting with the simplest shape, adding the rest only when it stops being enough.
+- rationale: naming the shape a lane's own loop already is would let an author pick one on purpose, and catch a lane drifting into a shape it never meant to be.
+- proposed scope: whether the march or lanes doc should name its own loop's shape explicitly, and give a new lane author a one-line prompt to pick a shape before writing one.
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-03
+
+### [ ] [score 6.0] AI review gates earn trust only when tuned to block critical risk and suppress noise
+- proposed: 2026-12-03 (research)
+- source signals: field (2026-12-03): Guidance for AI code review inside a CI pipeline converges on keeping a gate tight: block only the critical-risk class of finding and keep everyday noise low, because a noisy gate teaches people to r…
+- rationale: this kit's own verify gate already blocks on every leg with no severity tiering; the same guidance suggests a future noisy leg risks teaching contributors to treat a red gate as routine rather than a real stop, the opposite of what a hard gate is for.
+- proposed scope: whether the verify gate's own docs should name noise-avoidance as a design constraint on any new leg, not just correctness.
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-03
+
+### [ ] [score 6.0] Automated code review is strongest on style and common bugs, weakest on architecture and intent
+- proposed: 2026-12-03 (research)
+- source signals: field (2026-12-03): Surveys of automated code review describe it as strongest at style consistency, common bug patterns, and missing tests, and weakest at architecture, intent matching, and context-dependent judgment, w…
+- rationale: this kit's own review skill already splits by effort level; this pattern suggests the split should also name which defect classes a low-effort pass structurally cannot catch, so a contributor reaching for a quick pass knows what it will miss.
+- proposed scope: whether the code-review skill's own doc states the strong and weak split by defect class next to its effort-level guidance.
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-03
 
 ## Promoted
 
