@@ -13,6 +13,7 @@ export function Stepper({ steps = STEPS, current, done = [], skipped = [], hrefF
   // A line lights when both its stars are reached (done, or done then current); a skipped star breaks the line.
   const lit = (i) => done.includes(steps[i].id) && (done.includes(steps[i + 1]?.id) || steps[i + 1]?.id === current);
   const next = steps.find((s) => s.id === stepAfter(current, steps));
+  const cur = steps.find((s) => s.id === current);
   return (
     <nav className="stepper" aria-label={label}>
       <span className="stp-count" aria-hidden="true">{stepCount(current, steps)}</span>
@@ -25,6 +26,7 @@ export function Stepper({ steps = STEPS, current, done = [], skipped = [], hrefF
           </NavA>
         );
       })}
+      {cur && <span className="stp-hint" aria-hidden="true">{cur.hint}</span>}
       {next && <span className="stp-next" aria-hidden="true">Next: {next.label}</span>}
     </nav>
   );

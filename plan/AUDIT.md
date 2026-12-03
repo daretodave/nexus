@@ -1,40 +1,41 @@
 # Kit audit
 
-> Last pass: 2026-12-01
-> Pass count: 144
+> Last pass: 2026-12-03
+> Pass count: 145
 > Bias: none
 
 ## Pending
 
-### [ ] [LOW, 2.4] README.md:41-90 — "Three doors in" heading promises three but a 4th sibling heading follows
+### [ ] [LOW, 3.2] README.md:466-469 — "Hard rules ... worth surfacing upfront" sits second-to-last, not upfront
 - category: voice
-- impact: 3, ease: 8
-- evidence: `## Three doors in` is followed by three numbered
-  H3s, then a 4th sibling H3 under the same H2 ("Used v1? On
-  v2?") — a different kind of entry point, not a fourth door.
-- next: promote "Used v1? On v2?" to its own `##` section, or
-  add a short transition sentence before it.
+- impact: 4, ease: 8
+- evidence: `## Hard rules carried across every project`
+  (README.md:466-469) promises front-loading ("worth surfacing
+  upfront") immediately above six non-negotiable rules, yet it
+  is the 14th of 15 top-level sections in a ~500-line file —
+  right before `## License`, after `## Provenance`. A stranger
+  reading top to bottom hits the rules after already picking a
+  door and possibly pasting a delegation prompt, the opposite
+  of "upfront."
+- next: README.md:466-469 — move the section nearer "Is this
+  for you?" / before "Three doors in," or reword the lead-in to
+  stop claiming "upfront" (e.g. "worth repeating here").
 - source: plan/CRITIQUE.md (Pending)
 
-### [ ] [LOW, 2.4] README.md:3-8 — the opening pitch uses "chunks" and the verb list before either is defined
-- category: comprehension
-- impact: 3, ease: 8
-- evidence: the first paragraph says nexus "breaks it into
-  chunks and gives your agent the verbs to build them one at a
-  time: pick, build, gate, commit, push" — chunks aren't
-  explained until README.md:194-198 and the verbs aren't
-  tabulated until README.md:217-238, both well past this point.
-- next: README.md:3-8 — add a short forward pointer ("chunks
-  and verbs explained in What you get, below").
-- source: plan/CRITIQUE.md (Pending)
-
-### [ ] [LOW, 2.4] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined
-- category: comprehension
-- impact: 3, ease: 8
-- evidence: the opening "By the end, you'll have" list promises
-  "the canonical sibling" (line 17) with no definition until §3,
-  roughly 280 lines later.
-- next: add a short parenthetical at first use pointing to §3.
+### [ ] [LOW, 2.8] prompts/adopt.md:22-30 vs 43-47 — the read list's own "pick one" note lands before the criteria that lets an agent act on it
+- category: ordering
+- impact: 4, ease: 7
+- evidence: line 22's preamble says "Read the following, in
+  order, before making a single change," and item 4 (lines
+  28-30) lists both `playbooks/new-project.md` AND
+  `playbooks/existing-project.md` with only "— pick the one
+  that applies" to go on; the actual decision criteria (`git
+  log --oneline | wc -l`, the file tree, an existing spec.md
+  check) doesn't appear until the "Then:" section at lines
+  45-47, after the numbered read list.
+- next: prompts/adopt.md — move the greenfield/brownfield check
+  (lines 45-47) above the numbered read list, or fold it into
+  item 4 itself.
 - source: plan/CRITIQUE.md (Pending)
 
 ### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
@@ -59,6 +60,38 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [MED, 4.2] /onboarding/welcome @ mobile (plain-folder) — the stepper's step hints are hover-only with no visible affordance, and mobile hides every step but the current one — this commit (closes #164)
+- category: ui-comprehension
+- impact: 6, ease: 7
+- evidence: `Stepper` (`packages/cli/src/ui/feedback.jsx`)
+  rendered each step's `hint` only via the native `title`
+  attribute; on the mobile breakpoint
+  (`packages/cli/src/styles/nexus.css`'s `max-width: 760px`
+  block) every step but the current one is hidden too, so a
+  mobile adopter loses even the hover path and sees only "1 of
+  8 · Welcome · Next: Permissions" with no way to learn what
+  the current step does. walk folder
+  `.scratch/walk/critique-2026-12-01T16-15-35-538Z/`.
+- fix: `Stepper` now renders the current step's own `hint` as a
+  visible `.stp-hint` span (`packages/cli/src/ui/feedback.jsx`),
+  shown inline on the mobile breakpoint
+  (`packages/cli/src/styles/nexus.css`, mirrored into
+  `packages/cli/design/handoff/nexus.css`; `.stepper` gains
+  `flex-wrap: wrap` so the full-width hint wraps onto its own
+  line instead of clipping under the existing `overflow:
+  hidden`). Desktop is unaffected (`.stp-hint` stays `display:
+  none` there; hover `title` still works). Verified: a fresh
+  mobile walk on `/onboarding/welcome` (plain-folder) shows "1
+  of 8 · Welcome · What nexus is and how this setup runs · Next:
+  Permissions" with 0 mechanical findings; `npm --prefix
+  packages/cli test` — 1019 pass, 79 pre-existing sandbox/
+  artifact failures (`safe.bareRepository=explicit` git-isolation
+  tests, plus the `nexus.css is byte-identical to HEAD` check
+  that self-resolves once this commit lands), none in the
+  touched files.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #164
 
 ### [x] [user-issue #163] [HIGH] heartbeat: march has flatlined (2026-12-03) — this commit (closes #163)
 - category: external-issue

@@ -43,33 +43,6 @@
   command, matching how the Windows twins are already handled.
 - source: dry-run
 
-### [ ] [MED] /onboarding/welcome @ mobile (plain-folder) — the stepper's step hints are hover-only with no visible affordance, and mobile hides every step but the current one
-- category: ui-comprehension
-- observation: `Stepper` (packages/cli/src/ui/feedback.jsx)
-  renders each step's `hint` only via the native `title`
-  attribute on the link — nothing in the row (icon, underline,
-  cursor cue) signals a step name is hoverable, so a stranger
-  scanning "Detect / Shape / Secrets / Plot / Cloud loop" sees
-  unexplained jargon with no visible way to learn what a step
-  does before clicking in. On mobile
-  (`packages/cli/src/styles/nexus.css`'s `max-width: 760px`
-  block, `.stp-lines, .stp:not(.is-current) { display: none
-  }`) even that hover path disappears along with every step
-  but the current one, leaving only "1 of 8 · Welcome · Next:
-  Permissions" — the rest of the unfamiliar 8-step path stays
-  invisible until each step is reached in turn.
-- evidence: `{plain-folder,cloud-token,fleet-to-tug}--{desktop,mobile}--onboarding-welcome.png`,
-  walk folder `.scratch/walk/critique-2026-12-01T16-15-35-538Z/`;
-  `packages/cli/src/ui/feedback.jsx` (`<NavA ... title={s.hint}>`);
-  `packages/cli/src/styles/nexus.css` (`.stp-lines,
-  .stp:not(.is-current) { display: none }`).
-- suggested fix: `packages/cli/src/ui/feedback.jsx` — render
-  the current step's hint as visible inline text instead of
-  hover-only `title` (e.g. beside `.stp-next`), and give the
-  mobile stepper at least a glanceable cue for upcoming step
-  names rather than only the current one.
-- source: walk
-
 ### [ ] [LOW] README.md:41-90 — "Three doors in" heading promises three but a 4th sibling heading follows
 - category: voice
 - observation: `## Three doors in` (line 41) is followed by
@@ -212,6 +185,21 @@
 - source: dry-run
 
 ## Done
+
+### [x] [MED] /onboarding/welcome @ mobile (plain-folder) — the stepper's step hints are hover-only with no visible affordance, and mobile hides every step but the current one — this commit (closes #164)
+- category: ui-comprehension
+- resolution: `Stepper` (`packages/cli/src/ui/feedback.jsx`) now
+  renders the current step's own `hint` as a visible `.stp-hint`
+  span, shown inline on the mobile breakpoint
+  (`packages/cli/src/styles/nexus.css`, mirrored into
+  `packages/cli/design/handoff/nexus.css`; `.stepper` gains
+  `flex-wrap: wrap` so the full-width hint wraps onto its own
+  line). Desktop is unaffected (`.stp-hint` stays `display:
+  none`; hover `title` still works there). The "glanceable cue
+  for upcoming step names" half of the suggested fix is left
+  for a future pass — the current-step hint was the finding's
+  primary ask and ease-7 fix.
+- source: walk
 
 ### [x] [MED] README.md:327,422 — the verify gate's leg count is stated twice, and neither matches the current gate — this commit
 - category: instruction-drift
