@@ -5,23 +5,6 @@
 
 ## Pending
 
-### [ ] [LOW] README.md:466-469 — "Hard rules ... worth surfacing upfront" sits second-to-last, not upfront
-- category: voice
-- observation: the section header promises front-loading
-  ("worth surfacing upfront") immediately above six
-  non-negotiable rules, yet `## Hard rules carried across every
-  project` is the second-to-last of 15 top-level sections in a
-  ~500-line file — right before `## License`, after
-  `## Provenance`. A stranger reading top to bottom hits this
-  after already picking a door and possibly pasting a
-  delegation prompt, the opposite of "upfront."
-- evidence: README.md:466-469 (header + lead-in); `grep -n "^## "
-  README.md` lists it 14th of 15 top-level sections.
-- suggested fix: move the section nearer "Is this for you?" /
-  before "Three doors in," or reword the lead-in to stop
-  claiming "upfront" (e.g. "worth repeating here").
-- source: dry-run
-
 ### [ ] [LOW] playbooks/new-project.md §3-4 — every copy/sweep one-liner hardcodes the `../nexus/` sibling path, with no submodule variant after the one-time caveat
 - category: instruction-drift
 - observation: §2 (line 102) notes once, "adjust if you put
@@ -185,6 +168,13 @@
 - source: dry-run
 
 ## Done
+
+### [x] [LOW] README.md:466-469 — "Hard rules ... worth surfacing upfront" sits second-to-last, not upfront — this commit (closes #165)
+- category: voice
+- resolution: README.md:469-470's lead-in now reads "worth
+  repeating here" instead of "worth surfacing upfront" — the
+  claim no longer contradicts the section's position.
+- source: dry-run
 
 ### [x] [MED] /onboarding/welcome @ mobile (plain-folder) — the stepper's step hints are hover-only with no visible affordance, and mobile hides every step but the current one — this commit (closes #164)
 - category: ui-comprehension

@@ -6,22 +6,6 @@
 
 ## Pending
 
-### [ ] [LOW, 3.2] README.md:466-469 — "Hard rules ... worth surfacing upfront" sits second-to-last, not upfront
-- category: voice
-- impact: 4, ease: 8
-- evidence: `## Hard rules carried across every project`
-  (README.md:466-469) promises front-loading ("worth surfacing
-  upfront") immediately above six non-negotiable rules, yet it
-  is the 14th of 15 top-level sections in a ~500-line file —
-  right before `## License`, after `## Provenance`. A stranger
-  reading top to bottom hits the rules after already picking a
-  door and possibly pasting a delegation prompt, the opposite
-  of "upfront."
-- next: README.md:466-469 — move the section nearer "Is this
-  for you?" / before "Three doors in," or reword the lead-in to
-  stop claiming "upfront" (e.g. "worth repeating here").
-- source: plan/CRITIQUE.md (Pending)
-
 ### [ ] [LOW, 2.8] prompts/adopt.md:22-30 vs 43-47 — the read list's own "pick one" note lands before the criteria that lets an agent act on it
 - category: ordering
 - impact: 4, ease: 7
@@ -60,6 +44,24 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [LOW, 3.2] README.md:466-469 — "Hard rules ... worth surfacing upfront" sits second-to-last, not upfront — this commit (closes #165)
+- category: voice
+- impact: 4, ease: 8
+- evidence: `## Hard rules carried across every project`
+  (README.md:466-469) promised front-loading ("worth surfacing
+  upfront") immediately above six non-negotiable rules, yet it
+  is the second-to-last of 15 top-level sections in a ~500-line
+  file — right before `## License`, after `## Provenance`. A
+  stranger reading top to bottom hits the rules after already
+  picking a door and possibly pasting a delegation prompt, the
+  opposite of "upfront."
+- fix: README.md:469-470's lead-in now reads "worth repeating
+  here" instead of "worth surfacing upfront" — the section's
+  position didn't move (no other doc anchors it elsewhere), only
+  the claim that no longer matches its position.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #165
 
 ### [x] [MED, 4.2] /onboarding/welcome @ mobile (plain-folder) — the stepper's step hints are hover-only with no visible affordance, and mobile hides every step but the current one — this commit (closes #164)
 - category: ui-comprehension

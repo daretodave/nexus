@@ -466,8 +466,8 @@ trail in commit bodies). Override what doesn't fit your culture
 
 ## Hard rules carried across every project
 
-These are baked into every skill template and worth surfacing
-upfront:
+These are baked into every skill template and worth repeating
+here:
 
 1. **Land per owner mode.** The owner's checkout (an untracked
    `.owner`) commits and pushes main as a single atomic act and
