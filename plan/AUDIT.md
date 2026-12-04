@@ -45,6 +45,21 @@
 
 ## Done
 
+### [x] [user-issue #167] [HIGH] heartbeat: march has flatlined (2026-12-04) — this commit (closes #167)
+- category: external-issue
+- resolution: `gh run list --workflow march.yml -L 10` this tick
+  shows every run in the window completed `success` — no
+  failing run, no auth error. The last `schedule`-event firing
+  before this tick was 2026-12-04T09:39:38Z (run
+  47308585252); this tick's own firing is
+  2026-12-04T20:47:52Z (run 47422217225), a gap of ~11.1h —
+  past the heartbeat's 10h alarm threshold, with nothing but
+  manual `workflow_dispatch` runs in between. Same shape as
+  #93, #128, #163 and #166's closes ("schedule throttling, not
+  a code defect"): the watchdog's own job is firing this tick,
+  so the gap already recovered. No new code lever; closed with
+  a comment pointing at #166.
+
 ### [x] [user-issue #166] [HIGH] heartbeat: march has flatlined (2026-12-04) — this commit (closes #166)
 - category: external-issue
 - resolution: `gh run list --workflow march.yml -L 10` this tick
