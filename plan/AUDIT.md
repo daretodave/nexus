@@ -1,7 +1,7 @@
 # Kit audit
 
-> Last pass: 2026-12-03
-> Pass count: 145
+> Last pass: 2026-12-04
+> Pass count: 146
 > Bias: none
 
 ## Pending
@@ -44,6 +44,42 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [H, 3.6] /design @ mobile (fleet-to-tug) — the compact header drops the page label entirely, unlike every other route — this commit (closes #168)
+- category: ui-comprehension
+- impact: 4, ease: 9
+- evidence: `ViewFrame`'s `title`/`sub` pair renders `sub` only
+  above the ~1240px breakpoint (`.tb-long`,
+  `packages/cli/src/styles/nexus.css:890`). Every other route
+  puts its own page label in `title` (always visible) and repo
+  context in `sub` (foldable): `Vault.jsx:68` (`title="Vault"
+  sub={repo}`), `Inbox.jsx:493` (`title="Oversight"
+  sub={openLine}`), Settings/Recover/Git/Cloud the same shape.
+  `Design.jsx:155` had it backwards — `title={repo || 'nexus'}
+  sub="Design"` — so below 1240px the header showed only the
+  repo name ("fielddday") with no page label at all, confirmed
+  on this tick's full UI-sweep walk
+  (`.scratch/walk/2026-12-04T20-56-16-872Z/
+  fleet-to-tug--mobile--design.png`, no mechanical findings —
+  this is a visual/structural gap the mechanical checks don't
+  catch). The page's own `<h1>` ("Design handoff") already
+  states the page name regardless, so this was a consistency
+  gap, not a lost-orientation one.
+- fix: `Design.jsx:155` now reads `title="Design"
+  sub={repo || 'nexus'}`, matching the other five routes'
+  convention. Verified: a fresh targeted walk on `/design` at
+  mobile+desktop (`.scratch/walk/2026-12-04T21-07-42-437Z/`)
+  reports 0 findings, and the mobile capture now reads "Design"
+  where it previously showed only the repo name; desktop is
+  unaffected (the earlier order survives visually — bold label
+  first, repo name second — only which string is which role
+  changed). `npm --prefix packages/cli test` — 1020 pass, 77
+  pre-existing sandbox-artifact failures
+  (`safe.bareRepository=explicit` git-isolation tests, unrelated
+  to the touched file), none in `Design.jsx` or anything
+  referencing it. `npm --prefix packages/cli run build` — green.
+- source: H sweep, this tick
+- issue: #168
 
 ### [x] [user-issue #167] [HIGH] heartbeat: march has flatlined (2026-12-04) — this commit (closes #167)
 - category: external-issue

@@ -152,7 +152,7 @@ export default function Design() {
   }
 
   return (
-    <ViewFrame current="board" title={repo || 'nexus'} sub="Design" label="Design handoff" actions={<InboxBtn />}>
+    <ViewFrame current="board" title="Design" sub={repo || 'nexus'} label="Design handoff" actions={<InboxBtn />}>
       <ViewHead>
         <ViewTitle title={<h1 className="t-title-l">Design handoff</h1>} sub="Every board Claude Design delivered, and where each one went: ported, skipped with a reason, or waiting on a chunk." />
         <div className="view-acts"><Link className="btn" to={PATHS.board}><Icon name="list" size={14} />Plan</Link></div>
