@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-12-03
-> Pass count: 36
+> Last pass: 2026-12-04
+> Pass count: 37
 > Posture: bold
 > Last field research: 2026-12-03
 
@@ -195,73 +195,6 @@
   `skills/iterate.md`'s audit-delegation step.
 - estimated phases: 1 (doc/prompt-only, no template API change)
 - conflicts: none.
-
-### [ ] [score 4.5] Crash-alarm dedupe matches by generic title only, masking distinct failure causes behind one long-open issue
-- proposed: 2026-09-20 (digest); re-evidenced 2026-09-21 (digest)
-- source signals: today's march tick (run `35511786013`,
-  2026-09-20T12:50 UTC) crashed with a genuinely new cause — the
-  Claude Code Action returned `api_error_status: 403`,
-  `api_error_code: oauth_not_allowed_for_organization`
-  ("Your organization has disabled Claude subscription access
-  for Claude Code"). `.github/workflows/march.yml`'s crash-alarm
-  step (lines 182-189) searches only
-  `in:title "Cloud march tick crashed" state:open`, found `#54`
-  (filed 2026-09-07 for an unrelated cause — `oven-sh/setup-bun`
-  hitting a transient 504 downloading its release asset) still
-  open, and skipped filing: "An open 'Cloud march tick crashed'
-  issue already exists — skipping dedupe." No issue anywhere
-  names today's actual failure; it exists only in the raw Action
-  run log. `templates/.github/workflows/march.yml` and
-  `night.yml` carry the identical step and would repeat the same
-  gap for any adopter. Re-evidenced 2026-09-21 (digest): the same
-  window's remaining two march ticks that day (runs
-  `35525362773`, 17:16 UTC, and `35540854118`, 22:10 UTC) also
-  crashed — both `api_error_status: 429` (`error: rate_limit`,
-  `terminal_reason: api_error`), a third distinct cause from the
-  same day — and both hit the identical dedupe skip against `#54`
-  (confirmed via each run's own log: "An open 'Cloud march tick
-  crashed' issue already exists — skipping dedupe"). So in one
-  24h window the alarm masked three separate causes (one 403
-  org-access, two 429 rate-limits) behind a single 2-week-old
-  issue about an unrelated Bun-download 504 — the failure mode
-  this candidate describes isn't hypothetical or a one-off, it
-  recurred twice more the same day it was first filed. Separately,
-  the next morning's tick (07:36 UTC, run `35573760398`) triaged
-  and closed an unrelated heartbeat alarm (`#60`, "march has
-  flatlined") that it root-caused to these same transient 429s,
-  confirming the rate-limit crashes were real and self-healing —
-  but that triage pass closed the flatline symptom, not the
-  crash-alarm's dedupe gap this candidate targets, which remains
-  open and would mask the next distinct cause the same way.
-- rationale: agents.md rule 6 ("blocked is loud") assumes a
-  filed issue accurately describes what's blocking the loop.
-  Title-only dedupe conflates any two crashes as long as one is
-  already open, so the alarm degrades to "at most one open crash
-  issue, ever" instead of one per distinct cause. `#54` has sat
-  open 13 days — not itself a bug (its own `next` field says
-  close if it doesn't recur, and nobody's watching to close it) —
-  and is now inadvertently suppressing visibility into a new,
-  still-unexplained org-level access failure that could recur and
-  block every future march/night tick with no alarm firing. The
-  next day's re-evidencing raises this from "could recur" to
-  "recurred twice within hours, plus a third distinct cause the
-  same day" — three masked causes in 24h is a materially stronger
-  case for fixing this than the single-occurrence evidence this
-  candidate was first filed against.
-- proposed scope: key the dedupe off something cause-specific
-  instead of the shared generic title — e.g. fold the
-  `api_error_code` or failed-step name into the issue title
-  (`Cloud march tick crashed: <code> <date>`) and search on that
-  substring, or append a comment to the existing issue (rather
-  than silently no-op) when the new run's cause differs from what
-  the open issue records. Same fix needed in
-  `templates/.github/workflows/march.yml` + `night.yml` (agents.md
-  rule 7's `templates/` discipline).
-- estimated phases: 1
-- conflicts: none; complements phase 23's crash-alarm (score 7.8,
-  already shipped to `templates/` but still blocked applying to
-  nexus's own workflows per `[user-issue #40]`) rather than
-  overlapping it.
 
 ### [ ] [score 4.8] heartbeat's cadence check counts a quota-gate-skipped tick as a successful run, so a stuck gate stays invisible
 - proposed: 2026-11-05 (digest)
@@ -593,6 +526,65 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-12-03
+
+### [ ] [score 7.0] The flatline alarm has no lock, so it re-fires on the same acknowledged schedule-throttling tradeoff the cadence alarm already got a lock for
+- proposed: 2026-12-04 (expand)
+- kind: guard
+- source signals: signal C (triage pattern), seven-deep:
+  `plan/AUDIT.md`'s Done log carries `[user-issue #60]`
+  (2026-09-21), `#67` (2026-09-30), `#78` (2026-10-16), `#93`
+  (2026-11-05), `#128` (2026-11-23), `#163` (2026-12-03) and
+  `#166` (2026-12-04), all titled "heartbeat: march has
+  flatlined", all closed with the identical diagnosis: `gh run
+  list --workflow march` shows every run completing `success`,
+  so the gap is GitHub throttling or dropping scheduled firings,
+  not a failing tick — the triage close for each of the last
+  four explicitly cites the prior one by number ("#93, #128 and
+  #163: schedule throttling, not a code defect"). The last two
+  landed 26h apart (#163 2026-12-03T17:20Z, #166
+  2026-12-04T09:42Z). `.github/workflows/heartbeat.yml`'s
+  `check_cadence()` (lines 164-204) is the exact sibling of
+  "Alarm if march's realized cadence is below 40%" two steps
+  down (lines 227-254) — both watch the same cron's delivery —
+  but only the realized-cadence step now reads a
+  since/until/max_age lock before filing (spec 79, shipped
+  2026-12-01, `c8257b9f`: nexus's own heartbeat.yml carries a
+  live lock since 2026-11-21, max_age 180d, closing the cadence
+  alarm's own ten-deep round-trip). `check_cadence()` got no
+  equivalent lock in that chunk and still opens a fresh
+  `"Heartbeat: $wf has flatlined"` issue every time the gap
+  passes its threshold, with no way to record "the owner already
+  accepted this cron's throttling" the way the sibling check can.
+  `templates/.github/workflows/heartbeat.yml` ships the identical
+  unlocked check, so any adopter who hits the same throttling
+  shape inherits the same gap.
+- rationale: this is the same root cause spec 79 already fixed
+  once, on the sibling alarm that watches the same cron — not a
+  new bug class, a missed twin. Each of the last four closures
+  spent a triage dispatch and a commit re-stating a diagnosis
+  already on record three times over; a lock already proven safe
+  (it still alarms once the lock expires or the tradeoff changes)
+  costs far less than the next four round-trips this shape will
+  keep producing at the current ~2-3 week recurrence rate.
+  Adopter-facing (the identical template ships to every cloud-loop
+  adopter) and cheap to scope (apply an existing, shipped
+  mechanism to a second call site, not a new one).
+- proposed scope: `check_cadence()` in
+  `.github/workflows/heartbeat.yml` (+ its
+  `templates/.github/workflows/heartbeat.yml` twin, agents.md
+  rule 7) grows the same since/until/max_age lock the
+  realized-cadence step already takes as CLI flags — either by
+  having `templates/scripts/cloud/cadence.mjs` grow a `flatline`
+  subcommand mirroring `realized`'s lock handling, or by passing
+  the same `--lock-since/--lock-until/--lock-max-age` flags into
+  a shared helper — so a tick that finds the lock live and
+  unexpired skips filing instead of opening a fresh issue. The
+  lock's own `until:` should name the same "cron's
+  realized-cadence tradeoff changes" condition the sibling lock
+  already uses, since both alarms watch the same schedule.
+- estimated chunks: 1
+- conflicts: none — extends spec 79's shipped mechanism to a
+  second call site; no template API change.
 
 ## Promoted
 
@@ -2053,3 +2045,71 @@
   Either half closes the gap; doing both is more robust.
 - estimated phases: 1
 - conflicts: none.
+
+### [rejected 2026-12-04] [score 4.5] Crash-alarm dedupe matches by generic title only, masking distinct failure causes behind one long-open issue
+- reason: stale: below cap cut 2026-12-04
+- proposed: 2026-09-20 (digest); re-evidenced 2026-09-21 (digest)
+- source signals: today's march tick (run `35511786013`,
+  2026-09-20T12:50 UTC) crashed with a genuinely new cause — the
+  Claude Code Action returned `api_error_status: 403`,
+  `api_error_code: oauth_not_allowed_for_organization`
+  ("Your organization has disabled Claude subscription access
+  for Claude Code"). `.github/workflows/march.yml`'s crash-alarm
+  step (lines 182-189) searches only
+  `in:title "Cloud march tick crashed" state:open`, found `#54`
+  (filed 2026-09-07 for an unrelated cause — `oven-sh/setup-bun`
+  hitting a transient 504 downloading its release asset) still
+  open, and skipped filing: "An open 'Cloud march tick crashed'
+  issue already exists — skipping dedupe." No issue anywhere
+  names today's actual failure; it exists only in the raw Action
+  run log. `templates/.github/workflows/march.yml` and
+  `night.yml` carry the identical step and would repeat the same
+  gap for any adopter. Re-evidenced 2026-09-21 (digest): the same
+  window's remaining two march ticks that day (runs
+  `35525362773`, 17:16 UTC, and `35540854118`, 22:10 UTC) also
+  crashed — both `api_error_status: 429` (`error: rate_limit`,
+  `terminal_reason: api_error`), a third distinct cause from the
+  same day — and both hit the identical dedupe skip against `#54`
+  (confirmed via each run's own log: "An open 'Cloud march tick
+  crashed' issue already exists — skipping dedupe"). So in one
+  24h window the alarm masked three separate causes (one 403
+  org-access, two 429 rate-limits) behind a single 2-week-old
+  issue about an unrelated Bun-download 504 — the failure mode
+  this candidate describes isn't hypothetical or a one-off, it
+  recurred twice more the same day it was first filed. Separately,
+  the next morning's tick (07:36 UTC, run `35573760398`) triaged
+  and closed an unrelated heartbeat alarm (`#60`, "march has
+  flatlined") that it root-caused to these same transient 429s,
+  confirming the rate-limit crashes were real and self-healing —
+  but that triage pass closed the flatline symptom, not the
+  crash-alarm's dedupe gap this candidate targets, which remains
+  open and would mask the next distinct cause the same way.
+- rationale: agents.md rule 6 ("blocked is loud") assumes a
+  filed issue accurately describes what's blocking the loop.
+  Title-only dedupe conflates any two crashes as long as one is
+  already open, so the alarm degrades to "at most one open crash
+  issue, ever" instead of one per distinct cause. `#54` has sat
+  open 13 days — not itself a bug (its own `next` field says
+  close if it doesn't recur, and nobody's watching to close it) —
+  and is now inadvertently suppressing visibility into a new,
+  still-unexplained org-level access failure that could recur and
+  block every future march/night tick with no alarm firing. The
+  next day's re-evidencing raises this from "could recur" to
+  "recurred twice within hours, plus a third distinct cause the
+  same day" — three masked causes in 24h is a materially stronger
+  case for fixing this than the single-occurrence evidence this
+  candidate was first filed against.
+- proposed scope: key the dedupe off something cause-specific
+  instead of the shared generic title — e.g. fold the
+  `api_error_code` or failed-step name into the issue title
+  (`Cloud march tick crashed: <code> <date>`) and search on that
+  substring, or append a comment to the existing issue (rather
+  than silently no-op) when the new run's cause differs from what
+  the open issue records. Same fix needed in
+  `templates/.github/workflows/march.yml` + `night.yml` (agents.md
+  rule 7's `templates/` discipline).
+- estimated phases: 1
+- conflicts: none; complements phase 23's crash-alarm (score 7.8,
+  already shipped to `templates/` but still blocked applying to
+  nexus's own workflows per `[user-issue #40]`) rather than
+  overlapping it.
