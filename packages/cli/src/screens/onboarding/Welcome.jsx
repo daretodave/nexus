@@ -103,7 +103,7 @@ export default function Welcome() {
             </button>
           </div>
         </div>
-        <div style={{ minWidth: 0 }}>
+        <div className="ob-visual" style={{ minWidth: 0 }}>
           {reveal ? <PromptPanel /> : <LoopArt repo={repo} />}
         </div>
       </div>

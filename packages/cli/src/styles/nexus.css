@@ -1340,6 +1340,7 @@ textarea.field { resize: none; }
 @media (max-width: 760px) {
   .ob { height: auto; min-height: 100vh; overflow-y: auto; }
   .ob-grid { grid-template-columns: 1fr; gap: 24px; }
+  .ob-visual { order: -1; }
   .loop-node .cap { max-width: 92px; }
 }
 

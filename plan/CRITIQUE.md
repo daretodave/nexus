@@ -185,33 +185,17 @@
   parenthetical file list in that step.
 - source: dry-run
 
-### [ ] [MED] /onboarding/welcome @ mobile (plain-folder) — the loop diagram sits below the CTA, so a first-time mobile visitor likely never scrolls to it
-- category: ui-comprehension
-- observation: on mobile, `.ob-grid` collapses from the
-  desktop's side-by-side layout to a single stacked column
-  (`packages/cli/src/styles/nexus.css:1342`), so the circular
-  plan→build→check→commit loop diagram renders entirely below
-  the headline, body copy, the "Set up this repo" button, and
-  the "Using another agent?" link. The screenshot shows only
-  the top sliver of the circle (the "plan" node) at the very
-  bottom of the viewport — a stranger who taps the
-  already-visible CTA button finishes onboarding step 1 having
-  never seen the one visual that explains what the tool
-  actually does.
-- evidence: `plain-folder--mobile--onboarding-welcome.png`,
-  `cloud-token--mobile--onboarding-welcome.png`,
-  `fleet-to-tug--mobile--onboarding-welcome.png`, walk folder
-  `critique-2026-12-05T02-55-26-928Z`.
-- suggested fix: in
-  `packages/cli/src/screens/onboarding/Welcome.jsx` (the
-  `ob-grid` with `.ob-copy` then the loop-art panel), reorder so
-  the loop diagram renders before the CTA on narrow viewports,
-  or add a compact inline version above the fold; adjust the
-  mobile breakpoint in `packages/cli/src/styles/nexus.css`
-  around line 1342 accordingly.
-- source: walk
-
 ## Done
+
+### [x] [MED] /onboarding/welcome @ mobile (plain-folder) — the loop diagram sits below the CTA, so a first-time mobile visitor likely never scrolls to it — this commit (closes #170)
+- category: ui-comprehension
+- resolution: `Welcome.jsx`'s art/prompt-panel column now
+  carries `.ob-visual`; the existing 760px breakpoint in
+  `nexus.css` (and its `design/handoff/` twin) sets
+  `.ob-visual { order: -1; }`, so the panel renders first on
+  narrow viewports while DOM order (and reading order) stays
+  unchanged.
+- source: walk
 
 ### [x] [HIGH] README.md "Pick a playbook" table vs. playbooks/new-project.md:6 and playbooks/existing-project.md:4-5 — time estimates contradict the linked playbooks' own headers — this commit (closes #169)
 - category: instruction-drift
