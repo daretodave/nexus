@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-12-04
-> Pass count: 37
+> Last pass: 2026-12-05
+> Pass count: 38
 > Posture: bold
 > Last field research: 2026-12-03
 
@@ -527,8 +527,9 @@
 - conflicts: none known.
 - generator: research · filed 2026-12-03
 
-### [ ] [score 7.0] The flatline alarm has no lock, so it re-fires on the same acknowledged schedule-throttling tradeoff the cadence alarm already got a lock for
+### [ ] [score 7.5] The flatline alarm has no lock, so it re-fires on the same acknowledged schedule-throttling tradeoff the cadence alarm already got a lock for
 - proposed: 2026-12-04 (expand)
+- filed score: 7.0
 - kind: guard
 - source signals: signal C (triage pattern), seven-deep:
   `plan/AUDIT.md`'s Done log carries `[user-issue #60]`
@@ -585,6 +586,8 @@
 - estimated chunks: 1
 - conflicts: none — extends spec 79's shipped mechanism to a
   second call site; no template API change.
+- re-evidence:
+  - 2026-12-05 · C #167 · independent, +0.5 · issue #167 (closed 2026-12-04): 8th recurrence of the same unlocked heartbeat.flatline alarm, same diagnosis
 
 ## Promoted
 
