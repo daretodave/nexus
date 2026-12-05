@@ -167,32 +167,6 @@
   or each subdirectory's own doc.
 - source: dry-run
 
-### [ ] [HIGH] README.md "Pick a playbook" table vs. playbooks/new-project.md:6 and playbooks/existing-project.md:4-5 — time estimates contradict the linked playbooks' own headers
-- category: instruction-drift
-- observation: the README's "Pick a playbook" table lists
-  "~30 min" for both `new-project.md` and
-  `existing-project.md`, but each playbook's own header states
-  a very different number: `new-project.md` says "2-3 hours of
-  setup," `existing-project.md` says "3-5 hours of setup." The
-  reconciling fact — that an agent-delegated run finishes in
-  well under an hour — exists only inside `prompts/adopt.md`,
-  which a README-only reader never opens. A stranger budgeting
-  their day from the summary table alone would badly
-  under-provision, especially for the brownfield path.
-- evidence: README.md "Pick a playbook" table rows for
-  `new-project.md`/`existing-project.md` ("~30 min");
-  `playbooks/new-project.md:6` ("Estimated time: **2-3 hours**
-  of setup"); `playbooks/existing-project.md:4-5` ("Estimated
-  time: **3-5 hours** of setup"); the only reconciliation is in
-  `prompts/adopt.md` ("Estimated time: well under an hour,
-  agent-paced").
-- suggested fix: make the table's time column match each
-  playbook's own stated estimate (or split the column into
-  "manual / agent-delegated"), and add a one-line note near
-  "Is this for you?" that the 2-3h figure is the manual-playbook
-  cost, not the delegated-agent cost.
-- source: dry-run
-
 ### [ ] [LOW] README.md "Review what landed" (TL;DR step 3) — expected file list omits `.gitattributes`/`.gitignore`
 - category: comprehension
 - observation: the list of files a stranger should expect in
@@ -238,6 +212,15 @@
 - source: walk
 
 ## Done
+
+### [x] [HIGH] README.md "Pick a playbook" table vs. playbooks/new-project.md:6 and playbooks/existing-project.md:4-5 — time estimates contradict the linked playbooks' own headers — this commit (closes #169)
+- category: instruction-drift
+- resolution: README.md's "Pick a playbook" section now opens
+  with a note that the table's time column is the
+  agent-delegated pace, and that reading a playbook yourself
+  runs longer per that playbook's own header (new-project.md:
+  2-3h; existing-project.md: 3-5h).
+- source: dry-run
 
 ### [x] [LOW] README.md:466-469 — "Hard rules ... worth surfacing upfront" sits second-to-last, not upfront — this commit (closes #165)
 - category: voice

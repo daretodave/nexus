@@ -265,7 +265,12 @@ state in `plan/README.md` + the specs, plus the queues
 
 ## Pick a playbook
 
-Door 3, in detail — the router above picked one of these:
+Door 3, in detail — the router above picked one of these.
+The **time** column is the agent-delegated pace (the README
+TL;DR, no read-and-decide pauses); reading a playbook yourself
+at human speed runs longer — each playbook's own header states
+that figure (`new-project.md`: 2–3 hours; `existing-project.md`:
+3–5 hours).
 
 | you have | do this | time |
 | --- | --- | --- |
