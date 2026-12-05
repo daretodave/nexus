@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-03
-> Pass count: 44
+> Last pass: 2026-12-05
+> Pass count: 45
 
 ## Pending
 
@@ -166,6 +166,76 @@
   clause each; keep the full enumeration in `scripts/README.md`
   or each subdirectory's own doc.
 - source: dry-run
+
+### [ ] [HIGH] README.md "Pick a playbook" table vs. playbooks/new-project.md:6 and playbooks/existing-project.md:4-5 — time estimates contradict the linked playbooks' own headers
+- category: instruction-drift
+- observation: the README's "Pick a playbook" table lists
+  "~30 min" for both `new-project.md` and
+  `existing-project.md`, but each playbook's own header states
+  a very different number: `new-project.md` says "2-3 hours of
+  setup," `existing-project.md` says "3-5 hours of setup." The
+  reconciling fact — that an agent-delegated run finishes in
+  well under an hour — exists only inside `prompts/adopt.md`,
+  which a README-only reader never opens. A stranger budgeting
+  their day from the summary table alone would badly
+  under-provision, especially for the brownfield path.
+- evidence: README.md "Pick a playbook" table rows for
+  `new-project.md`/`existing-project.md` ("~30 min");
+  `playbooks/new-project.md:6` ("Estimated time: **2-3 hours**
+  of setup"); `playbooks/existing-project.md:4-5` ("Estimated
+  time: **3-5 hours** of setup"); the only reconciliation is in
+  `prompts/adopt.md` ("Estimated time: well under an hour,
+  agent-paced").
+- suggested fix: make the table's time column match each
+  playbook's own stated estimate (or split the column into
+  "manual / agent-delegated"), and add a one-line note near
+  "Is this for you?" that the 2-3h figure is the manual-playbook
+  cost, not the delegated-agent cost.
+- source: dry-run
+
+### [ ] [LOW] README.md "Review what landed" (TL;DR step 3) — expected file list omits `.gitattributes`/`.gitignore`
+- category: comprehension
+- observation: the list of files a stranger should expect in
+  the adoption commit (`agents.md`, `CLAUDE.md`, `plan/`,
+  `skills/`, `.claude/`, `scripts/`, `.env.example`,
+  `nexus.secrets.json`, plus `package.json`) never mentions
+  `.gitattributes` or `.gitignore`, even though
+  `playbooks/new-project.md`'s "Git plumbing" step always
+  writes both for a greenfield repo. Reviewing the diff, a
+  stranger sees two root files the README never promised and
+  has to guess whether the agent invented scope.
+- evidence: README.md "Review what landed" parenthetical file
+  list; `playbooks/new-project.md` "### Git plumbing:
+  `.gitattributes` + `.gitignore`" section (always runs).
+- suggested fix: add `.gitattributes` and `.gitignore` to the
+  parenthetical file list in that step.
+- source: dry-run
+
+### [ ] [MED] /onboarding/welcome @ mobile (plain-folder) — the loop diagram sits below the CTA, so a first-time mobile visitor likely never scrolls to it
+- category: ui-comprehension
+- observation: on mobile, `.ob-grid` collapses from the
+  desktop's side-by-side layout to a single stacked column
+  (`packages/cli/src/styles/nexus.css:1342`), so the circular
+  plan→build→check→commit loop diagram renders entirely below
+  the headline, body copy, the "Set up this repo" button, and
+  the "Using another agent?" link. The screenshot shows only
+  the top sliver of the circle (the "plan" node) at the very
+  bottom of the viewport — a stranger who taps the
+  already-visible CTA button finishes onboarding step 1 having
+  never seen the one visual that explains what the tool
+  actually does.
+- evidence: `plain-folder--mobile--onboarding-welcome.png`,
+  `cloud-token--mobile--onboarding-welcome.png`,
+  `fleet-to-tug--mobile--onboarding-welcome.png`, walk folder
+  `critique-2026-12-05T02-55-26-928Z`.
+- suggested fix: in
+  `packages/cli/src/screens/onboarding/Welcome.jsx` (the
+  `ob-grid` with `.ob-copy` then the loop-art panel), reorder so
+  the loop diagram renders before the CTA on narrow viewports,
+  or add a compact inline version above the fold; adjust the
+  mobile breakpoint in `packages/cli/src/styles/nexus.css`
+  around line 1342 accordingly.
+- source: walk
 
 ## Done
 
