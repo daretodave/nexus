@@ -3,7 +3,7 @@
 > Last pass: 2026-12-05
 > Pass count: 38
 > Posture: bold
-> Last field research: 2026-12-03
+> Last field research: 2026-12-06
 
 ## Pending
 
@@ -442,6 +442,8 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-11-27
+- re-evidence:
+  - 2026-12-06 · field · +0 · Mid-2026 guidance on running coding agents unattended converges on treating the loop itself as the production unit: a trigger, a topology, a verifier, and explicit stop rules, with prompt phrasing no…
 
 ### [ ] [score 6.0] Fanning a build out to more parallel agents helps less than isolating each one and verifying its ow…
 - proposed: 2026-11-30 (research)
@@ -526,6 +528,8 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-12-03
+- re-evidence:
+  - 2026-12-06 · field · +0 · Guidance on AI code review in CI converges on scoping it to what it is strong at (style consistency, common bug patterns, security smells, missing tests) while keeping a human accountable for archite…
 
 ### [ ] [score 7.5] The flatline alarm has no lock, so it re-fires on the same acknowledged schedule-throttling tradeoff the cadence alarm already got a lock for
 - proposed: 2026-12-04 (expand)
@@ -588,6 +592,15 @@
   second call site; no template API change.
 - re-evidence:
   - 2026-12-05 · C #167 · independent, +0.5 · issue #167 (closed 2026-12-04): 8th recurrence of the same unlocked heartbeat.flatline alarm, same diagnosis
+
+### [ ] [score 6.0] merge and deploy decisions still read as the autonomy ceiling
+- proposed: 2026-12-06 (research)
+- source signals: field (2026-12-06): A recurring view across mid-2026 guidance is that coding-agent autonomy is reliable for bug reproduction, opening PRs, and responding to review feedback, but merge decisions, production deployment, a…
+- rationale: Directly bears on the kit's own owner-mode default (a cloud tick pushes straight to main with no human merge gate); independent field guidance keeps drawing the line at merge/deploy, which is exactly the departure the existing candidate asks the kit to state explicitly.
+- proposed scope: agents.md rule 1 / .github/CLOUD_LOOP.md — stating the owner-mode no-human-merge-gate stance as a deliberate, justified departure
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-06
 
 ## Promoted
 
