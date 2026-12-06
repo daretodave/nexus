@@ -185,6 +185,34 @@
   parenthetical file list in that step.
 - source: dry-run
 
+### [ ] [HIGH] /inbox @ mobile/narrow (<1280px) — the two-column grid has no responsive breakpoint, so the fixed 452px detail column overflows the viewport
+- category: responsive-layout
+- observation: `packages/cli/src/styles/nexus.css:1540`'s
+  `.inbox { display: grid; grid-template-columns: minmax(0,
+  1fr) 452px; ... }` is the file's only `.inbox` declaration —
+  there is no `@media` override for it anywhere, unlike
+  `.pboard`'s sibling two-column view, which collapses to
+  `grid-template-columns: 1fr` inside the file's `@media
+  (max-width: 760px)` block (line 924). Below roughly 1280px
+  the fixed 452px column pushes the layout past the viewport
+  width, hiding content exactly the way the now-fixed `.board`
+  grid and Oversight filter row did before their own mobile
+  passes. This has been named twice without ever being filed —
+  critique pass 44's commit body and expand pass 37's
+  re-evidencing note both describe it, and 2026-12-05's digest
+  flagged it a third time under "Needs you" as "still unfixed
+  and still unfiled" — but no Pending row existed anywhere
+  until now.
+- evidence: `grep -n "\.inbox" packages/cli/src/styles/nexus.css`
+  → only line 1540, no accompanying `@media` rule; contrast
+  `.pboard { grid-template-columns: 1fr; }` at line 924 inside
+  the `@media (max-width: 760px)` block.
+- suggested fix: `packages/cli/src/styles/nexus.css` — add
+  `.inbox { grid-template-columns: 1fr; }` (plus whatever
+  `.ibx-panel` reflow it needs) to the existing `@media
+  (max-width: 760px)` block, matching `.pboard`'s pattern.
+- source: digest
+
 ## Done
 
 ### [x] [MED] /onboarding/welcome @ mobile (plain-folder) — the loop diagram sits below the CTA, so a first-time mobile visitor likely never scrolls to it — this commit (closes #170)

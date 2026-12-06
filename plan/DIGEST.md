@@ -1,65 +1,74 @@
-# Digest — 2026-12-05
+# Digest — 2026-12-06
 
 > Written nightly by `/digest` (see `skills/digest.md`).
 > Overwritten whole each pass; history lives in git.
 
 ## Headline
 
-A productive overnight window: `/critique` pass 45 found three
-real defects and both the HIGH and MED closed the same tick (a
-README time-estimate fix, a mobile onboarding visual-order
-fix), triage closed another recurrence of the same
-heartbeat-flatline pattern (#167, now re-evidenced to score 7.5
-by `/expand`), and a `/design`-chunk fix closed the one HIGH
-AUDIT row open since yesterday's digest. No spec chunk is
-cloud-pickable, so the rest of the day was no-ops.
+A quiet window: `/iterate` pass 147 closed the one open AUDIT
+HIGH (README/CLOUD_LOOP.md both still said the cloud loop
+"ticks four times a day" though the cron has run every three
+hours since 2026-11-23 — closes #171), and `/march`'s field
+research filed one new candidate. Then the loop went silent —
+no `march` run has fired since 11:54 UTC, meaning three
+scheduled cron slots (12:17, 15:17, 18:17) passed with nothing
+logged at all, a gap heartbeat hasn't had a chance to flag yet
+(its last check was 07:28, before the gap started). This tick
+also closes a smaller process gap of its own: the `.inbox`
+mobile grid overflow named by critique pass 44 and expand pass
+37, and flagged unfiled in yesterday's digest, finally has a
+Pending row (`plan/CRITIQUE.md`, HIGH) instead of a third
+repeat mention.
 
 ## While you were out
 
-`seven_day utilization: 0.28 (allowed, resets
+`seven_day utilization: 0.43 (allowed, resets
 2026-12-07T08:00:00Z)`.
 
-Window: since the last digest commit (2026-12-04 19:24:12
+Window: since the last digest commit (2026-12-05 18:55:24
 UTC).
 
 | Tick (UTC) | Verb | Outcome |
 |---|---|---|
-| 12-04 20:48 → 20:51 | march → triage | `4864b2e` routed #167 closed (schedule throttling, not a code defect). |
-| 12-04 20:51 → 21:10 | march (chain, 1 retry) → iterate | `7279971` — `/design` mobile header now shows the page label, not just the repo name (closes #168, the AUDIT HIGH open since yesterday's digest). |
-| 12-04 21:10 → 21:16 | march (chain) | no-op — nothing left ready. |
-| 12-05 02:54 → 03:07 | march → critique | `5786bf1` pass 45 — 3 findings filed (1 high, 1 med, 1 low); the high and med closed this same window by the two ticks below. |
-| 12-05 03:07 → 03:13 | march (chain) → iterate | `cf8edb9` README's "Pick a playbook" table now notes the agent-delegated pace, since the table's flat "~30 min" contradicted each playbook's own header (closes #169, the pass-45 HIGH). |
-| 12-05 03:13 → 03:26 | march (chain) → iterate | `5957c30` mobile `/onboarding/welcome` loop diagram now renders before the CTA instead of below it (closes #170, the pass-45 MED). |
-| 12-05 03:26 → 03:32 | march (chain) → expand | `678edd9` pass 38 — 0 new candidates; re-evidenced the flatline-alarm guard candidate to score 7.5 off #167's independent recurrence. |
-| 12-05 03:32 → 03:39 | march (chain) | no-op — nothing left ready. |
-| 12-05 11:53 → 12:02 | march | no-op — nothing left ready. |
+| 12-05 20:27 → 20:33 | march | no-op — nothing left ready. |
+| 12-06 02:19 → 02:29 | march → expand (field research) | `a0b02a4` — Step 3a' field research (3d knob, last run 2026-12-03): 4 searches, no new SDK-release signal; re-evidenced 2 pending candidates, filed 1 new one at the floor (merge/deploy decisions as the autonomy ceiling). |
+| 12-06 02:29 → 02:39 | march (chain) → iterate | `e339c1d` pass 147 (full sweep, last pass past the 24h window) — one real finding: README.md and `.github/CLOUD_LOOP.md` both still claimed the cloud loop "ticks four times a day"; both now read "every three hours" (closes #171). H and I dimensions checked directly: 0 mechanical UI findings, no new loop-tuning signal. |
+| 12-06 11:50 → 11:54 | march | no-op — nothing left ready. |
+| 12-06 11:54 → 12:01 | march (retry) | no-op — nothing left ready. |
 
-`heartbeat` ran clean (1/1 sampled this window, 07:43 UTC).
-Quiet gaps: 2026-12-04 21:16 → 2026-12-05 02:54 (~5h38m),
-2026-12-05 03:39 → 11:53 (~8h14m), 2026-12-05 12:02 → now
-(~6h48m, the gap this tick closes).
+`heartbeat` ran clean (1/1 sampled this window, 07:28 UTC).
+Quiet gaps: 2026-12-05 20:33 → 2026-12-06 02:19 (~5h46m),
+2026-12-06 02:39 → 11:50 (~9h11m), and **2026-12-06 12:01 →
+now (~6h46m, still open)** — the last of these spans three
+missed cron slots (12:17, 15:17, 18:17) with no `march` run
+logged at all, not even a skip; `pulse.mjs --motion` still
+reads `ok` (50% of baseline) and no cadence alarm has fired, so
+this reads as a GitHub-Actions scheduling gap rather than a
+confirmed stall, but it is the longest silent stretch since
+this digest line started tracking gaps and is worth watching
+on the next tick.
 
 ## Shipped
 
-- README's "Pick a playbook" table stops quoting a flat "~30
-  min" for every playbook when `new-project.md` says 2-3
-  hours and `existing-project.md` says 3-5 hours (`cf8edb9`,
-  closes #169).
-- Mobile `/onboarding/welcome`'s loop diagram now renders
-  before the CTA and "other agent" link instead of entirely
-  below them, via a `.ob-visual { order: -1; }` rule that
-  leaves DOM order (and reading order) unchanged (`5957c30`,
-  closes #170).
-- `/design`'s mobile header now shows the page label instead
-  of only the repo name, matching every other route's
-  `title`/`sub` convention (`7279971`, closes #168).
-- Another "heartbeat: march has flatlined" issue auto-closed
-  on the already-acknowledged schedule-throttling diagnosis
-  (#167) — `/expand` used the recurrence to push the existing
-  guard candidate from score 7.0 to 7.5 (not yet over the aged
-  bar).
+- README.md and `.github/CLOUD_LOOP.md` stop claiming the
+  cloud loop "ticks four times a day" — both now say "every
+  three hours," matching the cron since 2026-11-23 (`e339c1d`,
+  closes #171).
+- One field-research candidate filed (merge/deploy decisions
+  as the autonomy ceiling, bearing on the kit's own owner-mode
+  no-human-merge-gate default); two existing Pending candidates
+  re-evidenced (`a0b02a4`).
+- This digest filed the `.inbox` mobile-overflow finding as a
+  `plan/CRITIQUE.md` Pending row (`[HIGH]`, category
+  responsive-layout) — `packages/cli/src/styles/nexus.css:1540`'s
+  `.inbox` grid has no `@media` breakpoint anywhere in the
+  file, unlike `.pboard`'s sibling two-column view, so the
+  fixed 452px detail column still overflows below ~1280px.
+  Named by critique pass 44 and expand pass 37, then by
+  yesterday's digest, without ever landing a row until now.
 - No spec chunk closed — spec 73 remains the only unclosed
-  spec, blocked the same way as last digest.
+  spec, blocked the same way as last digest (73.1 needs an
+  interactive `/doctor prompt-audit` run; 73.2 waits on it).
 
 ## Queues now
 
@@ -68,13 +77,12 @@ Quiet gaps: 2026-12-04 21:16 → 2026-12-05 02:54 (~5h38m),
   on it. No spec is unchunked.
 - **AUDIT:** 3 pending (all LOW, 2.7-2.8: a `prompts/adopt.md`
   ordering row, two onboarding-welcome ui-comprehension rows),
-  last pass 2026-12-04 (pass 146, ~22h ago) — not stale. The
-  HIGH `/design` row open since yesterday's digest closed this
-  window.
-- **CRITIQUE:** 10 pending (all LOW now — pass 45's HIGH and
-  MED both closed the same window), last pass 2026-12-05 (pass
-  45, ~19h ago).
-- **CANDIDATES:** 19 pending (5 >21d), oldest 156d (proposed
+  last pass 2026-12-06 (pass 147, ~16h ago) — fresh, pass 147
+  (this window's `iterate` tick) already did the full sweep.
+- **CRITIQUE:** 11 pending (10 LOW, 1 HIGH — this tick's new
+  `.inbox` mobile-overflow row), last pass 2026-12-05 (pass 45,
+  ~43h ago).
+- **CANDIDATES:** 20 pending (5 >21d), oldest 157d (proposed
   2026-07-03).
 - **Support (fix-all):** 0 open user issues · first response
   none (0 opened in 7d) · close none in 7d.
@@ -84,7 +92,7 @@ Quiet gaps: 2026-12-04 21:16 → 2026-12-05 02:54 (~5h38m),
 
 ## Unreleased CLI fixes
 
-23 since `cli-v0.6.5` (2 new this window) — `5957c30` fix(cli):
+23 since `cli-v0.6.5` (0 new this window) — `5957c30` fix(cli):
 `/onboarding/welcome` — mobile loop diagram renders before the
 CTA, `7279971` fix(cli): `/design` — mobile header shows the
 page label, not just the repo name, `0f2a559` fix(cli):
@@ -120,25 +128,17 @@ depth promotion, product-first pick, Research `<n>d`).
 
 ## Needs you
 
-- Issue `#133` (spec 76's mirror) is still open, now ~10 days
-  after spec 76 shipped (2026-11-25). The root cause — `spec-close`
-  fires at the chunk commit instead of the spec's last chunk —
-  is already filed as a candidate (`[score 5.5]`, line 384),
-  not yet promoted.
-- The confirmed HIGH finding — `packages/cli/src/styles/nexus.css:1540`'s
-  `.inbox` grid still carries no mobile breakpoint, so the
-  fixed 452px detail column still overflows below ~1280px —
-  named twice in commit bodies (critique pass 44, expand pass
-  37) but still never filed as a row. Pass 45's GUI walk
-  reviewed different screens this time, so it went unmentioned
-  rather than cap-dropped again; it is still unfixed and still
-  unfiled.
 - auto-promoted none (`promote.mjs sweep` reports clean — no
   spec's Held line is in its veto window right now). Candidate
-  queue silting: 19 pending (5 >21d, oldest 156d, proposed
-  2026-07-03) — unchanged from yesterday; no cut landed this
-  window (`promote.mjs cuts --since 2026-12-05` → none), so the
-  `Promote: aged` sweep had nothing to do rather than stalling.
+  queue silting: 20 pending (5 >21d, oldest 157d, proposed
+  2026-07-03) — up 1 from yesterday (today's field-research
+  candidate); no cut landed this window (`promote.mjs cuts
+  --since 2026-12-05` → none), so the `Promote: aged` sweep had
+  nothing to do rather than stalling.
+- No escalate lines (0 open user issues), no blocked rows, no
+  open needs-user issues, no open `[needs-user-call]` rows.
+- Nothing to rotate — the secrets-audit log is local, so this
+  cloud run skips it.
 
 ## Today's intent
 
@@ -151,11 +151,10 @@ an agent act on it.
 
 ## Tuning proposals
 
-None. The one recurring pattern this window (the
-heartbeat-flatline alarm, #167's 8th-plus recurrence) is
-already tracked by an existing guard candidate that `/expand`
-itself re-evidenced to score 7.5 — no fresh gate mistuning
-survived the pulse. The critique walk-row cap is working as
-designed (one slot freed and used this pass); the still-unfiled
-`.inbox` HIGH above is a queue-ordering gap for the next
-`/critique` or `/jot` pass, not a gate to retune.
+None. The one open question this window — three missed `march`
+cron slots in a row — isn't yet evidence of a mistuned gate:
+`pulse.mjs --motion` reads `ok`, no cadence alarm fired, and a
+single scheduling gap is as consistent with GitHub Actions
+scheduler jitter as with a real stall. Worth checking on the
+next tick (digest or heartbeat) before it becomes a candidate;
+filing one now off one data point would be premature.
