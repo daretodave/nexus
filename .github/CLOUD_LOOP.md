@@ -2,7 +2,7 @@
 
 > Operator's guide for `workflows/march.yml` — the ouroboros.
 > The kit that turns repos into self-shipping projects is
-> itself a self-shipping project: four times a day, a cloud
+> itself a self-shipping project: every three hours, a cloud
 > tick reads `plan/`, dispatches one verb, runs the verify
 > gate, and pushes. This file is the 2-minute operator manual;
 > the full generic story lives in

@@ -1,7 +1,7 @@
 # Kit audit
 
-> Last pass: 2026-12-04
-> Pass count: 146
+> Last pass: 2026-12-06
+> Pass count: 147
 > Bias: none
 
 ## Pending
@@ -44,6 +44,25 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [A, 4.8] README.md:435-436 & .github/CLOUD_LOOP.md:5 — both say march.yml "ticks four times a day" though the cron has run every three hours (8/day) since 2026-11-23 — this commit
+- category: doc-drift
+- impact: 6, ease: 8
+- evidence: `README.md:435-436` read "`march.yml` ticks four
+  times a day"; `.github/CLOUD_LOOP.md:5` read "four times a
+  day, a cloud tick reads `plan/`..." — but
+  `.github/workflows/march.yml:37` has carried `cron: '17 */3
+  * * *'` (every 3 hours = 8/day) since commit `9f060f2`
+  ("march's cron moves from hourly to every 3 hours"), and
+  `templates/scripts/cloud/cadence.mjs`'s `steady`/`eager`/
+  `sprint` presets all share that same cron. Neither doc was
+  updated when the cadence changed.
+- fix: both lines now read "ticks every three hours" /
+  "every three hours, a cloud tick reads `plan/`..." instead
+  of "four times a day."
+- source: full audit sweep, this tick (dimension A, via a
+  delegated sub-pass)
+- issue: #171
 
 ### [x] [H, 3.6] /design @ mobile (fleet-to-tug) — the compact header drops the page label entirely, unlike every other route — this commit (closes #168)
 - category: ui-comprehension
@@ -1158,26 +1177,3 @@
   `success` with no gap. Confirmed non-reproducible one-off
   (the dropped hourly slot GitHub itself causes sometimes),
   closed per its own documented exit condition.
-
-### [x] [user-issue #91] [HIGH] heartbeat: march realized cadence below 40% — the recommended lever was overtaken by the owner's own same-day change — this commit (closes #91)
-- category: external-issue
-- closed: recurrence was real — `gh run list --workflow march
-  --event schedule -L 20` this tick still shows irregular
-  multi-hour gaps under the cron that was in effect through
-  this morning, so the alarm was not a false positive. But the
-  row's one remaining lever ("the remaining lever is a slower
-  cadence preset … an owner call, not a loop fix") was overtaken
-  same-day by the owner's own `79980b2` ("cloud: march runs the
-  sprint preset hourly — nexus keeps pace with its sibling
-  loops", 2026-11-05 08:33 -0500): `.github/workflows/march.yml`
-  moved to hourly (`17 * * * *`, was every 3h) — the opposite
-  direction, chosen with full knowledge of the throttling
-  tradeoff. Re-opening that question for the owner would just
-  ask them to reverse a call they made hours earlier; the only
-  other lever (another cron edit) is a workflow-file push a
-  cloud tick can't land anyway (`agents.md`'s Operational
-  secrets note). Closing returns #91 to the heartbeat's own
-  dedup gate (`in:title ... open` before it reopens one): a
-  fresh issue fires on its own if the realized cadence stays
-  under 40% under the new hourly schedule, judged on its own
-  evidence instead of this one's stale recommendation.

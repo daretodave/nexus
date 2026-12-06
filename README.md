@@ -432,8 +432,8 @@ project, concretely:
   an adopter's live site), but this repo's own self-hosted
   dry-run: a fresh-eyes agent that walks this README's TL;DR
   as a stranger and files every friction point.
-- **Its own cloud loops** — `march.yml` ticks four times a
-  day, `night.yml` writes a daily briefing, a model-free
+- **Its own cloud loops** — `march.yml` ticks every three
+  hours, `night.yml` writes a daily briefing, a model-free
   `heartbeat.yml` watches both
   ([`concepts/loop-shapes.md`](./concepts/loop-shapes.md),
   [`.github/CLOUD_LOOP.md`](./.github/CLOUD_LOOP.md)).
