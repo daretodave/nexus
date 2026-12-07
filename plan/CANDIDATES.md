@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-12-05
-> Pass count: 38
+> Last pass: 2026-12-07
+> Pass count: 39
 > Posture: bold
 > Last field research: 2026-12-06
 
@@ -601,6 +601,40 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-12-06
+
+### [ ] [score 6.0] README.md's first read trades scan-ability and promise-accuracy for density
+- proposed: 2026-12-07 (expand, dispatched from iterate — no
+  finding scored >=3.0 this tick)
+- kind: product
+- source signals: B — three independent CRITIQUE rows
+  (plan/CRITIQUE.md Pending) all land in README.md's own
+  top-to-bottom stranger read, each a distinct defect:
+  README.md:266-281's "Pick a playbook" table packs
+  full-caveat prose into cells, undercutting its own
+  scan-first purpose; README.md:311-345's "What's in this
+  kit" tree crams 8-15 sub-items into single-line comments,
+  reading as a manifest rather than an introduction at the
+  point a first-time reader is still on the top-to-bottom
+  pass; README.md's "Review what landed" (TL;DR step 3)
+  expected-file list omits `.gitattributes`/`.gitignore`,
+  though `playbooks/new-project.md`'s "Git plumbing" step
+  always writes both for a greenfield repo, so a stranger
+  reviewing the adoption diff sees files the README never
+  promised.
+- rationale: three separate scan/trust breaks in the one
+  document every stranger reads first is a pattern the floor
+  correctly blocks tick by tick (each too narrow alone) but
+  that a themed pass should close together, same shape as the
+  sibling "term before definition" candidate already pending.
+- proposed scope: trim the "Pick a playbook" table's prose
+  cells to one line each (caveats move to prose below the
+  table); shorten "What's in this kit" tree comments to one
+  short clause (the full enumeration moves to
+  `scripts/README.md` or each subdir's own doc); add
+  `.gitattributes`/`.gitignore` to the "Review what landed"
+  file list.
+- estimated chunks: 1
+- conflicts: none known.
 
 ## Promoted
 
