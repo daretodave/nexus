@@ -109,28 +109,6 @@
   the keyboard hint and the button read as the same action.
 - source: walk
 
-### [ ] [LOW] prompts/adopt.md:22-30 vs 43-47 — the read list's own "pick one" note lands before the criteria that lets an agent act on it
-- category: ordering
-- observation: line 22's preamble says "Read the following, in
-  order, before making a single change," and item 4 (lines
-  28-30) lists both `playbooks/new-project.md` AND
-  `playbooks/existing-project.md` with only the parenthetical
-  "— pick the one that applies" to go on. The actual decision
-  criteria (`git log --oneline | wc -l`, the file tree, an
-  existing spec.md check) doesn't appear until the "Then:"
-  section at lines 45-47, after the numbered read list. A
-  literal-minded agent following "read … in order … before
-  making a single change" has no way to act on "pick one" until
-  seven lines later, so it reads both playbooks in full first.
-- evidence: prompts/adopt.md:22-24 (the preamble), :28-30 (item
-  4's "pick the one that applies" with no criteria attached),
-  :43-47 (the actual criteria, after the read list).
-- suggested fix: move the greenfield/brownfield check (lines
-  45-47) above the numbered read list, or fold it into item 4
-  itself so the criteria sits next to the instruction it
-  resolves.
-- source: dry-run
-
 ### [ ] [LOW] README.md:266-281 — "Pick a playbook" table cells are paragraphs, undercutting the table's own scan-first purpose
 - category: comprehension
 - observation: the table is introduced as a quick picker ("the
@@ -214,6 +192,14 @@
 - source: digest
 
 ## Done
+
+### [x] [LOW] prompts/adopt.md:22-30 vs 43-47 — the read list's own "pick one" note lands before the criteria that lets an agent act on it — this commit (closes #172)
+- category: ordering
+- resolution: folded the greenfield/brownfield criteria into
+  item 4 itself (right after "pick the one that applies:"),
+  and removed the now-redundant bullet from "Then:" — the
+  topology check 4a points at stays put.
+- source: dry-run
 
 ### [x] [MED] /onboarding/welcome @ mobile (plain-folder) — the loop diagram sits below the CTA, so a first-time mobile visitor likely never scrolls to it — this commit (closes #170)
 - category: ui-comprehension

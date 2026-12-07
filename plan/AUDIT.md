@@ -1,26 +1,10 @@
 # Kit audit
 
-> Last pass: 2026-12-06
-> Pass count: 147
+> Last pass: 2026-12-07
+> Pass count: 148
 > Bias: none
 
 ## Pending
-
-### [ ] [LOW, 2.8] prompts/adopt.md:22-30 vs 43-47 — the read list's own "pick one" note lands before the criteria that lets an agent act on it
-- category: ordering
-- impact: 4, ease: 7
-- evidence: line 22's preamble says "Read the following, in
-  order, before making a single change," and item 4 (lines
-  28-30) lists both `playbooks/new-project.md` AND
-  `playbooks/existing-project.md` with only "— pick the one
-  that applies" to go on; the actual decision criteria (`git
-  log --oneline | wc -l`, the file tree, an existing spec.md
-  check) doesn't appear until the "Then:" section at lines
-  45-47, after the numbered read list.
-- next: prompts/adopt.md — move the greenfield/brownfield check
-  (lines 45-47) above the numbered read list, or fold it into
-  item 4 itself.
-- source: plan/CRITIQUE.md (Pending)
 
 ### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
 - category: ui-comprehension
@@ -43,15 +27,40 @@
   align the footer hint's wording with the button label.
 - source: plan/CRITIQUE.md (Pending)
 
-### [loop] [HIGH] motion stalled in 2026-W49: 6 shipped against a 4-week baseline of 32.5
+## Done
+
+### [x] [LOW, 2.8] prompts/adopt.md:22-30 vs 43-47 — the read list's own "pick one" note lands before the criteria that lets an agent act on it — this commit
+- category: ordering
+- impact: 4, ease: 7
+- evidence: line 22's preamble says "Read the following, in
+  order, before making a single change," and item 4 (lines
+  28-30) lists both `playbooks/new-project.md` AND
+  `playbooks/existing-project.md` with only "— pick the one
+  that applies" to go on; the actual decision criteria (`git
+  log --oneline | wc -l`, the file tree, an existing spec.md
+  check) doesn't appear until the "Then:" section at lines
+  45-47, after the numbered read list.
+- fix: folded the greenfield/brownfield criteria into item 4
+  itself (right after "pick the one that applies:"), and
+  removed the now-redundant bullet from "Then:" — the
+  topology check 4a points at stays put.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #172
+
+### [x] [loop] [HIGH] motion stalled in 2026-W49: 6 shipped against a 4-week baseline of 32.5 — this commit
 - category: loop
 - impact: 8
 - ease: 5
 - evidence: node scripts/pulse.mjs --motion: shipped 6 / baseline 32.5 · 2026-W49 against 2026-W45..2026-W48 (0 so far in 2026-W50); floor 16.25 · stalled (6 is under 50% of the baseline).
-- next: /iterate: find what keeps the loop from shipping (no ready chunk, a silted candidates queue, a lock with no fallback) and move it: build the top Pending row, ask /oversight to promote a candidate, or name the plan/bearings.md lever (Motion floor, stall_action, Promote) to retune.
+- resolution: the real cause this tick was not a silted
+  queue or a stuck lock — spec 73's only chunk (73.1) is
+  local-session-only (needs an interactive `/doctor
+  prompt-audit` login) and so was never buildable from a
+  cloud tick, leaving no ready chunk. Took the row's own
+  first option: built the top other Pending row
+  (prompts/adopt.md's ordering fix, above) this tick.
 - generator: motion · filed 2026-12-07
-
-## Done
+- issue: #172
 
 ### [x] [A, 4.8] README.md:435-436 & .github/CLOUD_LOOP.md:5 — both say march.yml "ticks four times a day" though the cron has run every three hours (8/day) since 2026-11-23 — this commit
 - category: doc-drift

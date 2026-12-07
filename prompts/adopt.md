@@ -27,7 +27,15 @@ making a single change:
   3. ../nexus/concepts/skills-anatomy.md — how skills work
   4. ../nexus/playbooks/new-project.md   AND
      ../nexus/playbooks/existing-project.md
-                                   — pick the one that applies
+                                   — pick the one that applies:
+                                     greenfield (new-project.md)
+                                     if `git log --oneline | wc
+                                     -l` is low, the tree is
+                                     mostly empty, and there is
+                                     no existing spec.md;
+                                     brownfield
+                                     (existing-project.md)
+                                     otherwise
   4a. ../nexus/playbooks/polyrepo.md AND/OR
       ../nexus/playbooks/workspace.md
                                    — only if the topology check
@@ -42,9 +50,6 @@ making a single change:
 
 Then:
 
-  - Decide whether this is greenfield or brownfield by reading
-    `git log --oneline | wc -l`, looking at the file tree, and
-    checking for an existing spec.md.
   - Check the topology: is there already a sibling `plan/`
     directory next to this repo, or multiple sibling repos
     under one un-versioned root? Infer a default from that
