@@ -29,6 +29,23 @@
 
 ## Done
 
+### [x] [HIGH, 8.1] /inbox @ mobile/narrow (<1280px) — the two-column grid has no responsive breakpoint, so the fixed 452px detail column overflows the viewport — this commit (closes #173)
+- category: responsive-layout
+- impact: 9, ease: 9
+- evidence: `packages/cli/src/styles/nexus.css:1540`'s
+  `.inbox { display: grid; grid-template-columns: minmax(0,
+  1fr) 452px; ... }` had no `@media` override anywhere, unlike
+  `.pboard`'s sibling two-column view, which collapses to
+  `grid-template-columns: 1fr` inside the file's `@media
+  (max-width: 760px)` block. Named three times (critique pass
+  44, expand pass 37, the 2026-12-05 digest) without ever
+  being filed as a Pending row until this tick.
+- fix: added `.inbox { grid-template-columns: 1fr; }` to the
+  existing `@media (max-width: 760px)` block, matching
+  `.pboard`'s pattern.
+- source: plan/CRITIQUE.md (Pending; missed by the prior pass's
+  Top 5 despite outscoring it — picked directly this tick)
+
 ### [x] [LOW, 2.8] prompts/adopt.md:22-30 vs 43-47 — the read list's own "pick one" note lands before the criteria that lets an agent act on it — this commit
 - category: ordering
 - impact: 4, ease: 7

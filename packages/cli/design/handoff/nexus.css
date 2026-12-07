@@ -922,6 +922,7 @@ textarea.field { resize: none; }
   .stp.is-current .stp-star { margin-top: 0; }
   .stp-hint { display: block; flex: 1 0 100%; margin-top: 4px; }
   .pboard { grid-template-columns: 1fr; }
+  .inbox { grid-template-columns: 1fr; }
 }
 
 /* --------------------------------------------------------------------------
