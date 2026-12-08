@@ -257,15 +257,6 @@
   7.0] heartbeat's wedged-run canceller" row above (different
   step, different failure shape).
 
-### [ ] [score 6.0] early reasoning drift hides until recovery is no longer possible
-- proposed: 2026-11-24 (research)
-- source signals: field (2026-11-24): a large study of coding-agent runs found failures are mostly early reasoning mistakes, not final syntax errors, and they stay invisible until it is too late to recover; the paper argues for checkpoin…
-- rationale: a loop that only validates once, at the very end of a build, cannot tell where in the run a builder's reasoning first went wrong; an earlier checkpoint would catch a drifting build while undoing it is still cheap.
-- proposed scope: whether the chunk-build loop should check a builder's intermediate state partway through a chunk, not only run one gate after the diff is already written
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-11-24
-
 ### [ ] [score 6.0] capping retries against a failing check before escalating
 - proposed: 2026-11-24 (research)
 - source signals: field (2026-11-24): guidance for agents with write access and no guardrails recommends a small retry cap, around three attempts, against a failing check before stopping and handing the failure to a person instead of loo…
@@ -639,6 +630,16 @@
 ## Promoted
 
 (moves to the build plan via /oversight)
+
+### [promoted 2026-12-08 → spec 81] [score 6.0] early reasoning drift hides until recovery is no longer possible
+- proposed: 2026-11-24 (research)
+- source signals: field (2026-11-24): a large study of coding-agent runs found failures are mostly early reasoning mistakes, not final syntax errors, and they stay invisible until it is too late to recover; the paper argues for checkpoin…
+- rationale: a loop that only validates once, at the very end of a build, cannot tell where in the run a builder's reasoning first went wrong; an earlier checkpoint would catch a drifting build while undoing it is still cheap.
+- proposed scope: whether the chunk-build loop should check a builder's intermediate state partway through a chunk, not only run one gate after the diff is already written
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-11-24
+- promoted: 2026-12-08, auto (motion-stall react, #174), veto #176
 
 ### [promoted 2026-11-29 → spec 80] [score 7.0] Onboarding Welcome's mobile screen keeps shedding one ui-comprehension finding per patch instead of closing the class
 - proposed: 2026-11-25 (expand)
