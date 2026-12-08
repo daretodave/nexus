@@ -6,7 +6,7 @@
 
 ## Pending
 
-### [ ] [HIGH, 3.0] /onboarding/welcome @ mobile (plain-folder) — the primary CTA sits below the fold with no on-screen cue that more follows
+### [x] [HIGH, 3.0] /onboarding/welcome @ mobile (plain-folder) — the primary CTA sits below the fold with no on-screen cue that more follows — this commit (closes #182)
 - category: ui-comprehension
 - impact: 6, ease: 5
 - evidence: on the 390×844 viewport the only visible control on
@@ -20,6 +20,18 @@
   compress or defer the loop diagram on mobile so the CTA fits
   the first viewport, or add an explicit scroll/next affordance.
   Layout only — no change to color, particles, or motion.
+- resolution: `5957c30` added `.ob-visual { order: -1; }` inside
+  `@media (max-width: 760px)` to fix #170 (loop diagram never
+  scrolled to) by rendering the diagram before the copy — which
+  then buried the CTA instead. Dropped that override:
+  `nexus.css` and its `design/handoff/` mirror now rely on
+  document order (copy first, loop diagram after), so the CTA
+  renders inside the first viewport and the diagram's top edge
+  already peeks into view as the "more follows" cue. Verified
+  with `npm --prefix packages/cli run walk --scenarios
+  plain-folder,cloud-token,fleet-to-tug --routes
+  /onboarding/welcome --viewports mobile,desktop`: 0 findings,
+  desktop unchanged.
 - source: plan/CRITIQUE.md (Pending)
 
 ### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control

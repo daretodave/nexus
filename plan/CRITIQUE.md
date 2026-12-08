@@ -159,7 +159,9 @@
   to hold it.
 - source: dry-run
 
-### [ ] [HIGH] /onboarding/welcome @ mobile (plain-folder) — the primary CTA sits below the fold with no on-screen cue that more follows
+## Done
+
+### [x] [HIGH] /onboarding/welcome @ mobile (plain-folder) — the primary CTA sits below the fold with no on-screen cue that more follows — this commit (closes #182)
 - category: ui-comprehension
 - observation: on the initial 390×844 viewport, identically
   across plain-folder, cloud-token and fleet-to-tug, the only
@@ -192,9 +194,14 @@
   first viewport, or add an explicit scroll/next affordance at
   the fold. Layout only — no change to color, particles, or
   motion.
+- resolution: dropped `5957c30`'s `.ob-visual { order: -1; }`
+  override (`nexus.css` + `design/handoff/nexus.css`) so the
+  copy (headline, lede, CTA) renders first on mobile in document
+  order, and the loop diagram follows directly below with its
+  top edge already visible as the scroll cue. 0 findings on a
+  fresh mobile walk across all three scenarios; desktop
+  unaffected.
 - source: walk
-
-## Done
 
 ### [x] [MED] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates — this commit (closes #181)
 - category: ordering
