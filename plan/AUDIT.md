@@ -1,10 +1,48 @@
 # Kit audit
 
-> Last pass: 2026-12-07
-> Pass count: 148
+> Last pass: 2026-12-08
+> Pass count: 149
 > Bias: none
 
 ## Pending
+
+### [ ] [LOW, 3.6] README.md "Review what landed" (TL;DR step 3) — expected file list omits `.gitattributes`/`.gitignore`
+- category: comprehension
+- impact: 4, ease: 9
+- evidence: the parenthetical file list never mentions
+  `.gitattributes` or `.gitignore`, though
+  `playbooks/new-project.md`'s "Git plumbing" step always
+  writes both for a greenfield repo.
+- next: `README.md` "Review what landed" step — add
+  `.gitattributes` and `.gitignore` to the parenthetical list.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [MED, 3.5] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates
+- category: ordering
+- impact: 5, ease: 7
+- evidence: the mode-choice/commit paragraph (lines ~190-198)
+  is immediately followed by "Before that question, confirm
+  the remote exists" (lines ~200-209) — a prerequisite stated
+  after the step that silently depended on it.
+- next: `playbooks/new-project.md` §2 — move the remote-check
+  paragraph above the mode-choice paragraph.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [HIGH, 3.0] /onboarding/welcome @ mobile (plain-folder) — the primary CTA sits below the fold with no on-screen cue that more follows
+- category: ui-comprehension
+- impact: 6, ease: 5
+- evidence: on the 390×844 viewport the only visible control on
+  load is "Skip setup"; the stepper, loop diagram and headline
+  fill the frame and end on a complete-reading sentence, with
+  nothing pointing at the real CTA below. Fourth distinct
+  symptom against this screen's mobile CTA visibility since
+  spec 80 closed it "0 findings" on 2026-12-02; the most recent
+  fix (`5957c30`) looks like the proximate cause.
+- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
+  compress or defer the loop diagram on mobile so the CTA fits
+  the first viewport, or add an explicit scroll/next affordance.
+  Layout only — no change to color, particles, or motion.
+- source: plan/CRITIQUE.md (Pending)
 
 ### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
 - category: ui-comprehension
@@ -1143,89 +1181,3 @@
   rel="icon" type="image/svg+xml" href="/favicon.svg" />` tag.
   A fresh walk (24 screens, desktop + mobile, built dist/)
   reports 0 findings.
-
-### [x] [B, 5.6] README.md's "What you get" section has zero prose entry point for the secrets vault — this commit (closes #99)
-- category: completeness
-- impact: 7, ease: 8
-- evidence: spec 42 shipped a full secrets subsystem — `npm run
-  secrets` (status/set/import/names/check/push/audit/request/
-  run/scan), a two-ring vault (`.env`/`.env.workspace`/OS
-  keychain), sinks (gh/vercel/wrangler), a GUI vault panel —
-  documented at `customization/secrets.md`. But README.md's
-  customization-layer doc list (the prose rows for
-  `data-layer.md`, `bootstrap-automation.md`, `branding.md`,
-  `moderation-loop.md`, `hermetic-e2e.md`, `claude-code.md`)
-  never named `secrets.md`, and that file was linked only from
-  two narrow playbook asides (`playbooks/workspace.md:85`,
-  `playbooks/new-project.md:670`'s gitignore note) — never
-  from README prose.
-- fix: added a `customization/secrets.md` link to the
-  `/bootstrap` row in README's "building blocks" table,
-  alongside its existing "propagating secrets" mention.
-
-### [x] [B, 5.6] skills/next/build.md's builder-brief checklist never tells the lead to pass the Cloud-Run trailer to a delegated builder — this commit
-- category: completeness
-- impact: 7, ease: 8
-- evidence: this tick (2026-11-05, cloud run 42112496090)
-  delegated chunk 39.8 to a builder subagent per
-  `skills/next/build.md` §2's checklist (Where/What/How/Limits/
-  Return). The brief named `skills/ship-a-chunk.md` for "How"
-  but never stated the literal `Cloud-Run: <run-url>` trailer
-  line the carve-out (`agents.md` rule 2, `.github/
-  CLOUD_LOOP.md`) requires on every commit this tick ships —
-  the builder has no access to the run URL unless the lead's
-  brief states it. Result: all three of the builder's commits
-  (`b5c7f1b`, `ddc0663`, `ff29fb8`) plus the lead's own `plan:
-  close 39.8` and `plan: settle 39.8` landed on main
-  (`c6640c0..4d75bed`) with no trailer, undercounting this
-  tick's shipped work against the ceiling. Unfixable after the
-  fact: the commits are already on `origin/main` and rewriting
-  them needs a force-push, forbidden outright. Earlier
-  precedent commits (`11bca75`, `6b02306`, chunk 39.9) do carry
-  the trailer, so some past lead manually added the instruction
-  despite the checklist's silence — this chunk's lead didn't.
-- fix: added a 6th bullet ("Cloud trailer") to
-  `skills/next/build.md` §2's checklist stating that in a cloud
-  tick (`CI`/`GITHUB_ACTIONS` set) the brief states the exact
-  `Cloud-Run: <run-url>` line and tells the builder to append it
-  (blank line first) to every commit. Ported the same bullet to
-  `templates/skills/next/build.md` (the adopter twin), since
-  `templates/.github/CLOUD_LOOP.md` documents the identical
-  trailer convention for adopters' own cloud loops.
-
-### [x] [user-issue #97] [HIGH] support.mjs's ghIssue() breaks on current gh CLI: authorAssociation field removed — this commit (refs #97)
-- category: external-issue
-- evidence: filed by a prior cloud tick (run 42309960903) while
-  triaging #96. `scripts/plan/support.mjs`'s `ghIssue()` (line
-  ~498) ran `gh issue view <N> --json
-  number,authorAssociation,labels`; on gh 2.103.3 that field no
-  longer exists ("Unknown JSON field: authorAssociation"), so
-  every call returned `null` and `support.mjs route` silently
-  fell back to `{ route: 'stock', why: 'gh unavailable: triage
-  routes as today' }` — not because gh is actually unavailable,
-  but because the field name was stale. This defeated spec 54's
-  trust-based fix/asap/needs-user routing on every tick,
-  silently — no error surfaced upstream.
-- fix: `ghIssue()` now runs `gh api
-  repos/{owner}/{repo}/issues/<N> --jq '{association: … ,
-  labels: […]}'` in both dogfood twins
-  (`scripts/plan/support.mjs`, `templates/scripts/plan/
-  support.mjs`; confirmed byte-identical after). Added direct
-  test coverage for `ghIssue()` in
-  `templates/scripts/__tests__/support.test.mjs` (it had none
-  before, which is how this shipped unnoticed): one test
-  asserts the call shape is `gh api …`, never `gh issue view
-  --json authorAssociation`, so this exact regression can't
-  recur silently again.
-
-### [x] [user-issue #93] [HIGH] heartbeat: no successful march tick in 13h (schedule throttling, not a code defect) — this commit (closes #93)
-- category: external-issue
-- closed: own `next` said "close per the #67/#54 precedent if
-  the gap doesn't repeat." Checked `gh issue list --search
-  "heartbeat flatlined"` and `gh run list --workflow march.yml`
-  this tick (2026-11-07): no new flatline issue since #93 itself
-  (2026-11-05), and every march run since — about 15 scheduled
-  and manual firings across 2026-11-05 through today — completed
-  `success` with no gap. Confirmed non-reproducible one-off
-  (the dropped hourly slot GitHub itself causes sometimes),
-  closed per its own documented exit condition.

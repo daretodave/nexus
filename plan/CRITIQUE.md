@@ -163,37 +163,6 @@
   parenthetical file list in that step.
 - source: dry-run
 
-### [ ] [HIGH] prompts/adopt.md:26-38 — the greenfield branch of the new/existing routing test can never fire for adopt.md's own audience
-- category: instruction-drift
-- observation: adopt.md's own header says "Use this if you
-  already have a `spec.md`," so every adopter who reaches this
-  prompt satisfies that precondition before reading a word of
-  the routing instruction. That instruction tells the agent to
-  pick greenfield (`new-project.md`) only when, among other
-  things, "there is no existing spec.md" — a conjunct that is
-  always false for this prompt's guaranteed audience, so the
-  greenfield branch is dead: a brand-new, empty, zero-code repo
-  that already has a `spec.md` (adopt.md's whole premise) is
-  routed to `existing-project.md` instead, whose own
-  Prerequisites state "Has code. Has commits. Has some kind of
-  build / test setup" — the opposite of what a genuinely fresh
-  repo has. `existing-project.md` does self-heal somewhat (it
-  tells the reader to write a `spec.md` if one is missing,
-  pointing back at `new-project.md`'s "Lock the spec"), but an
-  agent routed there for a truly empty repo still follows the
-  3-5 hour brownfield overlay instructions instead of the 2-3
-  hour greenfield ones.
-- evidence: `prompts/adopt.md` header ("Use this if you already
-  have a spec.md") vs. its routing test at lines ~26-38 ("no
-  existing spec.md"); `playbooks/existing-project.md:15-16`
-  ("Has code. Has commits.").
-- suggested fix: change the greenfield/brownfield test's
-  spec.md clause to something diagnostic of a genuinely fresh
-  repo (e.g. "tree is mostly empty, no existing app code") since
-  spec.md's presence is guaranteed at this prompt, not a useful
-  signal.
-- source: dry-run
-
 ### [ ] [MED] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates
 - category: ordering
 - observation: the paragraph telling the reader to choose
@@ -263,6 +232,16 @@
 - source: walk
 
 ## Done
+
+### [x] [HIGH] prompts/adopt.md:26-38 — the greenfield branch of the new/existing routing test can never fire for adopt.md's own audience — this commit (closes #179)
+- category: instruction-drift
+- resolution: the greenfield conjunct "there is no existing
+  spec.md" was always false for adopt.md's own guaranteed
+  audience (its header requires a spec.md). Swapped it for a
+  signal that's actually diagnostic now: whether the tree
+  holds no app code yet, not whether spec.md exists.
+  `plugin/vendor/prompts/adopt.md` regenerated to match.
+- source: dry-run
 
 ### [x] [HIGH] /inbox @ mobile/narrow (<1280px) — the two-column grid has no responsive breakpoint, so the fixed 452px detail column overflows the viewport — this commit (closes #173)
 - category: responsive-layout

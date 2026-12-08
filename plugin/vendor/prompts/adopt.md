@@ -30,9 +30,11 @@ making a single change:
                                    — pick the one that applies:
                                      greenfield (new-project.md)
                                      if `git log --oneline | wc
-                                     -l` is low, the tree is
-                                     mostly empty, and there is
-                                     no existing spec.md;
+                                     -l` is low and the tree
+                                     has no app code yet (a
+                                     spec.md alone doesn't
+                                     count — every adopt.md
+                                     reader already has one);
                                      brownfield
                                      (existing-project.md)
                                      otherwise
