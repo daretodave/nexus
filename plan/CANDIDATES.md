@@ -511,7 +511,7 @@
 - re-evidence:
   - 2026-12-06 · field · +0 · Guidance on AI code review in CI converges on scoping it to what it is strong at (style consistency, common bug patterns, security smells, missing tests) while keeping a human accountable for archite…
 
-### [ ] [score 7.5] The flatline alarm has no lock, so it re-fires on the same acknowledged schedule-throttling tradeoff the cadence alarm already got a lock for
+### [ ] [score 8.0] The flatline alarm has no lock, so it re-fires on the same acknowledged schedule-throttling tradeoff the cadence alarm already got a lock for
 - proposed: 2026-12-04 (expand)
 - filed score: 7.0
 - kind: guard
@@ -572,6 +572,7 @@
   second call site; no template API change.
 - re-evidence:
   - 2026-12-05 · C #167 · independent, +0.5 · issue #167 (closed 2026-12-04): 8th recurrence of the same unlocked heartbeat.flatline alarm, same diagnosis
+  - 2026-12-08 · C #175 · independent, +0.5 · 9th recurrence of the same unlocked heartbeat.flatline alarm, same diagnosis
 
 ### [ ] [score 6.0] merge and deploy decisions still read as the autonomy ceiling
 - proposed: 2026-12-06 (research)

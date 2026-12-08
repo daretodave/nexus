@@ -29,6 +29,24 @@
 
 ## Done
 
+### [x] [user-issue #175] [HIGH] heartbeat: march has flatlined (2026-12-08) — this commit (closes #175)
+- category: external-issue
+- resolution: `gh run list --workflow march.yml -L 20` this tick
+  shows every run in the window completed `success` — no
+  failing run, no auth error. The issue was filed
+  2026-12-08T01:58:05Z; the last `schedule`-event firing before
+  it was 2026-12-07T13:18:05Z (run 47829061587), and the next
+  one, 2026-12-08T04:22:15Z (run 47986024094), already recovered
+  the gap at ~15.1h — past the heartbeat's 10h alarm threshold,
+  with nothing but manual `workflow_dispatch` runs in between.
+  Same shape as #93, #128, #163, #166 and #167's closes
+  ("schedule throttling, not a code defect"): the watchdog's own
+  job had already recovered before this tick started. No new
+  code lever; closed with a comment pointing at #167.
+  Re-evidenced `plan/CANDIDATES.md`'s "flatline alarm has no
+  lock" row (score 7.5 → 8.0) with this recurrence instead of
+  re-diagnosing from scratch.
+
 ### [x] [HIGH, 8.1] /inbox @ mobile/narrow (<1280px) — the two-column grid has no responsive breakpoint, so the fixed 452px detail column overflows the viewport — this commit (closes #173)
 - category: responsive-layout
 - impact: 9, ease: 9
