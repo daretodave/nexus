@@ -6,17 +6,6 @@
 
 ## Pending
 
-### [ ] [LOW, 3.6] README.md "Review what landed" (TL;DR step 3) — expected file list omits `.gitattributes`/`.gitignore`
-- category: comprehension
-- impact: 4, ease: 9
-- evidence: the parenthetical file list never mentions
-  `.gitattributes` or `.gitignore`, though
-  `playbooks/new-project.md`'s "Git plumbing" step always
-  writes both for a greenfield repo.
-- next: `README.md` "Review what landed" step — add
-  `.gitattributes` and `.gitignore` to the parenthetical list.
-- source: plan/CRITIQUE.md (Pending)
-
 ### [ ] [MED, 3.5] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates
 - category: ordering
 - impact: 5, ease: 7
@@ -66,6 +55,19 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [LOW, 3.6] README.md "Review what landed" (TL;DR step 3) — expected file list omits `.gitattributes`/`.gitignore` — this commit (closes #180)
+- category: comprehension
+- impact: 4, ease: 9
+- evidence: the parenthetical file list never mentioned
+  `.gitattributes` or `.gitignore`, though
+  `playbooks/new-project.md`'s "Git plumbing" step always
+  writes both for a greenfield repo.
+- fix: `README.md`'s "Review what landed" step now lists
+  `.gitattributes` and `.gitignore` alongside the other files
+  an adopter should expect in the adoption commit.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #180
 
 ### [x] [user-issue #175] [HIGH] heartbeat: march has flatlined (2026-12-08) — this commit (closes #175)
 - category: external-issue

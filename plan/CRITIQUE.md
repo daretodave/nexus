@@ -145,24 +145,6 @@
   or each subdirectory's own doc.
 - source: dry-run
 
-### [ ] [LOW] README.md "Review what landed" (TL;DR step 3) — expected file list omits `.gitattributes`/`.gitignore`
-- category: comprehension
-- observation: the list of files a stranger should expect in
-  the adoption commit (`agents.md`, `CLAUDE.md`, `plan/`,
-  `skills/`, `.claude/`, `scripts/`, `.env.example`,
-  `nexus.secrets.json`, plus `package.json`) never mentions
-  `.gitattributes` or `.gitignore`, even though
-  `playbooks/new-project.md`'s "Git plumbing" step always
-  writes both for a greenfield repo. Reviewing the diff, a
-  stranger sees two root files the README never promised and
-  has to guess whether the agent invented scope.
-- evidence: README.md "Review what landed" parenthetical file
-  list; `playbooks/new-project.md` "### Git plumbing:
-  `.gitattributes` + `.gitignore`" section (always runs).
-- suggested fix: add `.gitattributes` and `.gitignore` to the
-  parenthetical file list in that step.
-- source: dry-run
-
 ### [ ] [MED] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates
 - category: ordering
 - observation: the paragraph telling the reader to choose
@@ -232,6 +214,14 @@
 - source: walk
 
 ## Done
+
+### [x] [LOW] README.md "Review what landed" (TL;DR step 3) — expected file list omits `.gitattributes`/`.gitignore` — this commit (closes #180)
+- category: comprehension
+- resolution: `README.md`'s "Review what landed" step now adds
+  `.gitattributes` and `.gitignore` to the parenthetical file
+  list, matching `playbooks/new-project.md`'s "Git plumbing"
+  step, which always writes both for a greenfield repo.
+- source: dry-run
 
 ### [x] [HIGH] prompts/adopt.md:26-38 — the greenfield branch of the new/existing routing test can never fire for adopt.md's own audience — this commit (closes #179)
 - category: instruction-drift
