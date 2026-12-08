@@ -257,17 +257,6 @@
   7.0] heartbeat's wedged-run canceller" row above (different
   step, different failure shape).
 
-### [ ] [score 6.0] capping retries against a failing check before escalating
-- proposed: 2026-11-24 (research)
-- source signals: field (2026-11-24): guidance for agents with write access and no guardrails recommends a small retry cap, around three attempts, against a failing check before stopping and handing the failure to a person instead of loo…
-- rationale: a builder that keeps retrying the same gate with no cap can burn a tick's whole budget on one failing chunk, or worse, loop toward a desperate edit; a stated cap with a clear escalation path (a blocked note, a needs-user row) bounds that.
-- proposed scope: whether the chunk-build skill's builder dispatch states a retry limit against the gate before it escalates, rather than leaving the number open-ended
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-11-24
-- re-evidence:
-  - 2026-11-30 · field · +0 · A mid-2026 static-analysis study scanning many agent repositories found dozens of likely infinite-loop defects where a loop kept making model calls, tool calls, retries or handoffs with no stop condi…
-
 ### [ ] [score 6.0] Pick's stated order and skip rules go unverified against what order.mjs would compute
 - proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
 - source signals: concepts/loop-honesty.md's Pick row names
@@ -640,6 +629,18 @@
 - conflicts: none known.
 - generator: research · filed 2026-11-24
 - promoted: 2026-12-08, auto (motion-stall react, #174), veto #176
+
+### [promoted 2026-12-08 → spec 82] [score 6.0] capping retries against a failing check before escalating
+- proposed: 2026-11-24 (research)
+- source signals: field (2026-11-24): guidance for agents with write access and no guardrails recommends a small retry cap, around three attempts, against a failing check before stopping and handing the failure to a person instead of loo…
+- rationale: a builder that keeps retrying the same gate with no cap can burn a tick's whole budget on one failing chunk, or worse, loop toward a desperate edit; a stated cap with a clear escalation path (a blocked note, a needs-user row) bounds that.
+- proposed scope: whether the chunk-build skill's builder dispatch states a retry limit against the gate before it escalates, rather than leaving the number open-ended
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-11-24
+- re-evidence:
+  - 2026-11-30 · field · +0 · A mid-2026 static-analysis study scanning many agent repositories found dozens of likely infinite-loop defects where a loop kept making model calls, tool calls, retries or handoffs with no stop condi…
+- promoted: 2026-12-08, auto (motion-stall react, #174), veto #177
 
 ### [promoted 2026-11-29 → spec 80] [score 7.0] Onboarding Welcome's mobile screen keeps shedding one ui-comprehension finding per patch instead of closing the class
 - proposed: 2026-11-25 (expand)
