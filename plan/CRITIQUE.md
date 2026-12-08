@@ -145,25 +145,6 @@
   or each subdirectory's own doc.
 - source: dry-run
 
-### [ ] [MED] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates
-- category: ordering
-- observation: the paragraph telling the reader to choose
-  owner/contributor mode now and commit `bearings.md`
-  separately appears before the paragraph that says "before
-  that question, confirm the remote exists:
-  `git remote get-url origin`" — the adopt prompt's
-  owner/contributor recommendation runs `gh repo view` next and
-  needs a remote to read. A reader working top to bottom hits
-  the mode-choice instruction first and only afterward is told
-  a prerequisite it silently depended on.
-- evidence: `playbooks/new-project.md` §2, the mode-choice/commit
-  paragraph followed later by the "before that question, confirm
-  the remote exists" paragraph (lines ~194-209).
-- suggested fix: move the remote-check paragraph above the
-  mode-choice paragraph, or reword it so it doesn't read as a
-  retroactive prerequisite.
-- source: dry-run
-
 ### [ ] [LOW] templates/README.md:151 — the `plan/support.mjs` Layout-tree bullet is a 100+ word run-on, breaking the tree's scannable format
 - category: voice
 - observation: the `plan/support.mjs` entry in the Layout tree
@@ -214,6 +195,14 @@
 - source: walk
 
 ## Done
+
+### [x] [MED] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates — this commit (closes #181)
+- category: ordering
+- resolution: moved the remote-check paragraph above the
+  mode-choice paragraph, and reworded its lead-in ("Confirm the
+  remote exists first" instead of "Before that question") so it
+  no longer points backward at a step it now precedes.
+- source: dry-run
 
 ### [x] [LOW] README.md "Review what landed" (TL;DR step 3) — expected file list omits `.gitattributes`/`.gitignore` — this commit (closes #180)
 - category: comprehension

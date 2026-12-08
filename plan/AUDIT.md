@@ -6,17 +6,6 @@
 
 ## Pending
 
-### [ ] [MED, 3.5] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates
-- category: ordering
-- impact: 5, ease: 7
-- evidence: the mode-choice/commit paragraph (lines ~190-198)
-  is immediately followed by "Before that question, confirm
-  the remote exists" (lines ~200-209) — a prerequisite stated
-  after the step that silently depended on it.
-- next: `playbooks/new-project.md` §2 — move the remote-check
-  paragraph above the mode-choice paragraph.
-- source: plan/CRITIQUE.md (Pending)
-
 ### [ ] [HIGH, 3.0] /onboarding/welcome @ mobile (plain-folder) — the primary CTA sits below the fold with no on-screen cue that more follows
 - category: ui-comprehension
 - impact: 6, ease: 5
@@ -55,6 +44,20 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [MED, 3.5] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates — this commit (closes #181)
+- category: ordering
+- impact: 5, ease: 7
+- evidence: the mode-choice/commit paragraph (lines ~190-198)
+  was immediately followed by "Before that question, confirm
+  the remote exists" (lines ~200-209) — a prerequisite stated
+  after the step that silently depended on it.
+- fix: moved the remote-check paragraph above the mode-choice
+  paragraph, and reworded its lead-in ("Confirm the remote
+  exists first" instead of "Before that question") so it no
+  longer points backward at a step it now precedes.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #181
 
 ### [x] [LOW, 3.6] README.md "Review what landed" (TL;DR step 3) — expected file list omits `.gitattributes`/`.gitignore` — this commit (closes #180)
 - category: comprehension

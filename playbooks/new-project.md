@@ -191,7 +191,14 @@ are universal:
 6. Ask before the first write, or not at all; loops take
    defaults and log them.
 
-Choose the mode now, owner or contributor, before the first
+Confirm the remote exists first: `git remote get-url origin`.
+None yet (a fresh `git init`, nothing pushed): `gh repo create
+<name> --private --source=. --remote=origin --push`, or `git
+remote add origin <url>` and push once for an existing GitHub
+repo — the adopt prompt's owner/contributor recommendation runs
+`gh repo view` next and needs a remote to read.
+
+Then choose the mode, owner or contributor, before the first
 write (the adopt prompt asks it with its other questions;
 owner is the default when you own the repo). Either way,
 `.owner` and `.nexus/` go in `.gitignore` (step 3 writes it);
@@ -199,14 +206,6 @@ the owner's checkout also gets an untracked `.owner`. With no
 `.owner`, every change lands as a pull request. Before the
 first push, arm the hooks in either mode — see §7, once
 `package.json` and the verify script exist.
-
-Before that question, confirm the remote exists: `git remote
-get-url origin`. None yet (a fresh `git init`, nothing pushed):
-`gh repo create <name> --private --source=. --remote=origin
---push`, or `git remote add origin <url>` and push once for an
-existing GitHub repo — the adopt prompt's owner/contributor
-recommendation runs `gh repo view` next and needs a remote to
-read.
 
 Add project-specific ones (e.g. "site name lowercase", "content
 stays in MDX").
