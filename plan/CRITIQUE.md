@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-05
-> Pass count: 45
+> Last pass: 2026-12-08
+> Pass count: 46
 
 ## Pending
 
@@ -162,6 +162,105 @@
 - suggested fix: add `.gitattributes` and `.gitignore` to the
   parenthetical file list in that step.
 - source: dry-run
+
+### [ ] [HIGH] prompts/adopt.md:26-38 — the greenfield branch of the new/existing routing test can never fire for adopt.md's own audience
+- category: instruction-drift
+- observation: adopt.md's own header says "Use this if you
+  already have a `spec.md`," so every adopter who reaches this
+  prompt satisfies that precondition before reading a word of
+  the routing instruction. That instruction tells the agent to
+  pick greenfield (`new-project.md`) only when, among other
+  things, "there is no existing spec.md" — a conjunct that is
+  always false for this prompt's guaranteed audience, so the
+  greenfield branch is dead: a brand-new, empty, zero-code repo
+  that already has a `spec.md` (adopt.md's whole premise) is
+  routed to `existing-project.md` instead, whose own
+  Prerequisites state "Has code. Has commits. Has some kind of
+  build / test setup" — the opposite of what a genuinely fresh
+  repo has. `existing-project.md` does self-heal somewhat (it
+  tells the reader to write a `spec.md` if one is missing,
+  pointing back at `new-project.md`'s "Lock the spec"), but an
+  agent routed there for a truly empty repo still follows the
+  3-5 hour brownfield overlay instructions instead of the 2-3
+  hour greenfield ones.
+- evidence: `prompts/adopt.md` header ("Use this if you already
+  have a spec.md") vs. its routing test at lines ~26-38 ("no
+  existing spec.md"); `playbooks/existing-project.md:15-16`
+  ("Has code. Has commits.").
+- suggested fix: change the greenfield/brownfield test's
+  spec.md clause to something diagnostic of a genuinely fresh
+  repo (e.g. "tree is mostly empty, no existing app code") since
+  spec.md's presence is guaranteed at this prompt, not a useful
+  signal.
+- source: dry-run
+
+### [ ] [MED] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates
+- category: ordering
+- observation: the paragraph telling the reader to choose
+  owner/contributor mode now and commit `bearings.md`
+  separately appears before the paragraph that says "before
+  that question, confirm the remote exists:
+  `git remote get-url origin`" — the adopt prompt's
+  owner/contributor recommendation runs `gh repo view` next and
+  needs a remote to read. A reader working top to bottom hits
+  the mode-choice instruction first and only afterward is told
+  a prerequisite it silently depended on.
+- evidence: `playbooks/new-project.md` §2, the mode-choice/commit
+  paragraph followed later by the "before that question, confirm
+  the remote exists" paragraph (lines ~194-209).
+- suggested fix: move the remote-check paragraph above the
+  mode-choice paragraph, or reword it so it doesn't read as a
+  retroactive prerequisite.
+- source: dry-run
+
+### [ ] [LOW] templates/README.md:151 — the `plan/support.mjs` Layout-tree bullet is a 100+ word run-on, breaking the tree's scannable format
+- category: voice
+- observation: the `plan/support.mjs` entry in the Layout tree
+  crams Support level, triage routing, `asap_cap`, SLA, `tell`,
+  the `/digest` line and escalation into one unbroken
+  parenthetical — far denser than its neighboring tree entries,
+  defeating the tree's purpose as a quick file map for a
+  first-time reader.
+- evidence: templates/README.md:151.
+- suggested fix: trim to a one-clause summary and move the
+  detail into `customization/support.md`, which already exists
+  to hold it.
+- source: dry-run
+
+### [ ] [HIGH] /onboarding/welcome @ mobile (plain-folder) — the primary CTA sits below the fold with no on-screen cue that more follows
+- category: ui-comprehension
+- observation: on the initial 390×844 viewport, identically
+  across plain-folder, cloud-token and fleet-to-tug, the only
+  actionable control visible on load is "Skip setup" — the
+  stepper, the loop diagram, the headline and its opening
+  paragraph fill the frame and end on a sentence that reads as
+  a complete thought ("This is the window into that."), with
+  nothing cut off or pointing downward to signal the real CTA
+  and its "Press ⏎ to begin" hint still follow below. A
+  first-time mobile visitor could tap Skip simply because it is
+  the one thing they can see, never reaching the primary flow.
+  This is at least the fourth distinct symptom filed against
+  this same screen's mobile CTA visibility since spec 80 closed
+  it "0 findings" on 2026-12-02 (closed rows this file: "hero
+  headline buries the primary CTA below the fold," "the
+  loop-diagram captions collide," "the footer's local-only trust
+  line is clipped") — the most recent fix (`5957c30`, reordering
+  the loop diagram to render before the CTA) looks like the
+  proximate cause of this occurrence, trading one ordering
+  problem for another.
+- evidence: `plain-folder--mobile--onboarding-welcome.png` (also
+  `cloud-token--mobile--onboarding-welcome.png` and
+  `fleet-to-tug--mobile--onboarding-welcome.png`, identical;
+  this tick's `npm --prefix packages/cli run walk`,
+  `.scratch/walk/critique-2026-12-08T04-43-27-316Z/`).
+- suggested fix: `packages/cli/src/screens/onboarding/Welcome.jsx`
+  — rather than another single-symptom reorder, treat this as
+  the recurring class spec 80 was meant to close: compress or
+  defer the loop diagram on mobile so the CTA fits inside the
+  first viewport, or add an explicit scroll/next affordance at
+  the fold. Layout only — no change to color, particles, or
+  motion.
+- source: walk
 
 ## Done
 
