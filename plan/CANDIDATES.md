@@ -257,43 +257,6 @@
   7.0] heartbeat's wedged-run canceller" row above (different
   step, different failure shape).
 
-### [ ] [score 6.0] Pick's stated order and skip rules go unverified against what order.mjs would compute
-- proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
-- source signals: concepts/loop-honesty.md's Pick row names
-  two trust cells of the same shape. Self-approval: "the
-  next chunk is the first listed whose `needs` are all
-  done," picked in Asap → priority → table order; nothing
-  outside confirms the order was actually followed. Spec
-  gaming: the lead applies its own skip rules (Held lane,
-  `plan only`, claimed-by-another) to itself; "nothing
-  catches a lead that quietly favors the easy chunk." Both
-  read as hard to mechanize only because nothing calls the
-  mechanism that already computes the answer:
-  `scripts/plan/order.mjs`'s `simulate()`/`render()` plays
-  the identical Asap → priority → table walk forward,
-  skipping Held/`plan only`/claimed, to produce a next-up
-  list — skills/next.md Step 1 already shells out to it, but
-  only for the `needs secret` case, never to check the pick
-  itself. `/next peek` even states "why it beat the rest" in
-  prose with nothing checking that prose against the order
-  order.mjs would print.
-- rationale: the check this needs already exists in the repo
-  and already runs in this exact step for an unrelated
-  reason; wiring it to the pick closes two trust cells at
-  once for the cost of one script call — the same shape as
-  75.2's mirror-not-closed fix, an existing mechanism not yet
-  pointed at where it mattered.
-- proposed scope: a `check` mode on
-  `scripts/plan/order.mjs` (or a flag on `render`) that
-  recomputes the next-up list and, given a no-argument pick,
-  exits non-zero when the claimed id isn't first on it,
-  naming what was; skills/next.md Step 1 runs it right
-  before `claims.mjs claim` when the pick came from free
-  text, not an explicit argument (an explicit argument is
-  already its own override per Step 1's own ordering rule).
-- estimated chunks: 1
-- conflicts: none.
-
 ### [ ] [score 5.5] A close's claimed file-and-test per A-ID is never written anywhere the gate can check it
 - proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
 - source signals: concepts/loop-honesty.md's Build row: the
@@ -589,6 +552,44 @@
 ## Promoted
 
 (moves to the build plan via /oversight)
+
+### [promoted 2026-12-09 → spec 85] [score 6.0] Pick's stated order and skip rules go unverified against what order.mjs would compute
+- proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
+- source signals: concepts/loop-honesty.md's Pick row names
+  two trust cells of the same shape. Self-approval: "the
+  next chunk is the first listed whose `needs` are all
+  done," picked in Asap → priority → table order; nothing
+  outside confirms the order was actually followed. Spec
+  gaming: the lead applies its own skip rules (Held lane,
+  `plan only`, claimed-by-another) to itself; "nothing
+  catches a lead that quietly favors the easy chunk." Both
+  read as hard to mechanize only because nothing calls the
+  mechanism that already computes the answer:
+  `scripts/plan/order.mjs`'s `simulate()`/`render()` plays
+  the identical Asap → priority → table walk forward,
+  skipping Held/`plan only`/claimed, to produce a next-up
+  list — skills/next.md Step 1 already shells out to it, but
+  only for the `needs secret` case, never to check the pick
+  itself. `/next peek` even states "why it beat the rest" in
+  prose with nothing checking that prose against the order
+  order.mjs would print.
+- rationale: the check this needs already exists in the repo
+  and already runs in this exact step for an unrelated
+  reason; wiring it to the pick closes two trust cells at
+  once for the cost of one script call — the same shape as
+  75.2's mirror-not-closed fix, an existing mechanism not yet
+  pointed at where it mattered.
+- proposed scope: a `check` mode on
+  `scripts/plan/order.mjs` (or a flag on `render`) that
+  recomputes the next-up list and, given a no-argument pick,
+  exits non-zero when the claimed id isn't first on it,
+  naming what was; skills/next.md Step 1 runs it right
+  before `claims.mjs claim` when the pick came from free
+  text, not an explicit argument (an explicit argument is
+  already its own override per Step 1's own ordering rule).
+- estimated chunks: 1
+- conflicts: none.
+- promoted: 2026-12-09, auto (motion-stall react, #174), veto #185
 
 ### [promoted 2026-12-09 → spec 84] [score 7.0] claims.mjs claim() accepts a chunk whose needs aren't done, caught only at gate time
 - proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
