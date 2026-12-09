@@ -55,6 +55,14 @@
   align the footer hint's wording with the button label.
 - source: plan/CRITIQUE.md (Pending)
 
+### [user-issue #183] [HIGH] "Heartbeat: march has flatlined (2026-12-08)" open past the 12h SLA
+- category: external-issue
+- impact: 8
+- ease: 5
+- evidence: issue #183 opened 2026-12-08, open 26h with no row in the queue; the SLA is 12h (sla_hours in plan/bearings.md).
+- next: /triage routes it (a bug goes to /bug); reference #183 in the commit body.
+- generator: issue-age · filed 2026-12-09
+
 ## Done
 
 ### [x] [MED, 3.5] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates — this commit (closes #181)
