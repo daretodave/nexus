@@ -29,6 +29,7 @@ line goes; each line is a lock that times out, so it carries
 - 81 · auto-promoted, veto until 2026-12-10 (#176) · max_age: 2d · fallback: release
 - 82 · auto-promoted, veto until 2026-12-10 (#177) · max_age: 2d · fallback: release
 - 83 · auto-promoted, veto until 2026-12-10 (#178) · max_age: 2d · fallback: release
+- 84 · auto-promoted, veto until 2026-12-11 (#184) · max_age: 2d · fallback: release
 
 ## Specs
 
@@ -38,10 +39,11 @@ line goes; each line is a lock that times out, so it carries
 | 81 | Whether the chunk-build loop needs a checkpoint before the final gate | [81-builder-drift-checkpoint.md](81-builder-drift-checkpoint.md) | planned | not chunked yet |
 | 82 | Whether the builder's own brief states a retry cap before it escalates | [82-builder-retry-cap.md](82-builder-retry-cap.md) | planned | not chunked yet |
 | 83 | Whether the flatline alarm needs the same lock the realized-cadence alarm already carries | [83-flatline-lock.md](83-flatline-lock.md) | planned | not chunked yet |
+| 84 | Whether `claims.mjs claim()` should refuse a chunk whose `needs` aren't done, instead of catching it only at gate time | [84-claim-needs-check.md](84-claim-needs-check.md) | planned | not chunked yet |
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
 are archived; 20 and 32 were the two left blocked when the
-plan moved to chunks on 2026-10-20). The next new spec is 84.
+plan moved to chunks on 2026-10-20). The next new spec is 85.
 New specs arrive through `/plot`, `/messy`, or `/oversight`
 promoting a [`CANDIDATES.md`](CANDIDATES.md)
 entry. A row whose Status reads `planned · priority N` is

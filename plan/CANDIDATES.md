@@ -294,40 +294,6 @@
 - estimated chunks: 1
 - conflicts: none.
 
-### [ ] [score 7.0] claims.mjs claim() accepts a chunk whose needs aren't done, caught only at gate time
-- proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
-- source signals: concepts/loop-honesty.md names two trust
-  cells pointing at one fact. Pick/Misreported outcomes:
-  "the stated id / A-IDs aren't cross-checked against the
-  spec until gate time." Claim/Spec gaming: "`claims.mjs
-  claim()` checks ownership conflicts only, never whether
-  `needs` are actually satisfied." Both are true because
-  `scripts/plan/order.mjs`'s `statusOf()` already classifies
-  a chunk `ready` / `held` / `needs <id>` / `claimed <who>`,
-  and skills/next.md Step 4.1.2 already calls `node
-  scripts/plan/order.mjs status <id>` — but only after the
-  chunk is fully built and gated once. A lead that claims a
-  chunk on a stale or wrong read of `needs` burns a whole
-  build before that check ever fires.
-- rationale: no new logic is needed, only an earlier call to
-  logic that already exists and is already trusted
-  (`next/land.md` cites it as the live-status source of
-  truth). Moving the check to claim time turns a wasted
-  build into a refused claim, the cheapest possible place to
-  catch it.
-- proposed scope: `scripts/claims.mjs`'s `claim()` (or
-  `claims-codec.mjs`'s `idsProblem()`) calls
-  `scripts/plan/order.mjs`'s `statusOf()` for each id and
-  refuses any id that doesn't read back `ready`, down the
-  same "Refused: pick again" path skills/next.md Step 1
-  already documents for ownership conflicts; the Step 1 line
-  notes the refusal now also covers unmet `needs`, not
-  ownership alone.
-- estimated chunks: 1
-- conflicts: sequence after the order.mjs-check candidate
-  above if both land close together — same file, adjacent
-  call sites.
-
 ### [ ] [score 5.5] A close's claimed file-and-test per A-ID is never written anywhere the gate can check it
 - proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
 - source signals: concepts/loop-honesty.md's Build row: the
@@ -605,6 +571,41 @@
 ## Promoted
 
 (moves to the build plan via /oversight)
+
+### [promoted 2026-12-09 → spec 84] [score 7.0] claims.mjs claim() accepts a chunk whose needs aren't done, caught only at gate time
+- proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
+- source signals: concepts/loop-honesty.md names two trust
+  cells pointing at one fact. Pick/Misreported outcomes:
+  "the stated id / A-IDs aren't cross-checked against the
+  spec until gate time." Claim/Spec gaming: "`claims.mjs
+  claim()` checks ownership conflicts only, never whether
+  `needs` are actually satisfied." Both are true because
+  `scripts/plan/order.mjs`'s `statusOf()` already classifies
+  a chunk `ready` / `held` / `needs <id>` / `claimed <who>`,
+  and skills/next.md Step 4.1.2 already calls `node
+  scripts/plan/order.mjs status <id>` — but only after the
+  chunk is fully built and gated once. A lead that claims a
+  chunk on a stale or wrong read of `needs` burns a whole
+  build before that check ever fires.
+- rationale: no new logic is needed, only an earlier call to
+  logic that already exists and is already trusted
+  (`next/land.md` cites it as the live-status source of
+  truth). Moving the check to claim time turns a wasted
+  build into a refused claim, the cheapest possible place to
+  catch it.
+- proposed scope: `scripts/claims.mjs`'s `claim()` (or
+  `claims-codec.mjs`'s `idsProblem()`) calls
+  `scripts/plan/order.mjs`'s `statusOf()` for each id and
+  refuses any id that doesn't read back `ready`, down the
+  same "Refused: pick again" path skills/next.md Step 1
+  already documents for ownership conflicts; the Step 1 line
+  notes the refusal now also covers unmet `needs`, not
+  ownership alone.
+- estimated chunks: 1
+- conflicts: sequence after the order.mjs-check candidate
+  above if both land close together — same file, adjacent
+  call sites.
+- promoted: 2026-12-09, auto (motion-stall react, #174), veto #184
 
 ### [promoted 2026-12-08 → spec 81] [score 6.0] early reasoning drift hides until recovery is no longer possible
 - proposed: 2026-11-24 (research)
