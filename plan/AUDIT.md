@@ -6,6 +6,55 @@
 
 ## Pending
 
+### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
+- category: ui-comprehension
+- impact: 4, ease: 7
+- evidence: the only entry into the non-Claude-Code path
+  renders as small, low-contrast gray text with a tiny chevron
+  and no button chrome, though it is a real `aria-expanded`
+  toggle.
+- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
+  give the `.ob-link` toggle a visible affordance.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.7] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
+- category: ui-comprehension
+- impact: 3, ease: 9
+- evidence: the button reads "Set up this repo" while the
+  footer hint reads "Press ⏎ to begin" — different verbs for
+  the same action.
+- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
+  align the footer hint's wording with the button label.
+- source: plan/CRITIQUE.md (Pending)
+
+## Done
+
+### [x] [HIGH, 7.2] /cloud @ desktop (cloud-token) — the topbar's "Cloud loop live" badge contradicted the same screen's "missing" sign-in secret — this commit (closes #186)
+- category: ui-comprehension
+- impact: 9, ease: 8
+- evidence: the topbar showed a green dot and "Cloud loop
+  live" (`packages/cli/src/screens/cloud-settings/parts.jsx`'s
+  `LoopDot` read only `loop.next`/`loop.paused`, never the
+  secret), while the same page's Sign-in card read
+  "CLAUDE_CODE_OAUTH_TOKEN — missing" and "Runs cannot sign in
+  to Claude until the repo has this secret"
+  (`packages/cli/src/screens/CloudLoop.jsx:204`). A stranger
+  with no secret set up saw two flatly contradictory signals on
+  one screen.
+- fix: `LoopDot` now checks `loop.secret?.ok === false` first
+  and renders the same hollow-dot look as paused, with the text
+  "sign-in needed" instead of "live" or "next HH:MM" — a run
+  cannot start without the secret any more than it can while
+  paused. New `packages/cli/test/loop-dot.test.mjs` covers the
+  missing/set/unknown states. `npm --prefix packages/cli test`
+  — 1023/1061 pass, the other 38 are the pre-existing
+  `safe.bareRepository=explicit` sandbox-isolation artifact
+  already documented elsewhere in this file, reproduced
+  identically on an unmodified checkout. `npm --prefix
+  packages/cli run build` — green.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #186
+
 ### [x] [HIGH, 3.0] /onboarding/welcome @ mobile (plain-folder) — the primary CTA sits below the fold with no on-screen cue that more follows — this commit (closes #182)
 - category: ui-comprehension
 - impact: 6, ease: 5
@@ -33,29 +82,6 @@
   /onboarding/welcome --viewports mobile,desktop`: 0 findings,
   desktop unchanged.
 - source: plan/CRITIQUE.md (Pending)
-
-### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
-- category: ui-comprehension
-- impact: 4, ease: 7
-- evidence: the only entry into the non-Claude-Code path
-  renders as small, low-contrast gray text with a tiny chevron
-  and no button chrome, though it is a real `aria-expanded`
-  toggle.
-- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
-  give the `.ob-link` toggle a visible affordance.
-- source: plan/CRITIQUE.md (Pending)
-
-### [ ] [LOW, 2.7] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
-- category: ui-comprehension
-- impact: 3, ease: 9
-- evidence: the button reads "Set up this repo" while the
-  footer hint reads "Press ⏎ to begin" — different verbs for
-  the same action.
-- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
-  align the footer hint's wording with the button label.
-- source: plan/CRITIQUE.md (Pending)
-
-## Done
 
 ### [x] [user-issue #183] [HIGH] "Heartbeat: march has flatlined (2026-12-08)" open past the 12h SLA — this commit (closes #183)
 - category: external-issue

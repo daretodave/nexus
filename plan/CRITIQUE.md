@@ -5,25 +5,6 @@
 
 ## Pending
 
-### [ ] [HIGH] /cloud @ desktop (cloud-token) — the topbar's "Cloud loop live" badge contradicts the same screen's "missing" sign-in secret
-- category: ui-comprehension
-- observation: the topbar shows a green dot and "Cloud loop
-  live" (the loop's pause state only — `packages/cli/src/screens/cloud-settings/parts.jsx:6-10`
-  reads `loop.next`, never the secret), while the same page's
-  Sign-in card reads "CLAUDE_CODE_OAUTH_TOKEN — missing" and
-  "Runs cannot sign in to Claude until the repo has this
-  secret" (`packages/cli/src/screens/CloudLoop.jsx:204`). A
-  stranger with no secret set up sees two flatly contradictory
-  signals on one screen — "live" at the top, "cannot run" a few
-  inches below — with nothing reconciling them.
-- evidence: `cloud-token--desktop--cloud.png`, walk folder
-  `critique-2026-12-09T06-01-47-501Z`.
-- suggested fix: `packages/cli/src/screens/cloud-settings/parts.jsx`
-  — have the topbar badge also check the sign-in secret state
-  (e.g. render "paused — sign-in needed" when the secret is
-  missing) instead of reading only the workflow's pause state.
-- source: walk
-
 ### [ ] [LOW] playbooks/new-project.md:337 / existing-project.md:142 — the bulk `templates/claude` → `.claude` copy leaves a stray duplicate `.claude/CLAUDE.md` the kit's own tree doesn't carry
 - category: instruction-drift
 - observation: both playbooks' one-liners copy
@@ -205,6 +186,26 @@
 - source: dry-run
 
 ## Done
+
+### [x] [HIGH] /cloud @ desktop (cloud-token) — the topbar's "Cloud loop live" badge contradicted the same screen's "missing" sign-in secret — this commit (closes #186)
+- category: ui-comprehension
+- observation: the topbar showed a green dot and "Cloud loop
+  live" (the loop's pause state only —
+  `packages/cli/src/screens/cloud-settings/parts.jsx:6-10` read
+  `loop.next`, never the secret), while the same page's
+  Sign-in card read "CLAUDE_CODE_OAUTH_TOKEN — missing" and
+  "Runs cannot sign in to Claude until the repo has this
+  secret" (`packages/cli/src/screens/CloudLoop.jsx:204`). A
+  stranger with no secret set up saw two flatly contradictory
+  signals on one screen.
+- evidence: `cloud-token--desktop--cloud.png`, walk folder
+  `critique-2026-12-09T06-01-47-501Z`.
+- resolution: `LoopDot` now checks `loop.secret?.ok === false`
+  before the pause/next check and renders the same hollow-dot
+  look as paused, with the text "sign-in needed" instead of
+  "live" or "next HH:MM". New `packages/cli/test/loop-dot.test.mjs`
+  covers the missing/set/unknown states.
+- source: walk
 
 ### [x] [HIGH] /onboarding/welcome @ mobile (plain-folder) — the primary CTA sits below the fold with no on-screen cue that more follows — this commit (closes #182)
 - category: ui-comprehension

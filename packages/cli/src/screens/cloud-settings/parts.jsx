@@ -3,9 +3,11 @@
 import { AppFrame, Topbar, Wordmark, TbSep, TbTitle, TbSpacer, LoopStatus } from '../../ui/index.js';
 import { hhmm } from './loop.js';
 
-/** The topbar's cloud loop dot: "next 03:30" live (or "live" until the next tick is known), "paused" hollow. */
+/** The topbar's cloud loop dot: "next 03:30" live (or "live" until the next tick is known), "paused" hollow.
+ * A missing sign-in secret reads the same as paused — a run cannot start without it either way. */
 export function LoopDot({ loop }) {
   if (!loop.wf || loop.paused == null) return null;
+  if (loop.secret?.ok === false) return <LoopStatus paused>sign-in needed</LoopStatus>;
   if (loop.paused) return <LoopStatus paused>paused</LoopStatus>;
   return <LoopStatus>{loop.next ? `next ${hhmm(loop.next)}` : 'live'}</LoopStatus>;
 }
