@@ -3,7 +3,7 @@
 > Last pass: 2026-12-08
 > Pass count: 40
 > Posture: bold
-> Last field research: 2026-12-06
+> Last field research: 2026-12-09
 
 ## Pending
 
@@ -567,6 +567,24 @@
   2026-12-02) and the 2026-11-18 rejected row (both earlier
   rounds of the same recurring pattern, not duplicates of this
   one).
+
+### [ ] [score 6.0] Review automation splits into two named architectures: pipeline (deterministic staged checks) and a…
+- proposed: 2026-12-09 (research)
+- source signals: field (2026-12-09): Industry framing in late 2026 treats automated code review as a choice between two distinct architectures, not one spectrum: a pipeline design runs discrete, auditable staged checks with a fixed orde…
+- rationale: A kit whose own review skill already offers a dial from a single pass to a multi-agent cloud review sits on exactly this spectrum; naming which steps are pipeline-shaped (the verify gate's fixed legs) versus agentic-shaped (a dispatched reviewer judging freely) could sharpen how the kit explains its own review levels to an adopter, and where to draw the line as more levels are added.
+- proposed scope: Whether the kit's review-level documentation (the code-review skill's level ladder) should name this pipeline/agentic split explicitly, so an adopter picking a level understands which parts are deterministic and which are a model's judgment call
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-09
+
+### [ ] [score 6.0] Spec-driven development tooling is now graded by how tightly the spec stays bound to what ships: sp…
+- proposed: 2026-12-09 (research)
+- source signals: field (2026-12-09): A 2026 technical report sorts spec-driven development tools into three rigor levels: spec-first (the spec guides work but isn't checked against the result), spec-anchored (the spec is checked against…
+- rationale: A kit built entirely around a plan/ of specs and chunks, gated before every commit, is a natural case study for where it sits on this named ladder — and whether every part of the kit sits at the same rung, or some docs are spec-first in practice while the chunk gate itself is spec-anchored.
+- proposed scope: Whether concepts/plan-shape.md or concepts/architecture.md should name which rigor level the kit's own plan/ shape occupies, as a one-line self-description an adopter can compare against their own process
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-09
 
 ## Promoted
 
