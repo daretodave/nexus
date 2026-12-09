@@ -55,15 +55,26 @@
   align the footer hint's wording with the button label.
 - source: plan/CRITIQUE.md (Pending)
 
-### [user-issue #183] [HIGH] "Heartbeat: march has flatlined (2026-12-08)" open past the 12h SLA
-- category: external-issue
-- impact: 8
-- ease: 5
-- evidence: issue #183 opened 2026-12-08, open 26h with no row in the queue; the SLA is 12h (sla_hours in plan/bearings.md).
-- next: /triage routes it (a bug goes to /bug); reference #183 in the commit body.
-- generator: issue-age · filed 2026-12-09
-
 ## Done
+
+### [x] [user-issue #183] [HIGH] "Heartbeat: march has flatlined (2026-12-08)" open past the 12h SLA — this commit (closes #183)
+- category: external-issue
+- resolution: the issue was never a fresh defect — it's the
+  tenth recurrence of the identical unlocked flatline alarm
+  (`#60`, `#67`, `#78`, `#93`, `#128`, `#163`, `#166`, `#167`,
+  `#175`, now `#183`), already diagnosed by the owner's own
+  comment on the issue and settled into
+  `plan/83-flatline-lock.md`'s Findings note (`d7d75e0`) the
+  tick before this one. That spec (`check_cadence()` gets the
+  same since/until/max_age lock the realized-cadence alarm
+  already has) is auto-promoted and held pending its veto
+  window (#178, until 2026-12-10) — the fix is already queued,
+  just not yet built. The gap this tick closes is procedural,
+  not diagnostic: the settle commit carried no `Refs #183`, so
+  nothing had closed the issue on GitHub, and it aged past the
+  12h SLA (filed by the `issue-age` generator). Closed with a
+  comment pointing at the Findings note and #178.
+- generator: issue-age · filed 2026-12-09
 
 ### [x] [MED, 3.5] playbooks/new-project.md §2 — the remote-check instruction is placed after the step it gates — this commit (closes #181)
 - category: ordering
