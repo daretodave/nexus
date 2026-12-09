@@ -70,6 +70,10 @@ hits the same throttling shape inherits the same gap.
   the lock key names the workflow, matching how the realized
   step's lock already scopes to march alone.
 
+## Findings
+
+- [#183](https://github.com/daretodave/nexus/issues/183) tenth recurrence (`#60`, `#67`, `#78`, `#93`, `#128`, `#163`, `#166`, `#167`, `#175`, now `#183`) of the identical flatline alarm, same schedule-throttling diagnosis
+
 ## Acceptance
 
 - **A1** `check_cadence()` reads a since/until/max_age lock
