@@ -50,10 +50,12 @@ context). It names only values checked in the code:
    anything stateful.
 4. **Limits:** commit each slice when its tests pass (plain
    messages, no attribution trailers); run only the tests it
-   touched, never the full gate; never edit `plan/README.md`,
-   a spec's chunk list, `ARCHIVE.md` or `plan/pending/`; never
-   push; never `--no-verify`; never leave finished work only
-   in the scratchpad.
+   touched, never the full gate; after 3 fix attempts on one
+   failing touched test, stop retrying it, commit passing
+   slices, and return naming the test and what it tried; never
+   edit `plan/README.md`, a spec's chunk list, `ARCHIVE.md` or
+   `plan/pending/`; never push; never `--no-verify`; never
+   leave finished work only in the scratchpad.
 5. **Return:** the commits (sha + subject), each A-ID with the
    file and test that meets it, the defaults it took, and any
    defect or idea it saw outside its scope.
