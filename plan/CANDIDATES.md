@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-12-08
-> Pass count: 40
+> Last pass: 2026-12-11
+> Pass count: 41
 > Posture: bold
 > Last field research: 2026-12-09
 
@@ -450,9 +450,10 @@
 - conflicts: none known.
 - generator: research · filed 2026-12-06
 
-### [ ] [score 6.0] README.md's first read trades scan-ability and promise-accuracy for density
+### [ ] [score 6.5] README.md's first read trades scan-ability and promise-accuracy for density
 - proposed: 2026-12-07 (expand, dispatched from iterate — no
   finding scored >=3.0 this tick)
+- filed score: 6.0
 - kind: product
 - source signals: B — three independent CRITIQUE rows
   (plan/CRITIQUE.md Pending) all land in README.md's own
@@ -483,6 +484,8 @@
   file list.
 - estimated chunks: 1
 - conflicts: none known.
+- re-evidence:
+  - 2026-12-11 · B · independent, +0.5 · critique pass 48 (dry-run): README.md:317-377 names the same tree's scripts/ line (18+ middot-separated gate legs on one line) as the sharpest voice/density break in the file, the same block this row's proposed scope already targets
 
 ### [ ] [score 6.0] Onboarding Welcome's mobile CSS keeps trading one visibility bug for another as single-property overrides stack
 - proposed: 2026-12-08 (expand, dispatched from iterate — no
@@ -548,6 +551,43 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-12-09
+
+### [ ] [score 6.0] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
+- proposed: 2026-12-11 (expand)
+- kind: product
+- source signals: B — three independent CRITIQUE rows
+  (plan/CRITIQUE.md Pending), all in the same block a prior
+  candidate (phase 19, promoted 2026-08-23) already rewrote
+  once as "one verified sequence": the bulk `templates/claude`
+  → `.claude` copy (§3/4, line 337) plus the explicit
+  `['templates/claude/CLAUDE.md','CLAUDE.md']` line leave a
+  stray duplicate `.claude/CLAUDE.md` nexus's own checkout
+  never carries; every copy/sweep one-liner in §3-4 (lines 109,
+  229-233, 338, 351, 780) hardcodes `../nexus/` with no
+  submodule twin, unlike the bash/PowerShell twins the step
+  already gives each one; and running §4's own `/bootstrap`
+  prune block leaves `templates/agents.md:207`'s oversight row
+  pointing at a skill the same block just deleted. Three
+  distinct new defects in the same historically fragile block,
+  after a dedicated rewrite already shipped once.
+- rationale: phase 19 rewrote this exact block to make it one
+  verified sequence; three fresh, independent dry-run findings
+  landing back in it since then mean the rewrite didn't make
+  the block self-verifying, it just reset the clock. Worth
+  deciding whether the block needs an automated check (actually
+  run the copy+prune against a fresh `templates/` copy and diff
+  the result against the playbook's own claims) instead of
+  another one-off three-line patch per finding.
+- proposed scope: fix the three cited instances, then decide
+  whether §3-4 gets a scratch-repro check — run the copy/prune
+  block for real, diff against what the surrounding prose
+  claims — as part of `/critique`'s dry-run adoption, so a
+  future edit to this block fails before it ships rather than
+  waiting for the next stranger-read.
+- estimated chunks: 1
+- conflicts: none known — distinct from the phase-19 candidate
+  (already promoted and shipped); this is new drift in the
+  same area, not a reopening.
 
 ## Promoted
 
