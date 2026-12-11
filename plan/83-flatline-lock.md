@@ -107,4 +107,33 @@ hits the same throttling shape inherits the same gap.
 ## Chunks
 Measure: 4 open · 0 closed · next A5
 
-Not chunked yet.
+- [ ] **83.1** Give `check_cadence()` the realized step's
+  since/until/max_age lock, or record why the shapes don't
+  transfer · M · closes A1, A2, A3, A4 · needs —
+  - Read `check_cadence()` (`.github/workflows/heartbeat.yml`
+    lines 164-204) and the realized step's lock handling (the
+    exported `lockActive` helper in
+    `templates/scripts/cloud/cadence.mjs`) end to end before
+    writing anything: the two checks watch different shapes
+    (per-workflow liveness vs. an aggregate realized rate), so
+    confirm the lock mechanics actually transfer rather than
+    assuming it from the title. If they don't, close the spec
+    with that finding instead of forcing a fit.
+  - If they transfer: route `check_cadence()` through the same
+    `lockActive` helper `realized` already calls (a `flatline`
+    subcommand on `cadence.mjs`, or a direct call site), the
+    lock keyed per workflow (`march` or `night`, matching how
+    the realized lock already scopes to `march` alone) so
+    accepting march's throttling never silences a genuine
+    night flatline.
+  - Mirror the change into
+    `templates/.github/workflows/heartbeat.yml` in the same
+    commit (`agents.md` rule 7) — both copies' `check_cadence()`
+    are identical today but for the `march_hours` default.
+  - This chunk also settles the Open question: spec 79 shipped
+    its lock mechanism and armed nexus's own lock in one commit
+    (`plan/ARCHIVE.md` · 79.1, `c8257b9f`) rather than splitting
+    the arming into a follow-up; do the same here.
+  - The commit body names which integration approach it took
+    (a `flatline` subcommand vs. a shared call site) and why
+    (A4).
