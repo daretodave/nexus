@@ -99,4 +99,11 @@ actually fail; the candidate stays speculative until one is.
 ## Chunks
 Measure: 4 open · 0 closed · next A5
 
-Not chunked yet.
+- [ ] **81.1** Read `skills/next.md` Step 3 and `next/build.md`
+  §2-3 against the paper's "validates once, at the end" claim,
+  for both S/M (one-shot subagent) and L (build-then-verify
+  Workflow) chunks; evaluate the first-commit approach-note
+  alternative against the harness's one-shot, no-polling
+  constraint; land whichever is true — a cheap checkpoint,
+  documented and gated, or the reasoning for none · S · closes
+  A1, A2, A3, A4 · needs —
