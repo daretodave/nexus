@@ -161,10 +161,17 @@ jobs:
             paused=$(gh issue list --state open --author app/github-actions --search 'in:title "Loop paused: weekly quota"' --json number,author --jq '[.[] | select(.author.login == "app/github-actions")] | length' 2>/dev/null || echo 0)
           fi
 
-          # check_cadence <workflow> <threshold_h>: one open issue
-          # when the newest successful run is threshold_h or older.
+          # check_cadence <workflow> <threshold_h> [lock_since lock_until
+          # lock_max_age]: one open issue when the newest successful run
+          # is threshold_h or older, unless the optional since/until/
+          # max_age lock (concepts/plan-shape.md "Locks time out" - the
+          # same shape the realized-cadence step below reads) is live
+          # and unexpired for THIS workflow: an owner who already
+          # accepted march's schedule throttling should not re-litigate
+          # the diagnosis every tick, but that acceptance never silences
+          # a genuine night flatline (no lock args passed for night).
           check_cadence() {
-            wf=$1; threshold=$2
+            wf=$1; threshold=$2; lock_since=$3; lock_until=$4; lock_max_age=$5
             state=$(printf '%s\n' "$states" | awk -F'\t' -v w="$wf" '$1 == w { print $2; exit }')
             if [ -z "$state" ]; then
               echo "$wf: not installed - nothing to measure."
@@ -194,6 +201,10 @@ jobs:
             hours=$(( (now - then_s) / 3600 ))
             echo "$wf: last successful tick ${hours}h ago (alarm at ${threshold}h)"
             if [ "$hours" -ge "$threshold" ]; then
+              if [ -n "$lock_since" ] && node templates/scripts/cloud/cadence.mjs lock --since "$lock_since" --until "$lock_until" --max-age "$lock_max_age"; then
+                echo "$wf: an acknowledged-tradeoff lock is active (since $lock_since, max_age $lock_max_age) - flatline alarm suppressed."
+                return 0
+              fi
               existing=$(gh issue list --search "in:title \"Heartbeat: $wf has flatlined\" state:open" --json number --jq 'length')
               if [ "$existing" -eq 0 ]; then
                 gh issue create \
@@ -210,7 +221,14 @@ jobs:
           if [ "$march_hours" = none ]; then
             echo "march: NEXUS_CADENCE off (no schedule) - cadence skipped."
           else
-            check_cadence march "$march_hours"
+            # The same acknowledged-tradeoff lock the realized-cadence
+            # step below carries for its own cron tradeoff (spec 79):
+            # live here too, since both alarms watch the same schedule's
+            # throttling, not a new condition invented for this check.
+            LOCK_SINCE="2026-11-21"
+            LOCK_UNTIL="the cron's realized-cadence tradeoff changes"
+            LOCK_MAX_AGE="180d"
+            check_cadence march "$march_hours" "$LOCK_SINCE" "$LOCK_UNTIL" "$LOCK_MAX_AGE"
           fi
           check_cadence night 48   # daily cadence, one skipped day tolerated
 

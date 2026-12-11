@@ -12,6 +12,7 @@
 //   node scripts/cloud/cadence.mjs realized --runs <file> [--march <path> | --cron <expr>] [--since <ISO>]
 //                                           [--now <ISO>] [--hours <N>] [--floor <0..1>] [--lock-since <ISO>]
 //                                           [--lock-until <date-or-text>] [--lock-max-age <N|Nd>]
+//   node scripts/cloud/cadence.mjs lock --since <ISO> [--until <date-or-text>] --max-age <N|Nd> [--now <ISO>]
 //   node scripts/cloud/cadence.mjs show
 //
 // | Preset | Cron written   | Heartbeat h | Ceiling | Chain max | Idle backoff |
@@ -46,6 +47,14 @@
 // `realized_runs`, `realized_slots`, `realized_pct` and `realized_alarm` and the line to the step summary, and exits 3
 // when the schedule delivered under --floor (default 0.4) of the slots in the last --hours (default 72) and no lock
 // suppresses it; 0 otherwise, an unreadable input included (never a false alarm).
+//
+// lock: a thin pass-through to the same acknowledged-tradeoff lock `realized` reads (lockActive, below) for a caller
+// that already owns its own alarm decision and only needs the yes/no "is this tradeoff still acknowledged" - today,
+// heartbeat.yml's check_cadence() flatline alarm, which (unlike realized) already computes its own hours-since/
+// threshold comparison in shell and would gain nothing from a second alarm-decision helper in JS. Prints one line
+// (`lock: active (since ..., max_age ...)` or `lock: not active`), writes the output `lock_active`, and exits 0 when
+// the lock is live and unexpired, 1 otherwise (a missing or unparseable --since/--max-age, or a date-shaped --until
+// gone by, included - never a false "active").
 //
 // Zero dependencies.
 import fs from 'node:fs';
@@ -367,7 +376,7 @@ function flags(rest) {
   return out;
 }
 
-const USAGE = 'usage: node scripts/cloud/cadence.mjs resolve [--cadence <word>] [--dial <word>] [--ceiling <N>] [--chain-max <N>] [--idle-backoff <N>] [--heartbeat-hours <N|none>] | apply <word> [--march <path>] [--heartbeat <path>] [--cron <expr>] [--ceiling <N>] [--write] | realized --runs <file> [--march <path> | --cron <expr>] [--since <ISO>] [--now <ISO>] [--hours <N>] [--floor <0..1>] [--lock-since <ISO>] [--lock-until <date-or-text>] [--lock-max-age <N|Nd>] | show';
+const USAGE = 'usage: node scripts/cloud/cadence.mjs resolve [--cadence <word>] [--dial <word>] [--ceiling <N>] [--chain-max <N>] [--idle-backoff <N>] [--heartbeat-hours <N|none>] | apply <word> [--march <path>] [--heartbeat <path>] [--cron <expr>] [--ceiling <N>] [--write] | realized --runs <file> [--march <path> | --cron <expr>] [--since <ISO>] [--now <ISO>] [--hours <N>] [--floor <0..1>] [--lock-since <ISO>] [--lock-until <date-or-text>] [--lock-max-age <N|Nd>] | lock --since <ISO> [--until <date-or-text>] --max-age <N|Nd> [--now <ISO>] | show';
 
 export function main(argv, { env = process.env, log = console.log, warn = console.error } = {}) {
   const [cmd, ...rest] = argv;
@@ -435,6 +444,19 @@ export function main(argv, { env = process.env, log = console.log, warn = consol
       if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, line + '\n');
     } catch {}
     return r.alarm ? 3 : 0;
+  }
+  if (cmd === 'lock' && !f._.length) {
+    const at = f.now ? Date.parse(f.now) : NaN;
+    const active = lockActive({ since: f.since, until: f.until, maxAge: f['max-age'], now: Number.isFinite(at) ? at : Date.now() });
+    const line = active ? `lock: active (since ${f.since}, max_age ${f['max-age']})` : 'lock: not active';
+    log(line);
+    try {
+      if (env.GITHUB_OUTPUT) fs.appendFileSync(env.GITHUB_OUTPUT, `lock_active=${active}\n`);
+    } catch {}
+    try {
+      if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, line + '\n');
+    } catch {}
+    return active ? 0 : 1;
   }
   if (cmd === 'apply' && f._.length === 1) {
     const read = (p) => (p && fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);

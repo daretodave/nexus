@@ -425,6 +425,56 @@ describe('cadence.mjs realized', () => {
   });
 });
 
+// ---- the lock subcommand (spec 83): heartbeat.yml's check_cadence() flatline alarm already owns its own
+// hours-since/threshold decision in shell, so it shares only the lock query itself (lockActive), through a thin
+// CLI pass-through - never a second JS alarm-decision helper duplicating what check_cadence() already computes. ---
+
+describe('cadence.mjs lock', () => {
+  function cli(argv) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cadence-lock-'));
+    const env = { GITHUB_OUTPUT: path.join(dir, 'out'), GITHUB_STEP_SUMMARY: path.join(dir, 'summary') };
+    const logged = [];
+    const code = main(argv, { env, log: (s) => logged.push(s), warn: (s) => logged.push(s) });
+    const out = fs.existsSync(env.GITHUB_OUTPUT) ? fs.readFileSync(env.GITHUB_OUTPUT, 'utf8') : '';
+    return { code, logged: logged.join('\n'), out };
+  }
+
+  it('exits 0 and reports active for a live lock', () => {
+    const r = cli(['lock', '--since', '2026-11-21', '--until', 'the gap table reads zero', '--max-age', '180d', '--now', '2026-12-01']);
+    assert.equal(r.code, 0);
+    assert.match(r.logged, /^lock: active \(since 2026-11-21, max_age 180d\)$/);
+    assert.match(r.out, /lock_active=true\n/);
+  });
+
+  it('exits 1 and reports not active for an expired, absent or unparseable lock - never a false "active"', () => {
+    for (const argv of [
+      ['lock', '--since', '2026-01-01', '--max-age', '30d', '--now', '2026-12-01'], // expired
+      ['lock', '--since', '', '--max-age', '180d', '--now', '2026-12-01'], // since absent
+      ['lock', '--since', '2026-11-21', '--max-age', 'lots', '--now', '2026-12-01'], // max_age unparseable
+      ['lock', '--since', '2026-11-21', '--until', '2026-11-25', '--max-age', '180d', '--now', '2026-12-01'], // until gone by
+    ]) {
+      const r = cli(argv);
+      assert.equal(r.code, 1, argv.join(' '));
+      assert.equal(r.logged, 'lock: not active');
+      assert.match(r.out, /lock_active=false\n/);
+    }
+  });
+
+  it('a words until never ends the lock (only max_age bounds it)', () => {
+    const r = cli(['lock', '--since', '2026-11-21', '--until', 'the gap table reads zero', '--max-age', '180d', '--now', '2026-12-01']);
+    assert.equal(r.code, 0);
+  });
+
+  it('agrees with lockActive directly (the same values, the same answer)', () => {
+    const now = Date.UTC(2026, 11, 1);
+    for (const since of ['2026-11-21', '2026-01-01', '']) {
+      const active = lockActive({ since, maxAge: '180d', now });
+      const r = cli(['lock', '--since', since, '--max-age', '180d', '--now', new Date(now).toISOString()]);
+      assert.equal(r.code, active ? 0 : 1, since);
+    }
+  });
+});
+
 describe('heartbeat runs the realized-cadence alarm', () => {
   const heartbeat = tpl('.github/workflows/heartbeat.yml');
   it('after the flatline check, over schedule events, with the 72h window and the one title', () => {
