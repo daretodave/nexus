@@ -27,6 +27,14 @@
   align the footer hint's wording with the button label.
 - source: plan/CRITIQUE.md (Pending)
 
+### [user-issue #187] [HIGH] "Heartbeat: march has flatlined (2026-12-10)" open past the 12h SLA
+- category: external-issue
+- impact: 8
+- ease: 5
+- evidence: issue #187 opened 2026-12-10, open 24h with no row in the queue; the SLA is 12h (sla_hours in plan/bearings.md).
+- next: /triage routes it (a bug goes to /bug); reference #187 in the commit body.
+- generator: issue-age · filed 2026-12-11
+
 ## Done
 
 ### [x] [HIGH, 7.2] /cloud @ desktop (cloud-token) — the topbar's "Cloud loop live" badge contradicted the same screen's "missing" sign-in secret — this commit (closes #186)
