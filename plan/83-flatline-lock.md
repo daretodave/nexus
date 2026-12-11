@@ -74,6 +74,8 @@ hits the same throttling shape inherits the same gap.
 
 - [#183](https://github.com/daretodave/nexus/issues/183) tenth recurrence (`#60`, `#67`, `#78`, `#93`, `#128`, `#163`, `#166`, `#167`, `#175`, now `#183`) of the identical flatline alarm, same schedule-throttling diagnosis
 
+- [#187](https://github.com/daretodave/nexus/issues/187) eleventh recurrence (`#60`, `#67`, `#78`, `#93`, `#128`, `#163`, `#166`, `#167`, `#175`, `#183`, now `#187`) of the identical flatline alarm, same schedule-throttling diagnosis
+
 ## Acceptance
 
 - **A1** `check_cadence()` reads a since/until/max_age lock
