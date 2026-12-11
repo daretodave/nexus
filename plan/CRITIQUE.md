@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-09
-> Pass count: 47
+> Last pass: 2026-12-11
+> Pass count: 48
 
 ## Pending
 
@@ -183,6 +183,86 @@
 - suggested fix: trim to a one-clause summary and move the
   detail into `customization/support.md`, which already exists
   to hold it.
+- source: dry-run
+
+### [ ] [HIGH] /cloud @ desktop (cloud-token) — "Run one pass now" renders fully active next to "sign-in needed" and a missing OAuth secret
+- category: ui-comprehension
+- observation: the Cloud loop screen's topbar shows "Cloud loop
+  sign-in needed" and the Sign-in card shows
+  `CLAUDE_CODE_OAUTH_TOKEN missing`, yet the primary "Run one
+  pass now" button next to the title renders in full
+  btn-primary color with no disabled state or inline warning.
+  `packages/cli/src/screens/CloudLoop.jsx`: `runNow()` (around
+  line 88) calls `server.dispatchWorkflow()` unconditionally,
+  and the button's only disable condition is `disabled={!!ask}`
+  (around line 139) — it never reads `loop.secret.ok`, which the
+  same file already computes for the Sign-in card (lines
+  199-216). A first-time stranger's most obvious click on this
+  page dispatches a GitHub Actions run guaranteed to fail for
+  lack of credentials, with no warning before the click.
+- evidence: `cloud-token--desktop--cloud.png`, walk folder
+  `critique-2026-12-11T06-03-18-796Z`.
+- suggested fix: `packages/cli/src/screens/CloudLoop.jsx` —
+  extend the button's `disabled` condition (or add an inline
+  notice) to cover `loop.secret?.ok === false`.
+- source: walk
+
+### [ ] [MED] playbooks/new-project.md §4 prune commands vs templates/agents.md:207 — pruning `/bootstrap` leaves a dangling cross-reference in the oversight row
+- category: instruction-drift
+- observation: running the playbook's own §4 prune block for
+  `/bootstrap` (the `rm`/`sed` sequence removing
+  `skills/bootstrap.md`, `scripts/bootstrap.mjs`,
+  `.claude/commands/bootstrap.md` and the `^/bootstrap\s` line)
+  deletes the `bootstrap` skill's own row and its invocation
+  line, but `templates/agents.md:207`'s `oversight` row still
+  reads "the general-purpose skill that asks anything
+  (`bootstrap` carries the one narrow provisioning exception)"
+  — the sed patterns match `skills/bootstrap.md` and
+  `^/bootstrap\s`, neither of which appears on line 207, so the
+  parenthetical survives pointing at a skill that's no longer on
+  disk. The playbook's own stated rationale for pruning ("the
+  kit's own cold-start entry point still advertises a command
+  that isn't on disk") is violated by this one surviving
+  reference.
+- evidence: reproduced by running the playbook's literal §4
+  prune block against a fresh `templates/` copy, then
+  `grep -n bootstrap agents.md` on the result;
+  `templates/agents.md:207`.
+- suggested fix: add a line to §4's prune block for the
+  `/bootstrap`-opt-out case that strips the parenthetical from
+  the `oversight` row (or rephrase line 207 so pruning
+  `bootstrap` needs no companion edit).
+- source: dry-run
+
+### [ ] [LOW] prompts/adopt.md:28-40 — step 4 lists both playbooks before narrowing to one, reading as "read both" for a beat
+- category: voice
+- observation: the agent prompt's step 4 names
+  `../nexus/playbooks/new-project.md AND
+  ../nexus/playbooks/existing-project.md`, then immediately
+  qualifies with "— pick the one that applies." A literal
+  instruction-follower (the prompt's own brief: "do not skip
+  steps or invent scope") could plausibly open both files before
+  the qualifying clause lands.
+- evidence: prompts/adopt.md:28-40.
+- suggested fix: lead with the branch ("pick new-project.md or
+  existing-project.md, whichever applies") before naming both
+  paths, instead of naming both first and narrowing after.
+- source: dry-run
+
+### [ ] [LOW] README.md:317-377 — the "What's in this kit" tree is far denser than the README's surrounding prose
+- category: comprehension
+- observation: on a top-to-bottom stranger-read, this is the one
+  block where comprehension visibly stalls — lines like the
+  `scripts/` entry pack 18+ middot-separated gate legs into a
+  single line, a sharp tone/density mismatch against the prose
+  immediately before and after it. Not blocking (the tree is
+  skippable reference material), but it's the sharpest voice
+  discontinuity in the file.
+- evidence: README.md:317-377.
+- suggested fix: trim the densest entries (the `scripts/` gate
+  list in particular) to a short summary, pointing to
+  `scripts/verify.mjs` or `agents.md` rule 3 for the full leg
+  list.
 - source: dry-run
 
 ## Done
