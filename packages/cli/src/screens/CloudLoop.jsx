@@ -25,6 +25,23 @@ function useNow(on) {
   return now;
 }
 
+/** The "Run one pass now" button: disabled while a pass is starting, and while the loop has no working
+ * sign-in secret — a dispatch with no secret is guaranteed to fail (plan/CRITIQUE.md, closes #188). */
+export function RunNowBtn({ loop, ask, onClick }) {
+  const noSecret = loop.secret?.ok === false;
+  return (
+    <button
+      className="btn btn-primary btn-l"
+      type="button"
+      onClick={onClick}
+      disabled={!!ask || noSecret}
+      title={noSecret ? "Sign in first: runs cannot start without the loop's secret." : undefined}
+    >
+      <Icon name="play" size={14} />{ask ? 'Running…' : 'Run one pass now'}
+    </button>
+  );
+}
+
 function RunDot({ state }) {
   if (state === 'next') return <span className="run-dot is-next"><Icon name="clock" size={12} style={{ color: 'var(--accent)' }} /></span>;
   if (state === 'green') return <span className="run-dot"><span className="ci-green"><span className="ci-dot"><Icon name="check" /></span></span></span>;
@@ -136,7 +153,7 @@ export default function CloudLoop() {
       {loop.wf ? (
         <div className="view-acts">
           <PauseBtn state={pauseState} label={loop.paused ? 'Resume loop' : pauseState === 'pausing' ? 'Pausing' : 'Pause loop'} sub={pauseSub} onClick={() => loop.setPaused(!loop.paused)} />
-          <button className="btn btn-primary btn-l" type="button" onClick={runNow} disabled={!!ask}><Icon name="play" size={14} />{ask ? 'Running…' : 'Run one pass now'}</button>
+          <RunNowBtn loop={loop} ask={ask} onClick={runNow} />
         </div>
       ) : null}
     </div>

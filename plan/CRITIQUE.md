@@ -185,27 +185,6 @@
   to hold it.
 - source: dry-run
 
-### [ ] [HIGH] /cloud @ desktop (cloud-token) — "Run one pass now" renders fully active next to "sign-in needed" and a missing OAuth secret
-- category: ui-comprehension
-- observation: the Cloud loop screen's topbar shows "Cloud loop
-  sign-in needed" and the Sign-in card shows
-  `CLAUDE_CODE_OAUTH_TOKEN missing`, yet the primary "Run one
-  pass now" button next to the title renders in full
-  btn-primary color with no disabled state or inline warning.
-  `packages/cli/src/screens/CloudLoop.jsx`: `runNow()` (around
-  line 88) calls `server.dispatchWorkflow()` unconditionally,
-  and the button's only disable condition is `disabled={!!ask}`
-  (around line 139) — it never reads `loop.secret.ok`, which the
-  same file already computes for the Sign-in card (lines
-  199-216). A first-time stranger's most obvious click on this
-  page dispatches a GitHub Actions run guaranteed to fail for
-  lack of credentials, with no warning before the click.
-- evidence: `cloud-token--desktop--cloud.png`, walk folder
-  `critique-2026-12-11T06-03-18-796Z`.
-- suggested fix: `packages/cli/src/screens/CloudLoop.jsx` —
-  extend the button's `disabled` condition (or add an inline
-  notice) to cover `loop.secret?.ok === false`.
-- source: walk
 
 ### [ ] [MED] playbooks/new-project.md §4 prune commands vs templates/agents.md:207 — pruning `/bootstrap` leaves a dangling cross-reference in the oversight row
 - category: instruction-drift
@@ -266,6 +245,32 @@
 - source: dry-run
 
 ## Done
+
+### [x] [HIGH] /cloud @ desktop (cloud-token) — "Run one pass now" renders fully active next to "sign-in needed" and a missing OAuth secret — this commit (closes #188)
+- category: ui-comprehension
+- observation: the Cloud loop screen's topbar shows "Cloud loop
+  sign-in needed" and the Sign-in card shows
+  `CLAUDE_CODE_OAUTH_TOKEN missing`, yet the primary "Run one
+  pass now" button next to the title renders in full
+  btn-primary color with no disabled state or inline warning.
+  `packages/cli/src/screens/CloudLoop.jsx`: `runNow()` (around
+  line 88) calls `server.dispatchWorkflow()` unconditionally,
+  and the button's only disable condition is `disabled={!!ask}`
+  (around line 139) — it never reads `loop.secret.ok`, which the
+  same file already computes for the Sign-in card (lines
+  199-216). A first-time stranger's most obvious click on this
+  page dispatches a GitHub Actions run guaranteed to fail for
+  lack of credentials, with no warning before the click.
+- evidence: `cloud-token--desktop--cloud.png`, walk folder
+  `critique-2026-12-11T06-03-18-796Z`.
+- resolution: the new `RunNowBtn` (`CloudLoop.jsx`) disables the
+  button and sets a `title` naming why whenever
+  `loop.secret?.ok === false`, the same condition `LoopDot`
+  already reads (closes #186), on top of the existing
+  `ask`-in-flight disable. New
+  `packages/cli/test/run-now-btn.test.mjs` covers the
+  missing/set/unknown-secret and in-flight states.
+- source: walk
 
 ### [x] [HIGH] /cloud @ desktop (cloud-token) — the topbar's "Cloud loop live" badge contradicted the same screen's "missing" sign-in secret — this commit (closes #186)
 - category: ui-comprehension

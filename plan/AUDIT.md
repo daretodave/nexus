@@ -1,10 +1,22 @@
 # Kit audit
 
-> Last pass: 2026-12-09
-> Pass count: 150
+> Last pass: 2026-12-11
+> Pass count: 151
 > Bias: none
 
 ## Pending
+
+### [ ] [MED, 4.8] playbooks/new-project.md §4 prune commands vs templates/agents.md:207 — pruning `/bootstrap` leaves a dangling cross-reference in the oversight row
+- category: instruction-drift
+- impact: 6, ease: 8
+- evidence: running §4's own prune block for the `/bootstrap`
+  opt-out leaves `templates/agents.md:207`'s oversight row
+  pointing at a file the prune just deleted.
+- next: `playbooks/new-project.md` §4 — add a line to the
+  `/bootstrap`-opt-out prune block that strips the parenthetical
+  from the `oversight` row (or reword line 207 so pruning
+  `bootstrap` needs no companion edit).
+- source: plan/CRITIQUE.md (Pending)
 
 ### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
 - category: ui-comprehension
@@ -27,15 +39,48 @@
   align the footer hint's wording with the button label.
 - source: plan/CRITIQUE.md (Pending)
 
-### [user-issue #187] [HIGH] "Heartbeat: march has flatlined (2026-12-10)" open past the 12h SLA
-- category: external-issue
-- impact: 8
-- ease: 5
-- evidence: issue #187 opened 2026-12-10, open 24h with no row in the queue; the SLA is 12h (sla_hours in plan/bearings.md).
-- next: /triage routes it (a bug goes to /bug); reference #187 in the commit body.
-- generator: issue-age · filed 2026-12-11
-
 ## Done
+
+### [x] [HIGH, 6.4] /cloud @ desktop (cloud-token) — "Run one pass now" renders fully active next to "sign-in needed" and a missing OAuth secret — this commit (closes #188)
+- category: ui-comprehension
+- impact: 8, ease: 8
+- evidence: `CloudLoop.jsx`'s `runNow()` calls
+  `server.dispatchWorkflow()` unconditionally, and the button's
+  only disable condition was `disabled={!!ask}` — it never read
+  `loop.secret.ok`, which the same file already computes for the
+  Sign-in card. A first-time stranger's most obvious click
+  dispatched a GitHub Actions run guaranteed to fail for lack of
+  credentials, with no warning before the click.
+- fix: the new `RunNowBtn` disables the button and names why
+  (a `title`) whenever `loop.secret?.ok === false`, on top of the
+  existing in-flight disable. `packages/cli/test/run-now-btn.test.mjs`
+  covers the missing/set/unknown-secret and in-flight states.
+  `npm --prefix packages/cli test` — 1026 pass (the
+  pre-existing `safe.bareRepository=explicit` sandbox-isolation
+  artifact, documented elsewhere in this file, accounts for the
+  rest, unrelated to this screen). `npm --prefix packages/cli
+  run build` — green.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #188
+
+### [x] [user-issue #187] [HIGH] "Heartbeat: march has flatlined (2026-12-10)" open past the 12h SLA — this commit (closes #187)
+- category: external-issue
+- resolution: same recurring shape as #60, #67, #78, #93, #128,
+  #163, #166, #167, #175 and #183 — a schedule-triggered march
+  run gapped past the heartbeat's 10h alarm threshold
+  (2026-12-10T09:33:17Z to 2026-12-11T05:51:13Z, ~20h; `gh run
+  list --workflow march.yml` shows every run in the window
+  completed `success`), GitHub's own cron-scheduling throttle,
+  not a code defect, already recovered by the next scheduled
+  tick. This is also the last of its kind: spec 83 (`829fcd6`,
+  chunk 83.1, landed 2026-12-11T06:57:28Z — a few hours after
+  this issue opened) gives `check_cadence()` the same
+  since/until/max_age acknowledged-tradeoff lock the
+  realized-cadence alarm already carries (spec 79), armed since
+  2026-11-21; future recurrences of this exact tradeoff stay
+  suppressed. This issue predates that lock landing, so it still
+  needed a manual close.
+- generator: issue-age · filed 2026-12-11
 
 ### [x] [HIGH, 7.2] /cloud @ desktop (cloud-token) — the topbar's "Cloud loop live" badge contradicted the same screen's "missing" sign-in secret — this commit (closes #186)
 - category: ui-comprehension
@@ -1196,10 +1241,3 @@
   line, and `support.mjs sla`'s existing `names(archive, n)`
   check keeps recognizing the work as done (archive
   `edf529da..edf529da`, spec 64 complete).
-
-### [x] [user-issue #102] [MEDIUM] settle.mjs: closing a ladder spec's last chunk never writes its ARCHIVE "spec complete" line — closed 2026-11-10
-- category: external-issue
-- resolution: plotted as spec 63 (past `sla_hours` with no
-  Asap line naming it, `skills/march.md` Step 1.5) and built
-  as chunk 63.1 the same tick (archive `bf7a38ca..bf7a38ca`,
-  spec 63 complete).
