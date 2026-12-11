@@ -98,4 +98,8 @@ open-ended" — scoped now to the one place it's still true.
 ## Chunks
 Measure: 4 open · 0 closed · next A5
 
-Not chunked yet.
+- [ ] **82.1** State the builder's own retry cap in its brief
+  · S · closes A1, A2, A3, A4 · needs —
+  - Read `skills/ship-a-chunk.md` Step 4b first to settle the
+    Open question (per-test vs. per-dispatch) before writing
+    the cap.
