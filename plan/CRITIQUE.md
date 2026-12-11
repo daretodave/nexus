@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
 > Last pass: 2026-12-11
-> Pass count: 48
+> Pass count: 49
 
 ## Pending
 
@@ -242,6 +242,32 @@
   list in particular) to a short summary, pointing to
   `scripts/verify.mjs` or `agents.md` rule 3 for the full leg
   list.
+- source: dry-run
+
+### [ ] [MED] playbooks/new-project.md §2 "Stack + bearings" — remote/mode setup interrupts the Standing-decisions thread
+- category: ordering
+- observation: "### Standing decisions" ends with "Add a row
+  every time you find yourself answering the same question
+  twice during the build," then "### Hard rules" opens with its
+  own universal 1-6 list — but right after that list, two prose
+  paragraphs about confirming the git remote and choosing
+  owner/contributor mode are inserted, and only after those does
+  "Add project-specific ones (e.g. 'site name lowercase', ...)"
+  appear. That sentence continues Standing decisions' guidance,
+  not Hard rules', but by the time a reader reaches it they've
+  just read a numbered list of universal rules and two
+  paragraphs of unrelated remote/mode setup — a stranger can
+  plausibly read "Add project-specific ones" as continuing the
+  Hard rules list instead of Standing decisions.
+- evidence: playbooks/new-project.md:165-213 — line 177-178
+  "Add a row every time...", line 180 "### Hard rules", lines
+  182-192 the 1-6 list, lines 194-208 the remote/mode prose,
+  then line 210 "Add project-specific ones...".
+- suggested fix: move the remote-confirm + mode-choice prose
+  (lines 194-208) into its own subsection (e.g. "### Remote +
+  mode") before "### Hard rules" or after "Commit `bearings.md`
+  separately," so "Add project-specific ones" sits directly
+  under "### Standing decisions" where it belongs.
 - source: dry-run
 
 ## Done
