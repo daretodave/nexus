@@ -20,7 +20,7 @@ invariant teaches the gate in the same commit; hard-wrap
 **Asap** (built before the table, in this order, once their
 needs are done):
 
-- (none)
+- **99.2** · automate footgun `templates-plugin-regen` (seen 2×), spec 99's ladder chunk.
 
 **Held** (waits on the owner's word; never picked until the
 line goes; each line is a lock that times out, so it carries
@@ -33,7 +33,7 @@ line goes; each line is a lock that times out, so it carries
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 85 | Whether `/next`'s stated pick is checked against what `order.mjs` would compute, instead of trusted on its own say | [85-pick-order-check.md](85-pick-order-check.md) | planned | 0 of 1 chunks |
+| 99 | Guard the traps: an open footgun seen twice becomes a test, a hook or a lint | [99-guard-the-traps.md](99-guard-the-traps.md) | planned (**Asap**: each chunk) | 1 left |
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
 are archived; 20 and 32 were the two left blocked when the
