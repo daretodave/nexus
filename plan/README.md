@@ -33,7 +33,6 @@ line goes; each line is a lock that times out, so it carries
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 84 | Whether `claims.mjs claim()` should refuse a chunk whose `needs` aren't done, instead of catching it only at gate time | [84-claim-needs-check.md](84-claim-needs-check.md) | planned | not chunked yet |
 | 85 | Whether `/next`'s stated pick is checked against what `order.mjs` would compute, instead of trusted on its own say | [85-pick-order-check.md](85-pick-order-check.md) | planned | not chunked yet |
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
