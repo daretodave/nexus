@@ -9,6 +9,17 @@
 > it touched. Surfaced at upgrade time — see
 > `playbooks/upgrade.md`.
 
+- templates/scripts/plan/settle.mjs: the footgun ladder's
+  `ladderSpec()` seeds its freshly reopened `Measure:` line's
+  `closed` count from the ids a prior, now-deleted incarnation
+  already spent, instead of hardcoding 0 — `open + closed = next
+  - 1` must hold from the first line, and a respawned ladder
+  spec's ids never restart at 1 (2026-12-12, 85.1).
+- templates/scripts/plan/order.mjs: a new `check <id>` mode
+  (mirrors `status <id>`) recomputes the next-up list and
+  reports whether `<id>` is first on it, so `/next`'s Step 1
+  can check its own pick instead of trusting its own say
+  (2026-12-12, 85.1).
 - templates/skills/reboot-resume.md: Step 2's "The Claude
   session" point names the actual native path
   (`SendMessage` to a name `ListAgents` still lists) and says

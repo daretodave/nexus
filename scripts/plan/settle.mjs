@@ -45,11 +45,13 @@ const ID = String.raw`\d{2,}\.\d+[a-z0-9]*`;
 const specNum = (id) => id.split('.')[0];
 
 /**
- * The ladder spec as settle opens it: no A-ID or chunk yet, both carrying on from `n` (the next free number). No
- * `## Acceptance` heading either: an empty one is never written; ladderChunk adds it with the first A-ID.
+ * The ladder spec as settle opens it: no A-ID or chunk yet, both carrying on from `n` (the next free number). `n -
+ * 1` ids are already spent on a prior incarnation's closed chunks (gone, but never reused), so `closed` seeds
+ * there too: `open + closed = next - 1` must hold from the first line (`concepts/plan-shape.md`). No `##
+ * Acceptance` heading either: an empty one is never written; ladderChunk adds it with the first A-ID.
  */
 export function ladderSpec(n, cfg = DEFAULTS) {
-  return [fill(cfg.ladder.heading, cfg.ladder), '', ...cfg.ladder.why.map((l) => fill(l, cfg.ladder)), '', '## Chunks', `Measure: 0 open · 0 closed · next A${n}`, ''].join('\n');
+  return [fill(cfg.ladder.heading, cfg.ladder), '', ...cfg.ladder.why.map((l) => fill(l, cfg.ladder)), '', '## Chunks', `Measure: 0 open · ${n - 1} closed · next A${n}`, ''].join('\n');
 }
 
 /** The next free ladder chunk number: past every id `taken` (the archive's) and every one a spec lists. */

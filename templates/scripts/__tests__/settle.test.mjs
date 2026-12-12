@@ -258,6 +258,13 @@ describe('footguns and the ladder', () => {
     assert.equal(footgunsRefusal(FOOTGUNS, FOOTGUNS, cfg), null);
   });
 
+  it('reopens past a deleted incarnation without reusing its A-IDs', () => {
+    // The file itself was deleted (`w(ladderFile, null)`) when its last chunk closed, so `closed` can't carry
+    // forward from its own text; `ladderSpec` must seed it from `n` so `open + closed = next - 1` holds from the
+    // first line (`concepts/plan-shape.md`), same as it would if the prior incarnation's text had never left.
+    assert.match(ladderSpec(3), /^Measure: 0 open · 2 closed · next A3$/m);
+  });
+
   it('opens the ladder spec with a chunk, once, and adds its row and lane entry', () => {
     const spec = ladderSpec(1);
     assert.match(spec, /^# 99 · Guard the traps/);
