@@ -29,6 +29,26 @@
 
 ## Done
 
+### [x] [MED, 4.8] playbooks/new-project.md §2 "Stack + bearings" — remote/mode setup interrupts the Standing-decisions thread — this commit (closes #190)
+- category: ordering
+- impact: 6, ease: 8
+- evidence: `### Standing decisions`' closing line ("Add a row
+  every time you find yourself answering the same question
+  twice during the build") was followed by `### Hard rules`'
+  own universal 1-6 list, then two prose paragraphs about
+  confirming the git remote and choosing owner/contributor
+  mode, and only after those did "Add project-specific ones"
+  appear — a sentence that continues Standing decisions, not
+  Hard rules.
+- fix: moved the remote-confirm + mode-choice prose into its
+  own `### Remote + mode` subsection, placed after Standing
+  decisions' closing lines ("Add project-specific ones...",
+  "Commit `bearings.md` separately...") and before Hard rules,
+  so "Add project-specific ones" sits directly under Standing
+  decisions and Hard rules stays a clean numbered list.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #190
+
 ### [x] [MED, 4.8] playbooks/new-project.md §4 prune commands vs templates/agents.md:207 — pruning `/bootstrap` leaves a dangling cross-reference in the oversight row — this commit (closes #189)
 - category: instruction-drift
 - impact: 6, ease: 8

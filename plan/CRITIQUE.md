@@ -217,7 +217,9 @@
   list.
 - source: dry-run
 
-### [ ] [MED] playbooks/new-project.md §2 "Stack + bearings" — remote/mode setup interrupts the Standing-decisions thread
+## Done
+
+### [x] [MED] playbooks/new-project.md §2 "Stack + bearings" — remote/mode setup interrupts the Standing-decisions thread — this commit (closes #190)
 - category: ordering
 - observation: "### Standing decisions" ends with "Add a row
   every time you find yourself answering the same question
@@ -236,14 +238,13 @@
   "Add a row every time...", line 180 "### Hard rules", lines
   182-192 the 1-6 list, lines 194-208 the remote/mode prose,
   then line 210 "Add project-specific ones...".
-- suggested fix: move the remote-confirm + mode-choice prose
-  (lines 194-208) into its own subsection (e.g. "### Remote +
-  mode") before "### Hard rules" or after "Commit `bearings.md`
-  separately," so "Add project-specific ones" sits directly
-  under "### Standing decisions" where it belongs.
+- fix: moved the remote-confirm + mode-choice prose into its
+  own `### Remote + mode` subsection, placed after Standing
+  decisions' closing lines and before Hard rules, so "Add
+  project-specific ones" sits directly under "### Standing
+  decisions" and Hard rules stays a clean numbered list.
 - source: dry-run
-
-## Done
+- issue: #190
 
 ### [x] [MED] playbooks/new-project.md §4 prune commands vs templates/agents.md:207 — pruning `/bootstrap` leaves a dangling cross-reference in the oversight row — this commit (closes #189)
 - category: instruction-drift

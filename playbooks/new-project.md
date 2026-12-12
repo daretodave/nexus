@@ -176,20 +176,13 @@ The "the loop will never ask you about these" list. Sample:
 Add a row every time you find yourself answering the same
 question twice during the build.
 
-### Hard rules
+Add project-specific ones (e.g. "site name lowercase", "content
+stays in MDX").
 
-Carry over from `../nexus/templates/agents.md` Standing Rules. These
-are universal:
+Commit `bearings.md` separately. It's the most-read file in the
+loop after the roadmap.
 
-1. Land per owner mode: the owner's checkout (`.owner`) commits
-   and pushes main as one act; every other checkout lands
-   through pull requests ([`owner-mode.md`](./owner-mode.md)).
-2. No `Co-Authored-By:` trailers, no emojis.
-3. Verify gate non-negotiable; deploy gate runs after every push.
-4. No `--no-verify`, no force-push.
-5. Tests alongside code.
-6. Ask before the first write, or not at all; loops take
-   defaults and log them.
+### Remote + mode
 
 Confirm the remote exists first: `git remote get-url origin`.
 None yet (a fresh `git init`, nothing pushed): `gh repo create
@@ -207,11 +200,20 @@ the owner's checkout also gets an untracked `.owner`. With no
 first push, arm the hooks in either mode — see §7, once
 `package.json` and the verify script exist.
 
-Add project-specific ones (e.g. "site name lowercase", "content
-stays in MDX").
+### Hard rules
 
-Commit `bearings.md` separately. It's the most-read file in the
-loop after the roadmap.
+Carry over from `../nexus/templates/agents.md` Standing Rules. These
+are universal:
+
+1. Land per owner mode: the owner's checkout (`.owner`) commits
+   and pushes main as one act; every other checkout lands
+   through pull requests ([`owner-mode.md`](./owner-mode.md)).
+2. No `Co-Authored-By:` trailers, no emojis.
+3. Verify gate non-negotiable; deploy gate runs after every push.
+4. No `--no-verify`, no force-push.
+5. Tests alongside code.
+6. Ask before the first write, or not at all; loops take
+   defaults and log them.
 
 ---
 
