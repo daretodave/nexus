@@ -721,6 +721,39 @@ function topLevelOf(start) {
   }
 }
 
+// templates-plugin-regen (identity/footguns.md): editing templates/
+// scripts/*.mjs (or its __tests__) without re-running scripts/
+// build-plugin.mjs leaves plugin/vendor/templates/... stale, caught
+// only at the lead's full gate — or never, since a builder commits
+// without running it (next/build.md §2's "never the full gate").
+// Imports the checkout's own build-plugin.mjs (the worktree in
+// play, not necessarily the primary checkout) so a commit attempt
+// is refused at the cheapest possible point.
+async function pluginProblems(input, env = process.env) {
+  const start = [input?.cwd, env.CLAUDE_PROJECT_DIR, process.cwd()].find((s) => typeof s === 'string' && s)
+  const top = start && topLevelOf(start)
+  const mod = top && path.join(top, 'scripts', 'build-plugin.mjs')
+  if (!mod || !fs.existsSync(mod)) return []
+  try {
+    const { check } = await import(pathToFileURL(mod).href)
+    return check(top)
+  } catch {
+    return [] // fail-open: a build-plugin.mjs problem is its own finding, not this rule's
+  }
+}
+
+// Pure (problems already read): a git commit while plugin/ is stale is blocked, naming the first mismatch.
+function pluginStaleHit(cmd, problems) {
+  if (!/\bgit\b[^|;&\n]*\bcommit\b/.test(cmd)) return null
+  if (!problems.length) return null
+  return {
+    message:
+      'guard: plugin/ is stale against scripts/build-plugin.mjs ' +
+      `(identity/footguns.md \`templates-plugin-regen\`) — ${problems[0]}. ` +
+      'Run `node scripts/build-plugin.mjs`, stage its output, then commit again.',
+  }
+}
+
 // What the rails know: { names, values: [[name, value]], env }. Read on
 // every Bash call, so files only: the manifest, .nexus/local.json and the
 // two vault files, through the repo's own scripts/secrets-vault.mjs.
@@ -890,6 +923,11 @@ async function preBash() {
   const vault = vaultHit(cmd, await loadVaultContext(input))
   if (vault) {
     process.stderr.write(vault.message + '\n')
+    return 2
+  }
+  const stale = pluginStaleHit(cmd, await pluginProblems(input))
+  if (stale) {
+    process.stderr.write(stale.message + '\n')
     return 2
   }
   return 0
@@ -1070,7 +1108,7 @@ async function selfTest() {
     ['git log -n 5', null],
     ['pnpm verify', null],
   ]
-  let failed = markerSelfTest() + probeSelfTest() + backgroundSelfTest() + (await vaultSelfTest())
+  let failed = markerSelfTest() + probeSelfTest() + backgroundSelfTest() + (await vaultSelfTest()) + pluginSelfTest()
   for (const [cmd, expected] of cases) {
     const hit = RULES.find((r) => r.test(cmd))?.name ?? null
     const ok = hit === expected
@@ -1081,6 +1119,26 @@ async function selfTest() {
   }
   process.stdout.write(failed ? `\nself-test: ${failed} FAILED\n` : '\nself-test: green.\n')
   return failed ? 1 : 0
+}
+
+// pluginStaleHit is pure (problems already read), so it's tested against
+// fake problem lists — no real build-plugin.mjs import or disk state.
+function pluginSelfTest() {
+  const cases = [
+    ['git commit -m "x"', ['plugin/foo.json: differs from the generator'], 'blocked'],
+    ['git commit -m "x"', [], null],
+    ['git log -n 5', ['plugin/foo.json: differs from the generator'], null],
+    ['git push origin main', ['plugin/foo.json: differs from the generator'], null],
+    ['git commit -m "$(cat <<\'EOF\'\nfeat: x\nEOF\n)"', ['plugin/foo.json: differs from the generator'], 'blocked'],
+  ]
+  let failed = 0
+  for (const [cmd, problems, expected] of cases) {
+    const hit = pluginStaleHit(cmd, problems) ? 'blocked' : null
+    const ok = hit === expected
+    if (!ok) failed++
+    process.stdout.write(`  ${ok ? 'ok  ' : 'FAIL'}  ${JSON.stringify(cmd).slice(0, 58).padEnd(60)} → ${hit ?? 'allowed'}\n`)
+  }
+  return failed
 }
 
 // The vault rails against a fake context (two declared names, GH_TOKEN
