@@ -139,13 +139,16 @@ the `.env` gitignore lines in the same pass (see
 overlay step can trip on Windows):
 
 ```bash
-node -e "const fs=require('fs');fs.mkdirSync('plan',{recursive:true});for(const [s,d] of [['templates/skills','skills'],['templates/claude','.claude'],['templates/claude/CLAUDE.md','CLAUDE.md'],['templates/scripts','scripts'],['templates/agents.md','agents.md'],['templates/env/env.example','.env.example'],['templates/env/nexus.secrets.json','nexus.secrets.json'],['templates/plan/README.md','plan/README.md'],['templates/plan/bearings.md','plan/bearings.md'],['templates/plan/AUDIT.md','plan/AUDIT.md'],['templates/plan/CRITIQUE.md','plan/CRITIQUE.md'],['templates/plan/CANDIDATES.md','plan/CANDIDATES.md'],['templates/plan/ARCHIVE.md','plan/ARCHIVE.md'],['templates/plan/nexus.lock','plan/nexus.lock']]) fs.cpSync('../nexus/'+s,d,{recursive:true});const gi=fs.existsSync('.gitignore')?fs.readFileSync('.gitignore','utf-8'):'';const add=['.env','.env.local','.env.*.local'].filter(l=>!gi.includes(l));if(add.length) fs.appendFileSync('.gitignore','\n'+add.join('\n')+'\n')"
+node -e "const fs=require('fs');fs.mkdirSync('plan',{recursive:true});for(const [s,d] of [['templates/skills','skills'],['templates/claude','.claude'],['templates/claude/CLAUDE.md','CLAUDE.md'],['templates/scripts','scripts'],['templates/agents.md','agents.md'],['templates/env/env.example','.env.example'],['templates/env/nexus.secrets.json','nexus.secrets.json'],['templates/plan/README.md','plan/README.md'],['templates/plan/bearings.md','plan/bearings.md'],['templates/plan/AUDIT.md','plan/AUDIT.md'],['templates/plan/CRITIQUE.md','plan/CRITIQUE.md'],['templates/plan/CANDIDATES.md','plan/CANDIDATES.md'],['templates/plan/ARCHIVE.md','plan/ARCHIVE.md'],['templates/plan/nexus.lock','plan/nexus.lock']]) fs.cpSync('../nexus/'+s,d,{recursive:true});fs.rmSync('.claude/CLAUDE.md',{force:true});const gi=fs.existsSync('.gitignore')?fs.readFileSync('.gitignore','utf-8'):'';const add=['.env','.env.local','.env.*.local'].filter(l=>!gi.includes(l));if(add.length) fs.appendFileSync('.gitignore','\n'+add.join('\n')+'\n')"
 ```
 
 (The `CLAUDE.md` line is deliberate, not redundant with the
 `.claude` copy above it: Claude Code auto-loads `CLAUDE.md`
 from the repo root, not from `.claude/`, so the pointer file
-needs both copies to actually fire.)
+needs both copies to actually fire. The trailing `rmSync`
+removes the stray duplicate the bulk `.claude` copy would
+otherwise leave at `.claude/CLAUDE.md` — nexus's own checkout
+doesn't carry one either.)
 
 (If using GitHub-as-DB:
 `mkdir -p ./data && cp -r ../nexus/templates/data/* ./data/`.)

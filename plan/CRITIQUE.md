@@ -5,32 +5,6 @@
 
 ## Pending
 
-### [ ] [LOW] playbooks/new-project.md:337 / existing-project.md:142 — the bulk `templates/claude` → `.claude` copy leaves a stray duplicate `.claude/CLAUDE.md` the kit's own tree doesn't carry
-- category: instruction-drift
-- observation: both playbooks' one-liners copy
-  `['templates/claude','.claude']` *and* a separate
-  `['templates/claude/CLAUDE.md','CLAUDE.md']`; since
-  `templates/claude/CLAUDE.md` already lives inside
-  `templates/claude/`, the bulk copy alone already lands it at
-  `.claude/CLAUDE.md`, so the explicit line leaves a second,
-  byte-identical copy there as well as the intended one at the
-  repo root. The parenthetical right after each one-liner
-  ("deliberate, not redundant with the `.claude` copy above
-  it") explains why the root copy is needed but never addresses
-  the stray `.claude/CLAUDE.md` left behind — nexus's own
-  checkout (`.claude/`) carries no `CLAUDE.md`, so every
-  adopter's repo diverges from the kit's own dogfooded shape on
-  day one.
-- evidence: playbooks/new-project.md:337; playbooks/existing-project.md:142
-  (the two copy one-liners); `templates/claude/CLAUDE.md`
-  exists (confirmed); this repo's own `.claude/CLAUDE.md` does
-  not.
-- suggested fix: exclude `CLAUDE.md` from the `templates/claude`
-  → `.claude` bulk copy (a filtered `fs.cpSync`), or add one
-  `fs.rmSync('.claude/CLAUDE.md')` line right after the bulk
-  copy in both one-liners.
-- source: dry-run
-
 ### [ ] [LOW] playbooks/new-project.md §3-4 — every copy/sweep one-liner hardcodes the `../nexus/` sibling path, with no submodule variant after the one-time caveat
 - category: instruction-drift
 - observation: §2 (line 102) notes once, "adjust if you put
@@ -236,6 +210,14 @@
 - source: dry-run
 
 ## Done
+
+### [x] [LOW] playbooks/new-project.md:337 / existing-project.md:142 — the bulk `templates/claude` → `.claude` copy leaves a stray duplicate `.claude/CLAUDE.md` the kit's own tree doesn't carry — this commit (closes #192)
+- category: instruction-drift
+- fix: both one-liners now `fs.rmSync('.claude/CLAUDE.md',
+  {force:true})` right after the bulk `templates/claude` →
+  `.claude` copy, so only the intended root `CLAUDE.md`
+  survives; the parenthetical after each one-liner now says so.
+- source: dry-run
 
 ### [x] [MED] /onboarding/welcome @ desktop (plain-folder) — every future stepper step is a live link with no visual or functional distinction from a reached one, so a click skips straight past Permissions/Detect/Shape/Secrets/Cloud loop — this commit (closes #191)
 - category: ui-comprehension
