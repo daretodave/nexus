@@ -85,7 +85,8 @@ S]`, names only, never in chat), commit, land, pick again.
 - `status`: print `node scripts/plan/progress.mjs <specs>
   --ref origin/<base>` as it is, and stop.
 - **Claim before anything else**: `node scripts/claims.mjs
-  claim <id>`. Refused: pick again.
+  claim <id>`. Refused — an ownership conflict or an unmet
+  `needs`, named — pick again.
 - Free text: the work. Scope it in ≤ 5 lines, ask before
   anything destructive or outward; Steps 3-6 apply.
 
