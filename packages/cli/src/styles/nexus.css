@@ -612,6 +612,7 @@ textarea.field { resize: none; }
 .stp.is-done .stp-star { border-color: transparent; background: var(--aurora-cyan); box-shadow: 0 0 12px 1px color-mix(in oklab, var(--aurora-cyan) 55%, transparent); }
 .stp.is-current .stp-star { width: 16px; height: 16px; margin-top: -2px; border: 0; background: var(--aurora-grad); box-shadow: 0 0 0 5px color-mix(in oklab, var(--aurora) 16%, transparent), 0 0 22px 2px var(--glow); animation: nx-glow var(--dur-breathe) var(--ease-breathe) infinite alternate; }
 .stp.is-skipped .stp-star { border-style: dashed; }
+.stp.is-future { cursor: not-allowed; opacity: .5; }
 .stp-label { font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
 .stp.is-done .stp-label { color: var(--text-2); }
 .stp.is-current .stp-label { color: var(--text); font-weight: 600; }

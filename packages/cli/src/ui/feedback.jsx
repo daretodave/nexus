@@ -14,15 +14,21 @@ export function Stepper({ steps = STEPS, current, done = [], skipped = [], hrefF
   const lit = (i) => done.includes(steps[i].id) && (done.includes(steps[i + 1]?.id) || steps[i + 1]?.id === current);
   const next = steps.find((s) => s.id === stepAfter(current, steps));
   const cur = steps.find((s) => s.id === current);
+  const curIdx = steps.findIndex((s) => s.id === current);
   return (
     <nav className="stepper" aria-label={label}>
       <span className="stp-count" aria-hidden="true">{stepCount(current, steps)}</span>
       <span className="stp-lines" aria-hidden="true">{steps.slice(0, -1).map((s, i) => <i key={s.id} className={lit(i) ? 'lit' : undefined} />)}</span>
-      {steps.map((s) => {
-        const state = s.id === current ? 'is-current' : skipped.includes(s.id) ? 'is-skipped' : done.includes(s.id) ? 'is-done' : '';
-        return (
+      {steps.map((s, i) => {
+        // Unreached (not current, done or skipped) and past current: a star with no link yet, not a click-ahead.
+        const future = i > curIdx && !done.includes(s.id) && !skipped.includes(s.id);
+        const state = s.id === current ? 'is-current' : skipped.includes(s.id) ? 'is-skipped' : done.includes(s.id) ? 'is-done' : future ? 'is-future' : '';
+        const body = <><span className="stp-star" /><span className="stp-label">{skipped.includes(s.id) ? 'Skipped' : s.label}</span></>;
+        return future ? (
+          <span key={s.id} className={cx('stp', state)} aria-disabled="true" title={s.hint}>{body}</span>
+        ) : (
           <NavA key={s.id} className={cx('stp', state)} href={hrefFor ? hrefFor(s.id) : `#${s.id}`} aria-current={s.id === current ? 'step' : undefined} title={s.hint}>
-            <span className="stp-star" /><span className="stp-label">{skipped.includes(s.id) ? 'Skipped' : s.label}</span>
+            {body}
           </NavA>
         );
       })}

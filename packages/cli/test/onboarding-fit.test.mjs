@@ -100,3 +100,17 @@ test('an orb\'s glyph sits in the orb: the art containers\' full-bleed svg rule 
   assert.match(glyph, /^\.ob \.orb\.st-blocked > svg\.ic \{ color: var\(--orb-ink\);/m, 'theme orb ink: dark on the yellow orb');
   assert.match(read('../src/ui/agent.jsx'), /import '\.\.\/styles\/orb-glyph\.css';/);
 });
+
+test('the stepper locks steps past the furthest one reached: no live link to click ahead of the current step', async () => {
+  const { Stepper } = await import('../src/ui/feedback.jsx');
+  const { STEPS } = await import('../src/ui/steps.js');
+  const out = html(createElement(Stepper, { current: 'detect', done: ['welcome', 'permissions'], hrefFor: (id) => `/ob/${id}` }));
+  assert.match(out, /<a href="\/ob\/welcome" class="stp is-done"/, 'a reached step stays a real link');
+  assert.match(out, /<a href="\/ob\/detect" class="stp is-current" aria-current="step"/, 'the current step stays a real link');
+  for (const id of ['shape', 'secrets', 'plot', 'cloud', 'launch']) {
+    const label = STEPS.find((s) => s.id === id).label;
+    assert.doesNotMatch(out, new RegExp(`href="/ob/${id}"`), `${id} is not a live link past the furthest step reached`);
+    assert.match(out, new RegExp(`<span class="stp is-future" aria-disabled="true"[^>]*><span class="stp-star"></span><span class="stp-label">${label}</span></span>`), `${id} renders as a disabled span`);
+  }
+  assert.match(read('../src/styles/nexus.css'), /^\.stp\.is-future \{ cursor: not-allowed; opacity: \.5; \}/m);
+});
