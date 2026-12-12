@@ -75,4 +75,12 @@ truth (`next/land.md` cites it as such).
 ## Chunks
 Measure: 4 open · 0 closed · next A5
 
-Not chunked yet.
+- [ ] **84.1** `claims.mjs claim()` refuses an unmet-`needs`
+  id via `order.mjs`'s `statusOf()` · M · closes A1, A2, A3,
+  A4 · needs —
+  - `order.mjs`'s `load()` already dynamically imports
+    `claims.mjs` (for `fetchClaims`/`sessionId`/`parse`/
+    `state`); confirm `claim()` calling into `order.mjs`
+    either avoids that cycle or is safe despite it, and that
+    a sync `claim()` can reach `statusOf()`'s async-loaded
+    `sim`, before wiring the call.
