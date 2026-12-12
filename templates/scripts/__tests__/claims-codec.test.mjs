@@ -57,6 +57,19 @@ describe('the claims codec', () => {
     });
   }
 
+  it("adds order.mjs's live-status reading (the caller's, no I/O here) as a refusal once ownership is clear, never duplicating an existing one (spec 84)", () => {
+    const ready = codec.claimInto({}, ['44.4'], dev('alex'), NOW, { statuses: { '44.4': 'ready' } });
+    assert.equal(ready.results[0].why, 'free');
+    const blocked = codec.claimInto({}, ['44.4'], dev('alex'), NOW, { statuses: { '44.4': 'needs 07.1' } });
+    assert.deepEqual([blocked.ok, blocked.results[0]], [false, { id: '44.4', ok: false, why: 'needs 07.1' }]);
+    // A live claim already refuses with its own wording; a 'claimed <who>' reading never doubles it.
+    const seed = { '44.4': entry(dev('sam'), 1) };
+    const live = codec.claimInto({ ...seed }, ['44.4'], dev('alex'), NOW, { statuses: { '44.4': 'claimed sam' } });
+    assert.match(live.results[0].why, /^held by sam/);
+    // A bare spec number carries no reading (the caller skips it): nothing new refuses it here either.
+    assert.equal(codec.claimInto({}, ['44'], dev('alex'), NOW, { statuses: {} }).results[0].why, 'free');
+  });
+
   it('round-trips a claim and keeps a pipe out of a field; omits b:main', () => {
     const c = { who: 'a|b', ip: '10.0.0.2', host: 'pc', at: at(1), session: 's1', pr: 7, held: 'x', base: 'main' };
     const v = codec.format(c);

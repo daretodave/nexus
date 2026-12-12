@@ -272,15 +272,42 @@ export function update(cwd, change, { remote = remoteOf(), tries = TRIES } = {})
   throw new Error(`claims: ${remote}'s ${BRANCH} kept moving; ${tries} tries lost the race. Run it again.`);
 }
 
+/**
+ * Every dotted id's live status right now, from `scripts/plan/order.mjs`'s `statusOf()` over one `simulate()` built
+ * by its own `load()` (the working tree's settled plan, this checkout's live claims): ready, held (the README's
+ * Held lane), needs <id>, owner only / needs secret <names>, claimed <who>, or closed. One `load()`+`simulate()`
+ * per `claim()` call, not per id: `statusOf()` alone is cheap, as the Open question asked. order.mjs dynamically
+ * imports claims.mjs itself (for fetchClaims/parse/state); calling into order.mjs from here is the same cycle in
+ * the other direction, but it's safe: by the time this runs, claims.mjs has already finished evaluating (we're
+ * inside a function call, not module load), so order.mjs's dynamic re-import of it just hits the module cache.
+ * A spec number with no dot (a spec being chunked, not a chunk) is skipped: order.mjs's statusOf has no reading
+ * for one. A checkout with no scripts/plan/order.mjs (a stripped copy, e.g. a test fixture that only carries
+ * claims.mjs and claims-codec.mjs) skips the gate entirely, same as before this existed.
+ */
+async function liveStatuses(cwd, ids, { base = '' } = {}) {
+  let order;
+  try {
+    order = await import(new URL('./plan/order.mjs', import.meta.url).href);
+  } catch {
+    return {};
+  }
+  const plan = await order.load(cwd);
+  const sim = order.simulate({ ...plan, base: base || null });
+  const out = {};
+  for (const id of ids) if (id.includes('.')) out[id] = order.statusOf(sim, id);
+  return out;
+}
+
 /** Claim ids for `me`, all or nothing. A contributor claims one chunk per call, or a package (`pkg`). */
-export function claim(cwd, ids, me, { remote, force = false, base = '', pkg = false, now = () => Date.now() } = {}) {
+export async function claim(cwd, ids, me, { remote, force = false, base = '', pkg = false, now = () => Date.now() } = {}) {
   const problem = idsProblem(ids, me, { pkg });
   if (problem) throw new Error(problem);
+  const statuses = await liveStatuses(cwd, ids, { base });
   let results = [];
   const res = update(
     cwd,
     (map) => {
-      const out = claimInto(map, ids, me, now(), { force, base });
+      const out = claimInto(map, ids, me, now(), { force, base, statuses });
       results = out.results;
       return out.next;
     },
@@ -485,7 +512,7 @@ const USAGE =
   'usage: claims.mjs whoami | list | claim <id…> [--force] [--base <b>] [--package] | renew [<id…>] | pr <id> <n> | release <id…> [--force] | prune | free <id> | audit [--release] | assign <id…> --to <name> --login <gh> [--base <b>] [--force]   (each: [--session <id>] [--json])';
 const row = (id, c, me, now) => ({ id, ...c, state: state(c, now), mine: mine(c, me) });
 
-export function main(argv, { cwd = process.cwd(), env = process.env, out = console.log, err = console.error } = {}) {
+export async function main(argv, { cwd = process.cwd(), env = process.env, out = console.log, err = console.error } = {}) {
   const [cmd = 'list', ...rest] = argv;
   const valued = (name) => {
     const i = rest.indexOf(name);
@@ -531,7 +558,7 @@ export function main(argv, { cwd = process.cwd(), env = process.env, out = conso
     }
     case 'claim':
     case 'assign': {
-      const r = cmd === 'claim' ? claim(cwd, args, me, { force: flags.has('--force'), base, pkg: flags.has('--package') }) : assign(cwd, args, me, { to, login, base, force: flags.has('--force') });
+      const r = cmd === 'claim' ? await claim(cwd, args, me, { force: flags.has('--force'), base, pkg: flags.has('--package') }) : assign(cwd, args, me, { to, login, base, force: flags.has('--force') });
       const lines = r.results.map((x) => `${x.id}: ${x.ok ? x.why : `refused, ${x.why}`}${x.reclaimed ? ` (was ${x.reclaimed.who} on ${x.reclaimed.host}, ${x.reclaimed.at})` : ''}`);
       if (!r.ok) lines.push(cmd === 'claim' ? 'nothing claimed (a claim is all or nothing).' : 'nothing assigned (an assignment is all or nothing).');
       say(r, lines.join('\n'));
@@ -573,15 +600,18 @@ export function main(argv, { cwd = process.cwd(), env = process.env, out = conso
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const argv = process.argv.slice(2);
-  let code = 1;
-  try {
-    code = main(argv);
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    if (argv.includes('--json')) console.log(JSON.stringify({ ok: false, error: msg }));
-    else console.error(msg);
-  }
-  // Any write (a claim, a release, a renew, a prune) asks for a board redraw, even one a later error cut short.
-  if (pushCount() > 0) redrawBoard();
-  process.exit(code);
+  main(argv).then(
+    (code) => {
+      // Any write (a claim, a release, a renew, a prune) asks for a board redraw, even one a later error cut short.
+      if (pushCount() > 0) redrawBoard();
+      process.exit(code);
+    },
+    (e) => {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (argv.includes('--json')) console.log(JSON.stringify({ ok: false, error: msg }));
+      else console.error(msg);
+      if (pushCount() > 0) redrawBoard();
+      process.exit(1);
+    },
+  );
 }

@@ -133,8 +133,13 @@ export function idsProblem(ids, me, { pkg = false } = {}) {
  * Claim `ids` for `me` in `map` at `now`, all or nothing: per-id results, and `next` ({ map, message }, a new map) when
  * every id may be claimed, else null. The caller checked idsProblem first. A spec being chunked (06) and its chunks
  * (06.3) exclude each other across claimants; a claim of your own keeps its PR, its hold and its base.
+ *
+ * `statuses` (an id → order.mjs's statusOf() reading, the caller's: claims-codec.mjs does no I/O of its own) adds one
+ * more refusal once ownership is clear: a reading other than 'ready' that isn't 'claimed <someone>' (that case is
+ * this same live-claim conflict, already caught above with its own richer wording — never doubled with different
+ * words for the one fact). A bare spec number carries no reading (the caller skips it): nothing new refuses it here.
  */
-export function claimInto(map, ids, me, now, { force = false, base = '' } = {}) {
+export function claimInto(map, ids, me, now, { force = false, base = '', statuses = null } = {}) {
   const results = ids.map((id) => {
     const own = decide(map[id], me, now, { force });
     if (!own.ok) return { id, ...own };
@@ -149,6 +154,8 @@ export function claimInto(map, ids, me, now, { force = false, base = '' } = {}) 
         return { id, ok: false, why: c.held ? `${k} is held for ${c.who} (@${c.held})${k.includes('.') ? '' : ', the whole spec'}: only they or the owner release it` : `${k} is held by ${c.who} on ${c.host}` };
       }
     }
+    const live = statuses?.[id];
+    if (live && live !== 'ready' && !live.startsWith('claimed ')) return { id, ok: false, why: live };
     return { id, ...own };
   });
   if (results.some((r) => !r.ok)) return { ok: false, results, next: null };
