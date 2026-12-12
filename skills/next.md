@@ -62,9 +62,8 @@ park it in the `/oversight` queue, skip the chunk, release it.
 4. **Owner only: settle.** `plan/pending/` on origin/main lists
    more than its README → settle first (`next/land.md` §1).
 5. Read `plan/nexus.lock` (`shape: chunks`, else stop: the repo
-   is on v1), `plan/README.md`, the picked spec,
-   `plan/bearings.md`, the last ~15 lines of `plan/ARCHIVE.md`
-   and `plan/pending/`.
+   is on v1), `plan/README.md`, the picked spec, `plan/bearings.md`,
+   the last ~15 lines of `plan/ARCHIVE.md` and `plan/pending/`.
 
 ### Step 1 — Pick
 
@@ -84,6 +83,11 @@ S]`, names only, never in chat), commit, land, pick again.
   rest, and what blocks it, then run the retro and stop.
 - `status`: print `node scripts/plan/progress.mjs <specs>
   --ref origin/<base>` as it is, and stop.
+- **Check the pick**, skipped only for an explicit chunk-id
+  argument (`/next 07.3`, already its own override above):
+  `node scripts/plan/order.mjs check <id> --ref origin/<base>`.
+  Non-zero: don't claim blindly — re-pick the id it names as
+  first, or record why not, before claiming anything.
 - **Claim before anything else**: `node scripts/claims.mjs
   claim <id>`. Refused (ownership or unmet `needs`): pick again.
 - Free text: the work. Scope it in ≤ 5 lines, ask before
@@ -98,9 +102,8 @@ again). Print the spec's progress (`status`).
 Chunking is the run's whole work: map the spec read-only, give
 every acceptance bullet a stable `A<n>`, write `## Chunks` with
 a true `Measure:` line and S/M/L chunks covering every A-ID
-(`skills/ship-a-chunk.md` Step 1, `concepts/plan-shape.md`).
-Gate, commit `plan: chunk spec <NN>`, land per owner mode
-(Step 5), release the spec's claim, stop.
+(`skills/ship-a-chunk.md` Step 1, `concepts/plan-shape.md`). Gate,
+commit `plan: chunk spec <NN>`, land per owner mode (Step 5), release the spec's claim, stop.
 
 ### Step 3 — Build (always delegated)
 
@@ -112,13 +115,12 @@ The lead cuts the worktree (`next/build.md` §1), then:
 | L | a Workflow: build, then adversarial verify, then fix | `--agents` |
 | `batch` | one Workflow per chunk, disjoint paths | owner only |
 
-The brief (`next/build.md` §2) carries the worktree path, the
-base sha, the chunk line, its A-IDs, the spec and the builder's
-rules: commit slices in the worktree, run only the tests it
-touched, never edit shared plan files, never push. While it
-runs, the lead acts on a `REBOOT` board line and waits for the
-harness's notice, never polling it (build §2). No Agent or
-Workflow tool in this harness: build inline, say so in the close.
+The brief (`next/build.md` §2) carries the worktree path, base
+sha, chunk line, A-IDs, the spec and the builder's rules: commit
+slices, run only the tests touched, never edit shared plan
+files, never push. While it runs, the lead acts on a `REBOOT`
+board line and waits for the harness's notice, never polling
+(build §2). No Agent or Workflow tool here: build inline, say so.
 
 The lead reads the returned diff against every A-ID; a miss
 goes back once, then the lead finishes it.
@@ -132,9 +134,9 @@ goes back once, then the lead finishes it.
    scripts/plan/order.mjs status <id> --ref origin/<base>`).
    Not `ready` → stop loud with that reason, never overwrite.
 3. Write `plan/pending/<id>.md` (`next/land.md` §2): `close`,
-   `date`, `says` (≤ 10 words, what now works), `footguns:`,
-   and only when needed `## Edit`, `## Decisions`,
-   `## Footguns`. Never edit a shared plan file yourself.
+   `date`, `says` (≤ 10 words, what now works), `footguns:`, and
+   only when needed `## Edit`, `## Decisions`, `## Footguns`.
+   Never edit a shared plan file yourself.
 4. Gate again; commit `plan: close <id>` alone.
 
 ### Step 5 — Land per owner mode
@@ -154,12 +156,11 @@ Re-read the board first (`announce.mjs read`). Then (`next/land.md` §3-4):
 
 1. Owner: `claims.mjs release <id>` once main holds it (a
    PR'd claim ends at merge); close the worktree (build §4).
-2. **Retro** (always, even for `peek`): failed commands, edits
-   that didn't apply, wrong assumptions, what review caught. A
-   trap goes into the pending file's `footguns:` or
-   `## Footguns`. A lesson becomes a test, hook or lint where
-   one can catch it; this file grows only by removing as much.
-   Nothing to learn: "retro: clean".
+2. **Retro** (always, even `peek`): failed commands, edits that
+   didn't apply, wrong assumptions, what review caught — into
+   `footguns:` or `## Footguns`. A lesson becomes a test, hook or
+   lint where one can catch it; this file grows only by removing
+   as much. Nothing to learn: "retro: clean".
 3. Report: what works now (1-3 lines), the defaults, what the
    retro changed, the next pick, and the progress as it is.
 
@@ -185,11 +186,10 @@ the progress at its start and end, and never asks.
 - **Gate red 3x on one root cause:** stop loud (`agents.md`); keep
   the claim if the branch holds work worth resuming, else release.
 - **Push rejected 3x:** stop and report; never force.
-- **Nothing ready:** say why per chunk (needs, held, claimed);
-  under `/march` fall through to its next verb; `then expand`
-  or `then build` runs `/expand` (`skills/expand.md` §2).
-- **Builder or Workflow died:** harvest its commits, then
-  finish inline or re-delegate once.
+- **Nothing ready:** say why per chunk (needs, held, claimed); under
+  `/march` fall through to its next verb; `then expand` or `then build` runs `/expand` (`skills/expand.md` §2).
+- **Builder or Workflow died:** harvest its commits, then finish
+  inline or re-delegate once.
 
 ## 8. Quick reference
 
