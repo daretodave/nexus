@@ -3,7 +3,7 @@
 > Last pass: 2026-12-11
 > Pass count: 41
 > Posture: bold
-> Last field research: 2026-12-09
+> Last field research: 2026-12-12
 
 ## Pending
 
@@ -353,6 +353,7 @@
 - generator: research · filed 2026-11-27
 - re-evidence:
   - 2026-12-06 · field · +0 · Mid-2026 guidance on running coding agents unattended converges on treating the loop itself as the production unit: a trigger, a topology, a verifier, and explicit stop rules, with prompt phrasing no…
+  - 2026-12-12 · field · +0 · a mid-2026 static-analysis survey found infinite-loop defects across many agent projects, traced to loops that kept calling models or tools with no stopping condition, reinforcing that an explicit st…
 
 ### [ ] [score 6.0] Fanning a build out to more parallel agents helps less than isolating each one and verifying its ow…
 - proposed: 2026-11-30 (research)
@@ -449,6 +450,8 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-12-06
+- re-evidence:
+  - 2026-12-12 · field · +0 · current CI-automation guides agree that review comments can be fully automated end to end, but a merge or deploy still reads as the one decision that stays a human's, with guides warning it is danger…
 
 ### [ ] [score 6.5] README.md's first read trades scan-ability and promise-accuracy for density
 - proposed: 2026-12-07 (expand, dispatched from iterate — no
@@ -551,6 +554,8 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-12-09
+- re-evidence:
+  - 2026-12-12 · field · +0 · a current framework for grading spec rigor names three levels: spec-first, spec-anchored, and spec-as-source, where the last treats the spec as the source of truth and code as a generated or verified…
 
 ### [ ] [score 6.0] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
 - proposed: 2026-12-11 (expand)
