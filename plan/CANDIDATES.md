@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-12-11
-> Pass count: 41
+> Last pass: 2026-12-12
+> Pass count: 42
 > Posture: bold
 > Last field research: 2026-12-12
 
@@ -453,7 +453,7 @@
 - re-evidence:
   - 2026-12-12 · field · +0 · current CI-automation guides agree that review comments can be fully automated end to end, but a merge or deploy still reads as the one decision that stays a human's, with guides warning it is danger…
 
-### [ ] [score 6.5] README.md's first read trades scan-ability and promise-accuracy for density
+### [ ] [score 7.0] README.md's first read trades scan-ability and promise-accuracy for density
 - proposed: 2026-12-07 (expand, dispatched from iterate — no
   finding scored >=3.0 this tick)
 - filed score: 6.0
@@ -489,6 +489,7 @@
 - conflicts: none known.
 - re-evidence:
   - 2026-12-11 · B · independent, +0.5 · critique pass 48 (dry-run): README.md:317-377 names the same tree's scripts/ line (18+ middot-separated gate legs on one line) as the sharpest voice/density break in the file, the same block this row's proposed scope already targets
+  - 2026-12-12 · B beb05d0 · independent, +0.5 · critique pass 50 (dry-run): README.md:490-503 names Hard rule 6's dense run-on sentence (the rule, the loop exception, two carve-outs and the pre-spec.md exception chained into one paragraph) as another scan/trust break in the same top-to-bottom read this row targets
 
 ### [ ] [score 6.0] Onboarding Welcome's mobile CSS keeps trading one visibility bug for another as single-property overrides stack
 - proposed: 2026-12-08 (expand, dispatched from iterate — no
