@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
 > Last pass: 2026-12-12
-> Pass count: 50
+> Pass count: 51
 
 ## Pending
 
@@ -208,6 +208,61 @@
 - suggested fix: break into a short list — the rule itself, then
   one line per carve-out — instead of one compound sentence.
 - source: dry-run
+
+### [ ] [MED] playbooks/new-project.md §4 "Prune adopt-by-need files" — worked example omits `scripts/ui-walk.mjs` despite its own stated removal rule
+- category: instruction-drift
+- observation: the bullet list says `scripts/ui-walk.mjs` (and
+  its two tests) should be removed "when `Surface` is
+  `service`, `library` or `cli`" (line 504-506), but the
+  worked example two paragraphs later is explicitly "for a
+  `Surface: service` project" and its `rm -f` / `Remove-Item`
+  lists never delete `scripts/ui-walk.mjs` or its tests, even
+  though that is exactly the condition the bullet names. The
+  example's count is also off: it says "none of the nine
+  apply, so remove them all," but ten distinct removal bullets
+  precede it (the six skill bullets, refresh-critique-session +
+  check-secrets-liveness, stack-lifecycle, ui-walk, and the
+  `.claude` settings bundle).
+- evidence: playbooks/new-project.md:504-506 (the ui-walk
+  bullet); :537-566 (bash) and :568-588 (PowerShell) — both
+  `rm -f`/`Remove-Item` lists omit `scripts/ui-walk.mjs` and
+  `scripts/__tests__/ui-walk*.test.mjs`; :540 says "nine" over
+  ten preceding bullets.
+- suggested fix: add `scripts/ui-walk.mjs` and its two
+  `__tests__` files to both the bash and PowerShell removal
+  lists in the worked example, and correct "nine" to the
+  actual bullet count.
+- source: dry-run
+
+### [ ] [MED] /cloud @ mobile (cloud-token) — the two-column grid doesn't collapse once the sidebar has content, slicing and overlapping text
+- category: ui-comprehension
+- observation: on mobile, screens that pair a main panel with a
+  right-hand info-card column keep the desktop two-column grid
+  once that column has real content, instead of stacking
+  vertically. On Cloud loop (once a loop is configured) the
+  "No cloud runs yet" copy collapses into a few-pixels-wide
+  sliver that wraps one word per line and visually overlaps the
+  "TONIGHT" stats card beside it. The same bug hits `/settings`
+  @ mobile (cloud-token): the right-hand checkout-detail column
+  ("lantern", the path, the "Owner" badge and its explanation)
+  is cut off at the viewport's right edge and partly overlaps
+  the left column. The same two screens in a simpler empty
+  state (plain-folder / fleet-to-tug "No cloud loop yet")
+  render as a single clean centered column on mobile, so the
+  bug is specific to the configured/non-empty state, not every
+  screen.
+- evidence: `cloud-token--mobile--cloud.png` and
+  `cloud-token--mobile--settings.png`, walk folder
+  `critique-2026-12-12T15-45-48-651Z`; contrast with
+  `plain-folder--mobile--cloud.png` and
+  `fleet-to-tug--mobile--cloud.png`, which render cleanly.
+- suggested fix: in the mobile breakpoint's layout for these
+  two screens (`packages/cli/src/screens/` Cloud and Settings
+  views), stack the sidebar info-card column below the main
+  panel at narrow widths instead of beside it — the stacking
+  behavior Vault and the onboarding screens already use
+  correctly on mobile.
+- source: walk
 
 ## Done
 
