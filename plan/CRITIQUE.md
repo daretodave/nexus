@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-11
-> Pass count: 49
+> Last pass: 2026-12-12
+> Pass count: 50
 
 ## Pending
 
@@ -216,6 +216,49 @@
   `scripts/verify.mjs` or `agents.md` rule 3 for the full leg
   list.
 - source: dry-run
+
+### [ ] [LOW] README.md:490-503 — Hard rule 6 bundles the rule, the loop exception and two named carve-outs into one dense run-on sentence
+- category: voice
+- observation: every other "Hard rules carried across every
+  project" item is one or two short sentences; rule 6 ("Ask
+  before the first write, or not at all") instead chains the
+  core rule, the loop-mode exception, the `/oversight` escalation,
+  the `/bootstrap` and `/lessons-pr` carve-outs, and the
+  `pre-spec.md` exception into a single tightly nested paragraph
+  with multiple mid-clause parentheticals — the hardest paragraph
+  in the README to parse on a first read, in a section pitched as
+  the fast path.
+- evidence: README.md:490-503 (item 6, from "Ask before the first
+  write, or not at all" through "it isn't a skill yet at that
+  point").
+- suggested fix: break into a short list — the rule itself, then
+  one line per carve-out — instead of one compound sentence.
+- source: dry-run
+
+### [ ] [MED] /onboarding/welcome @ desktop (plain-folder) — every future stepper step is a live link with no visual or functional distinction from a reached one, so a click skips straight past Permissions/Detect/Shape/Secrets/Cloud loop
+- category: ui-comprehension
+- observation: the top stepper (Welcome through Launch) renders
+  every step as a real link regardless of progress — `Stepper`
+  (`packages/cli/src/ui/feedback.jsx:12-27`) wraps each step id in
+  a `NavA` with `href={hrefFor(s.id)}`, and `ObFrame`
+  (`packages/cli/src/screens/onboarding/frame.jsx:15-21`) wires
+  `hrefFor={PATHS.onboarding}` unconditionally; a future step
+  (neither current, done nor skipped) gets state `''`, the same
+  CSS as a plain outlined dot, with no disabled/locked styling
+  (`packages/cli/src/styles/nexus.css:610-623` defines only
+  `.is-done`, `.is-current`, `.is-skipped`). The welcome copy's
+  "You can skip any step" primes a stranger for skipping one step
+  at a time, not for a single click on, say, "Launch" silently
+  jumping past five unvisited steps with no confirmation.
+- evidence: `plain-folder--desktop--onboarding-welcome.png`
+  (identical in `cloud-token--desktop--onboarding-welcome.png` and
+  `fleet-to-tug--desktop--onboarding-welcome.png`), walk folder
+  `.scratch/walk/critique-2026-12-12T00-26-24-914Z/`.
+- suggested fix: in `packages/cli/src/ui/feedback.jsx`, give steps
+  past the furthest one reached a distinct non-link/disabled
+  visual treatment, rather than rendering every future step as an
+  identical live link.
+- source: walk
 
 ## Done
 
