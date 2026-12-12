@@ -19,6 +19,7 @@
 //
 //   node scripts/plan/order.mjs [--ref origin/main] [--mark 34.1,34.2] [--limit 12] [--no-vault] [--json]
 //   node scripts/plan/order.mjs status <id> [--ref origin/main] [--no-vault]
+//   node scripts/plan/order.mjs check <id> [--ref origin/main] [--no-vault]
 //
 // --mark flags chunks as "just plotted" (/plot's after picture; a pending `## Add`'s `07.?slug` reads as the number it
 // settles as); --ref reads the plan at a ref instead of the files; --limit (a whole number from 1, 12 when left out)
@@ -28,6 +29,12 @@
 // `status <id>` loads the plan fresh and prints that id's live status (see `statusOf`) as a single line: 'ready',
 // 'held', 'needs 07.1', 'claimed sam', or 'closed' for an id listed nowhere (already landed, or never existed). A
 // caller (a skill, later) shells out to this at the point it acts, rather than trusting a status read earlier.
+//
+// `check <id>` loads the plan fresh, simulates it, and confirms `<id>` is first on the resulting `next` list — the
+// id `/next`'s Step 1 says it picked, checked against what the Asap/priority/table walk actually computes. Exits 0
+// and prints `check <id>: ok` when it is first; exits 1 and prints `check <id>: first is <other-id>` (or `nothing
+// ready` when `next` is empty) otherwise. It never reimplements the walk: same `simulate()` `status <id>` already
+// calls.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -164,6 +171,14 @@ export function statusOf({ inFlight, next, blocked }, id) {
   return b ? b.why : 'closed';
 }
 
+/** Whether `id` is first on `sim`'s (`simulate()`'s return) `next` list — the pick check. Returns { ok: true } when
+ * it is; { ok: false, first } otherwise, `first` the id actually first (null when `next` is empty: nothing ready).
+ */
+export function checkPick({ next }, id) {
+  const first = next[0]?.id ?? null;
+  return first === id ? { ok: true } : { ok: false, first };
+}
+
 export const USAGE = 'usage: node scripts/plan/order.mjs [--ref origin/main] [--mark 34.1,34.2] [--limit 12] [--no-vault] [--json]';
 
 /** The vault's answer as missing(names): the names no ring holds and the environment doesn't set. Names only. */
@@ -269,6 +284,18 @@ async function main(argv) {
     const plan = await load(path.resolve(cwd), ref, { vault: !argv.includes('--no-vault') });
     console.log(statusOf(simulate(plan), argv[1]));
     return 0;
+  }
+  if (argv[0] === 'check') {
+    const cwd = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+    const plan = await load(path.resolve(cwd), ref, { vault: !argv.includes('--no-vault') });
+    const id = argv[1];
+    const { ok, first } = checkPick(simulate(plan), id);
+    if (ok) {
+      console.log(`check ${id}: ok`);
+      return 0;
+    }
+    console.log(`check ${id}: first is ${first ?? 'nothing ready'}`);
+    return 1;
   }
   const marked = (val('--mark') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const limit = parseLimit(argv.includes('--limit') ? (val('--limit') ?? null) : undefined);
