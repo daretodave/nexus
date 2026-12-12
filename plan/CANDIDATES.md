@@ -594,6 +594,42 @@
   (already promoted and shipped); this is new drift in the
   same area, not a reopening.
 
+### [ ] [score 5.0] CANDIDATES.md's Pending section still carries candidates already promoted and shipped, inflating the night shift's silt metrics
+- proposed: 2026-12-12 (digest)
+- kind: guard
+- source signals: four of the 20 rows `node scripts/pulse.mjs`
+  counts as "Pending" this tick carry a `[promoted
+  2026-08-23 → phase NN]` tag for phases 19, 20, 21 and 22 —
+  all four already shipped and archived (`plan/ARCHIVE.md`:
+  phase 19 at `147439f` 2026-08-23, phase 21 at `ad8ae3c`
+  2026-08-24, phase 22 at `5d2d16c` 2026-08-25, phase 20
+  "spec complete" at `45b742c7..a1f5f127` 2026-10-20) — months
+  before this file's `## Promoted` section existed to catch
+  them. They are 4 of the 5 rows the digest counts as ">21d",
+  and the single oldest (`proposed: 2026-07-03`, 162 days) is
+  one of them: the "oldest pending" age every digest since
+  2026-07-03 has reported is a done row's filing date, not a
+  live one's.
+- rationale: the queue-health numbers `Promote: aged`'s silt
+  line and `/oversight`'s escalation trigger both read
+  (pending count, >21d count, oldest-pending age) are padded
+  by phantom done rows nobody moved to `## Promoted` — nothing
+  in `promote.mjs`'s own `sweep`/`cap` logic checks whether a
+  Pending row's title already matches an `ARCHIVE.md` line, so
+  a row promoted by hand before that convention existed stays
+  stuck forever, nudging the silt thresholds (≥5 >21d, oldest
+  >45d) toward tripping on numbers the real unshipped queue
+  wouldn't earn.
+- proposed scope: `scripts/plan/promote.mjs` (or `pulse.mjs`)
+  gains a check — at `sweep` or pulse time — that flags any
+  Pending row whose `[promoted <date> → phase/spec NN]` tag
+  names a phase/spec `plan/ARCHIVE.md` already lists as
+  shipped, and moves it into `## Promoted`; a one-time manual
+  relocation of these four existing rows now, independent of
+  the mechanism landing.
+- estimated chunks: 1
+- conflicts: none known.
+
 ## Promoted
 
 (moves to the build plan via /oversight)

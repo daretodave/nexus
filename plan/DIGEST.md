@@ -1,57 +1,76 @@
-# Digest — 2026-12-11
+# Digest — 2026-12-12
 
 > Written nightly by `/digest` (see `skills/digest.md`).
 > Overwritten whole each pass; history lives in git.
 
 ## Headline
 
-An eleventh recurrence of the same acknowledged
-march-flatline shape (`#187`) is the whole night: zero
-`march` ticks and zero commits in the 18+ hours since the
-last digest, while the already-drafted fix (spec 83) sits
-release-ready, past its veto window, waiting for the loop to
-resume.
+A productive night — four specs (81-84) shipped, including
+the flatline-alarm lock that finally retires the eleven-cycle
+`#187` saga, plus four critique-sourced CLI/doc fixes — and
+surfaced one finding of its own: 4 of the 20 "pending"
+candidates the queue-health numbers count are phantom rows
+already shipped back in August, filed tonight as a tuning
+candidate.
 
 ## While you were out
 
-`seven_day utilization: 0.5 (allowed, resets
+`seven_day utilization: 0.52 (allowed, resets
 2026-12-14T08:00:00Z)`.
 
-Window: since the last digest commit (2026-12-10 01:06:25
+Window: since the last digest commit (2026-12-11 03:45:06
 UTC).
 
 | Tick (UTC) | Verb | Outcome |
 |---|---|---|
-| 02:58 (12-10) | heartbeat | clean — no alarm; march was still inside its gap at that point. |
-| 09:33 → 09:39 (12-10) | march | no-op — nothing ready to ship; the last successful `march` tick of the window. |
-| *(gap)* | — | **no `march` run at all for 18h+ and still counting** (09:39 12-10 → past 03:40 12-11) — at least five scheduled `17 */3 * * *` slots (12:17, 15:17, 18:17, 21:17, 00:17) missed outright. |
-| 22:38 (12-10) | heartbeat → flatline alarm | opened `#187`, the eleventh recurrence of the same schedule-throttling shape (`#60`, `#67`, `#78`, `#93`, `#128`, `#163`, `#166`, `#167`, `#175`, `#183`); the fix (spec 83 / candidate `#178`) is already drafted and sitting in the Held lane, its own veto window now expired. |
+| 05:51 → 07:12 (12-11) | march chain | specs 81 (no mid-build checkpoint fits — recorded as a footgun), 82 (builder's own retry cap, 3 per failing test) and 83 (flatline alarm gets the same since/until/max_age lock the realized-cadence alarm carries) each chunked, built, closed and settled; veto sweep (0 vetoed, 3 released); 1 issue triaged; critique pass 48 (4 findings: 1 high, 1 med, 2 low); expand pass 41 (1 candidate). |
+| 07:12 → 23:25 (12-11) | — | **16h13m march gap** — no tick ran. Heartbeat's 15:01 check landed inside the gap but under its 10h alarm threshold, so no new flatline issue filed; `#187` (opened 22:38 on 12-10) stayed open through it. |
+| 23:25 → 23:56 (12-11) | march chain | resumes: closes `#187` — the eleventh flatline recurrence, spec 83's lock having already landed hours earlier; ships the `/cloud` "Run one pass now" disable fix (closes `#188`); critique pass 49 (1 finding, med). |
+| 23:56 (12-11) → 00:24 (12-12) | march chain | research pass (3 field candidates); ships the `/bootstrap`-prune cross-reference fix (closes `#189`); veto sweep (0 vetoed, 2 released); ships `new-project.md`'s Remote + mode subsection fix (closes `#190`). |
+| 00:24 → 01:37 (12-12) | march chain | critique pass 50 (2 findings: 1 med, 1 low); spec 84 chunked, built, closed and settled (`claim()` now refuses an unmet-needs id); ships the onboarding-stepper lock fix (closes `#191`). |
 
 `heartbeat` itself stayed clean throughout this window — only
-`march`'s own cron went quiet.
+`march`'s own cron went quiet, and it self-recovered before a
+new alarm's threshold tripped.
 
 ## Shipped
 
-Nothing. Zero commits landed in this window — the entire
-26.5h since the last digest (`5b84a38`) is the `march`
-flatline above: no chunk, no fix, no plan update.
+- **Spec 81** — no mid-build checkpoint fits the build loop;
+  the reasoning is recorded as a footgun
+  (`identity/footguns.md`), not added as a mechanism.
+- **Spec 82** — the builder's own brief now caps per-test fix
+  attempts at 3, matching the loop's other retry caps.
+- **Spec 83** — the flatline alarm reads a since/until/max_age
+  lock the same shape the realized-cadence alarm already
+  carries, closing the eleven prior round-trips (`#60`, `#67`,
+  `#78`, `#93`, `#128`, `#163`, `#166`, `#167`, `#175`, `#183`,
+  `#187`).
+- **Spec 84** — `claims.mjs`'s `claim()` now refuses an id
+  whose `needs` aren't done, instead of catching it only at
+  gate time.
+- Four critique-sourced fixes: `#188` (`/cloud`'s "Run one
+  pass now" stayed active with no sign-in secret), `#189`
+  (pruning `/bootstrap` left a dangling cross-reference in the
+  oversight row), `#190` (`new-project.md`'s remote/mode prose
+  interrupted the Standing-decisions thread), `#191`
+  (onboarding stepper's future steps rendered as live links
+  with no lock).
 
 ## Queues now
 
-- **Build plan:** 6 specs, 2 chunks left, 0 held chunks.
-  Spec 73.1 still needs an interactive `/doctor
-  prompt-audit` run; 73.2 waits on it. Held lane: specs
-  81–83's veto windows have expired (release-ready, `#176`–
-  `#178`), 84–85 still wait until 2026-12-11 (`#184`,
-  `#185`) — unchanged from yesterday since no `march` tick
-  ran to act on them.
-- **AUDIT:** 2 pending (both LOW, 2.7–2.8: the two
-  onboarding/welcome rows), last pass 2026-12-09 (pass 150,
-  ~46h ago) — still fresh.
-- **CRITIQUE:** 10 pending (all LOW), last pass 2026-12-09
-  (pass 47).
-- **CANDIDATES:** 19 pending (5 >21d), oldest 161d (proposed
-  2026-07-03).
+- **Build plan:** 2 specs, 2 chunks left, 0 held chunks. Spec
+  73.1 still needs an interactive `/doctor prompt-audit` run;
+  73.2 waits on it. Spec 85 (whether `/next`'s pick is checked
+  against `order.mjs`) is planned but not chunked yet. Held
+  lane: empty — 81-83 shipped and deleted this window.
+- **AUDIT:** 2 pending (both LOW, 2.7-2.8, the two
+  onboarding/welcome rows — unchanged), last pass 2026-12-11
+  (pass 151) — still fresh.
+- **CRITIQUE:** 13 pending, last pass 2026-12-12 (pass 50,
+  ~1h ago).
+- **CANDIDATES:** 20 pending (5 >21d), oldest 162d (proposed
+  2026-07-03) — see this tick's own tuning proposal below:
+  4 of those 5 are already-shipped rows nobody relocated.
 - **Support (fix-all):** 0 open user issues · first response
   none (0 opened in 7d) · close none in 7d.
 - **Improve:** `bold` · overrides: Support fix-all, Promote
@@ -60,7 +79,10 @@ flatline above: no chunk, no fix, no plan update.
 
 ## Unreleased CLI fixes
 
-26 since `cli-v0.6.5` (0 new this window) — `44cf41e`
+28 since `cli-v0.6.5` (2 new this window) — `93fd071`
+fix(cli): onboarding stepper locks future steps instead of
+rendering them as live links, `21196e7` fix(cli): Run one
+pass now disables while sign-in is missing, `44cf41e`
 fix(cli): cloud loop topbar badge no longer reads "live" with
 no sign-in, `f51d23d` fix(cli): welcome's mobile CTA stops
 hiding behind the loop diagram, `b4a1498` fix(cli): inbox
@@ -102,62 +124,48 @@ pick, Research `<n>d`).
 ## Needs you
 
 - No escalate lines (0 open user issues).
-- auto-promoted 81 "Whether the chunk-build loop needs a
-  checkpoint before the final gate" (veto until 2026-12-10,
-  `#176`), auto-promoted 82 "Whether the builder's own brief
-  states a retry cap before it escalates" (veto until
-  2026-12-10, `#177`), auto-promoted 83 "Whether the flatline
-  alarm needs the same lock the realized-cadence alarm
-  already carries" (veto until 2026-12-10, `#178`),
-  auto-promoted 84 "Whether `claims.mjs claim()` should
-  refuse a chunk whose `needs` aren't done, instead of
-  catching it only at gate time" (veto until 2026-12-11,
-  `#184`), and auto-promoted 85 "Whether `/next`'s stated
-  pick is checked against what `order.mjs` would compute,
-  instead of trusted on its own say" (veto until 2026-12-11,
-  `#185`), 3 awaiting — 3 of 5 Held lines now past veto
-  (81–83, release-ready the next `march` tick), 2 still in
-  window (84–85, until 2026-12-11). Candidate queue silting:
-  19 pending (5 >21d), oldest 161d (proposed 2026-07-03) —
-  unchanged from yesterday (no cut, no new research this
-  window; `promote.mjs cuts --since 2026-12-10` → none).
-- motion stalled: shipped 6 / baseline 32.5 · 2026-W49
-  against 2026-W45..2026-W48 (3 so far in 2026-W50); floor
-  16.25 — `#174` stays open. A fourth straight quiet window
-  (tonight's zero commits included) leaves week 50 further
-  behind, though the floor only judges completed weeks.
-- `#187` (the eleventh flatline-alarm recurrence) is open
-  and, unlike the prior ten (`#60`, `#67`, `#78`, `#93`,
-  `#128`, `#163`, `#166`, `#167`, `#175`, `#183`), has not
-  yet been settled: every earlier one got closed by the next
-  `march` tick's triage/settle step pointing at spec 83's
-  Findings note, and no tick has run since this one opened
-  (22:38 12-10 → now). Nothing new is wrong beyond the same
-  diagnosed cause — it should close itself once `march`
-  resumes.
+- auto-promoted none (`promote.mjs sweep`: clean — Held lane
+  empty). Candidate queue silting trigger is still active
+  though: 20 pending (5 >21d), oldest 162d (proposed
+  2026-07-03), up from 19/161d yesterday — no cut this window
+  (`promote.mjs cuts --since 2026-12-11` → none). This tick's
+  own digging found the cause worth a tuning proposal (below):
+  4 of those 5 >21d rows, including the single oldest, are
+  candidates already shipped back in August that nobody moved
+  out of Pending.
+- motion stalled: shipped 6 / baseline 32.5 · 2026-W49 against
+  2026-W45..2026-W48 (12 so far in 2026-W50); floor 16.25 —
+  `#174` stays open. Tonight's four specs plus four
+  critique-sourced fixes count toward W50, not the already-
+  locked W49 verdict the floor judges.
 - No blocked rows, no open needs-user issues, no open
   `[needs-user-call]` rows.
-- Nothing to rotate — the secrets-audit log is local, so this
-  cloud run skips it.
+- Nothing to rotate — `secrets.mjs audit` reports 0 events this
+  run.
 
 ## Today's intent
 
-No cloud-pickable chunk: spec 73.1 needs a local/interactive
-session (`/doctor prompt-audit`) and 73.2 waits on it; specs
-81–85 are unchunked, with 81–83 now past their veto window
-(release-ready the moment `march` next ticks) and 84–85
-still waiting until 2026-12-11. The top AUDIT finding is
-`[LOW, 2.8]` `/onboarding/welcome` @ desktop — the "other
-agent" path reads as inert footnote text, not a control, in
+No cloud-pickable chunk: spec 73.1 still needs a local
+`/doctor prompt-audit` session and 73.2 waits on it; spec 85
+remains unchunked. The top AUDIT finding is `[LOW, 2.8]`
+`/onboarding/welcome` @ desktop — the "other agent" path reads
+as inert footnote text, not a control, in
 `packages/cli/src/screens/onboarding/Welcome.jsx`.
 
 ## Tuning proposals
 
-None. Tonight's whole story is the eleventh recurrence of the
-already-diagnosed `march` flatline (`#187`) — the fix is
-already drafted (spec 83, candidate `#178`) and sitting
-release-ready in the Held lane past its veto window; filing a
-second, duplicate tuning for the same signal would be churn.
-The motion stall (`#174`) already has its designed response
-(`stall_action promote`), and nothing new happened tonight to
-change that read.
+Filed one: `plan/CANDIDATES.md` now carries "CANDIDATES.md's
+Pending section still carries candidates already promoted and
+shipped, inflating the night shift's silt metrics" (score
+5.0). Four Pending rows tagged `[promoted 2026-08-23 → phase
+19/20/21/22]` are already archived and shipped months ago
+(`147439f`, `ad8ae3c`, `5d2d16c`, `45b742c7..a1f5f127`) but
+were never moved to `## Promoted` — they are 4 of the 5 rows
+every recent digest has counted as ">21d pending", including
+the single oldest (162d, proposed 2026-07-03). The real
+unshipped-pending picture is healthier than the headline
+numbers suggest; proposed scope is a `promote.mjs`/`pulse.mjs`
+check that catches a Pending row whose promoted tag already
+matches an `ARCHIVE.md` line, plus a one-time manual
+relocation of these four now. Filed as a candidate, not
+applied — `/oversight` promotes.
