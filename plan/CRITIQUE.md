@@ -234,37 +234,25 @@
   actual bullet count.
 - source: dry-run
 
-### [ ] [MED] /cloud @ mobile (cloud-token) — the two-column grid doesn't collapse once the sidebar has content, slicing and overlapping text
+## Done
+
+### [x] [MED] /cloud @ mobile (cloud-token) — the two-column grid doesn't collapse once the sidebar has content, slicing and overlapping text — this commit (closes #193)
 - category: ui-comprehension
-- observation: on mobile, screens that pair a main panel with a
-  right-hand info-card column keep the desktop two-column grid
-  once that column has real content, instead of stacking
-  vertically. On Cloud loop (once a loop is configured) the
-  "No cloud runs yet" copy collapses into a few-pixels-wide
-  sliver that wraps one word per line and visually overlaps the
-  "TONIGHT" stats card beside it. The same bug hits `/settings`
-  @ mobile (cloud-token): the right-hand checkout-detail column
-  ("lantern", the path, the "Owner" badge and its explanation)
-  is cut off at the viewport's right edge and partly overlaps
-  the left column. The same two screens in a simpler empty
-  state (plain-folder / fleet-to-tug "No cloud loop yet")
-  render as a single clean centered column on mobile, so the
-  bug is specific to the configured/non-empty state, not every
-  screen.
 - evidence: `cloud-token--mobile--cloud.png` and
   `cloud-token--mobile--settings.png`, walk folder
   `critique-2026-12-12T15-45-48-651Z`; contrast with
   `plain-folder--mobile--cloud.png` and
   `fleet-to-tug--mobile--cloud.png`, which render cleanly.
-- suggested fix: in the mobile breakpoint's layout for these
-  two screens (`packages/cli/src/screens/` Cloud and Settings
-  views), stack the sidebar info-card column below the main
-  panel at narrow widths instead of beside it — the stacking
-  behavior Vault and the onboarding screens already use
-  correctly on mobile.
+- fix: `.cl-wrap` (Cloud, `minmax(0, 1fr) 360px`) and `.set-sec`
+  (Settings, `232px minmax(0, 1fr)`) had no `max-width: 760px`
+  override; both base rules sit after the file's first 760px
+  block, so a second block (placed after both, the `.ob-grid`
+  cascade lesson) stacks each to one column.
+  `packages/cli/design/handoff/nexus.css` carries the same two
+  rules (`design/handoff/README.md`'s "Changes from the
+  delivered files"). Re-walked `cloud-token --viewports mobile`:
+  0 findings, both screens single-column.
 - source: walk
-
-## Done
 
 ### [x] [LOW] playbooks/new-project.md:337 / existing-project.md:142 — the bulk `templates/claude` → `.claude` copy leaves a stray duplicate `.claude/CLAUDE.md` the kit's own tree doesn't carry — this commit (closes #192)
 - category: instruction-drift

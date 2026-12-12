@@ -1698,6 +1698,14 @@ textarea.field { resize: none; }
 .stat { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--well); }
 .stat b { font-family: var(--font-display); font-size: 24px; line-height: 30px; font-weight: 600; color: var(--text); }
 .stat span { font-size: 12px; line-height: 16px; color: var(--text-3); }
+/* Second @media (max-width: 760px) block, placed after .set-sec (line 955)
+   and .cl-wrap/.cl-side above: folding this into the earlier 760px block
+   near the top of the file would lose the cascade to those later same-
+   specificity rules, same lesson as the .ob-grid comment further down. */
+@media (max-width: 760px) {
+  .set-sec { grid-template-columns: 1fr; gap: 14px; }
+  .cl-wrap { grid-template-columns: 1fr; }
+}
 
 /* recover from a workflow folder */
 .rec-wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 352px minmax(0, 1fr); gap: 22px; align-items: start; }

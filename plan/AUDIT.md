@@ -1,10 +1,23 @@
 # Kit audit
 
-> Last pass: 2026-12-11
-> Pass count: 151
+> Last pass: 2026-12-12
+> Pass count: 152
 > Bias: none
 
 ## Pending
+
+### [ ] [MED, 4.5] playbooks/new-project.md §4 "Prune adopt-by-need files" — worked example omits `scripts/ui-walk.mjs` despite its own stated removal rule
+- category: instruction-drift
+- impact: 5, ease: 9
+- evidence: the bullet says `scripts/ui-walk.mjs` (+2 tests)
+  removes for `Surface: service|library|cli` (line 504-506),
+  but the worked `Surface: service` example's `rm -f` /
+  `Remove-Item` lists (:537-566, :568-588) never delete it, and
+  :540 says "nine" over ten preceding removal bullets.
+- next: `playbooks/new-project.md` — add `scripts/ui-walk.mjs`
+  + its two `__tests__` files to both removal lists, fix the
+  count.
+- source: plan/CRITIQUE.md (Pending)
 
 ### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
 - category: ui-comprehension
@@ -15,6 +28,26 @@
   toggle.
 - next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
   give the `.ob-link` toggle a visible affordance.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.8] README.md:3-8 — the opening pitch uses "chunks" and the verb list before either is defined
+- category: comprehension
+- impact: 4, ease: 7
+- evidence: the opening paragraph names chunks and the
+  pick/build/gate/commit/push verbs; neither is defined until
+  README.md:194-198 and :217-238, 150+ lines later.
+- next: README.md:3-8 — add a forward pointer ("chunks and
+  verbs explained in What you get, below").
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.8] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined
+- category: comprehension
+- impact: 4, ease: 7
+- evidence: the opening "By the end, you'll have" list names
+  "the canonical sibling" (line 17) with no definition until
+  §3 (:299-311), ~280 lines later.
+- next: `playbooks/new-project.md:17` — add a short
+  parenthetical at first use.
 - source: plan/CRITIQUE.md (Pending)
 
 ### [ ] [LOW, 2.7] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
@@ -28,6 +61,22 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [MED, 4.9] /cloud @ mobile (cloud-token) and /settings @ mobile — the two-column grid doesn't collapse once the sidebar has content, slicing and overlapping text — this commit (closes #193)
+- category: ui-comprehension
+- impact: 7, ease: 7
+- evidence: `.cl-wrap` (`minmax(0, 1fr) 360px`) and `.set-sec`
+  (`232px minmax(0, 1fr)`) had no `max-width: 760px` override;
+  at mobile widths the fixed tracks cut off or overlapped real
+  content (Cloud's stat card, Settings' lantern/path/Owner
+  badge row).
+- fix: a second `@media (max-width: 760px)` block (after both
+  base rules, past the file's first 760px block — the
+  `.ob-grid` cascade lesson) stacks both to one column; carried
+  into `packages/cli/design/handoff/nexus.css` identically.
+  Re-walked `cloud-token --viewports mobile`: 0 findings.
+- source: plan/CRITIQUE.md (Pending)
+- issue: #193
 
 ### [x] [MED, 4.8] playbooks/new-project.md §2 "Stack + bearings" — remote/mode setup interrupts the Standing-decisions thread — this commit (closes #190)
 - category: ordering

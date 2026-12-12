@@ -84,7 +84,7 @@ This folder is not in the npm package (`package.json` `files`).
 
 ## Changes from the delivered files
 
-One edit, so the kit's emoji gate holds: two glyphs in
+Two edits, so the kit's emoji gate holds: two glyphs in
 `HeadsDown.dc.html` have emoji presentations on some systems, so
 they are swapped for look-alikes without one (the gate now rejects
 the originals; `scripts/verify.mjs`, the emoji leg).
@@ -93,6 +93,18 @@ the originals; `scripts/verify.mjs`, the emoji leg).
 |---|---|---|
 | U+25C0 (black left-pointing triangle) | U+25C2 (the small one) | the "has 4 questions waiting" pointer |
 | U+25AA (black small square) | U+25A0 (black square) | the context legend swatches |
+
+One CSS addition, not a swap: `nexus.css` had no `max-width:
+760px` rule for `.cl-wrap` (Cloud loop's main/sidebar grid) or
+`.set-sec` (Settings' per-section label/content grid) — both
+boards are desktop mockups, so the gap never showed there, but
+at mobile widths their fixed-width tracks (`360px`, `232px`)
+cut off or overlapped real content once the sidebar held more
+than an empty state. Added a second `@media (max-width: 760px)`
+block, after both rules' own declarations (the `.ob-grid`
+cascade lesson a few hundred lines down applies here too),
+stacking each into one column. Carried into `src/styles/
+nexus.css` identically, per "change both together, or neither."
 
 Everything else is byte for byte as delivered.
 
