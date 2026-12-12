@@ -1,7 +1,7 @@
 # Candidates
 
 > Last pass: 2026-12-12
-> Pass count: 42
+> Pass count: 43
 > Posture: bold
 > Last field research: 2026-12-12
 
@@ -373,8 +373,9 @@
 - conflicts: none known.
 - generator: research · filed 2026-11-30
 
-### [ ] [score 6.0] Kit docs keep introducing a term or heading promise before the reader reaches its definition
+### [ ] [score 6.5] Kit docs keep introducing a term or heading promise before the reader reaches its definition
 - proposed: 2026-12-01 (expand)
+- filed score: 6.0
 - kind: product
 - source signals: A — three independent, unrelated AUDIT/CRITIQUE
   rows share one root cause, each filed from a separate
@@ -411,6 +412,8 @@
   time.
 - estimated chunks: 1
 - conflicts: none known.
+- re-evidence:
+  - 2026-12-12 · B 2403243 · independent, +0.5 · critique pass 51: README's 'Three doors in' heading (41-90) re-confirmed as a 4th-sibling-heading promise mismatch, one of this row's three cited instances
 
 ### [ ] [score 6.0] Coding-agent loops are named by shape: turn, goal, time, or proactive
 - proposed: 2026-12-03 (research)
@@ -491,9 +494,10 @@
   - 2026-12-11 · B · independent, +0.5 · critique pass 48 (dry-run): README.md:317-377 names the same tree's scripts/ line (18+ middot-separated gate legs on one line) as the sharpest voice/density break in the file, the same block this row's proposed scope already targets
   - 2026-12-12 · B beb05d0 · independent, +0.5 · critique pass 50 (dry-run): README.md:490-503 names Hard rule 6's dense run-on sentence (the rule, the loop exception, two carve-outs and the pre-spec.md exception chained into one paragraph) as another scan/trust break in the same top-to-bottom read this row targets
 
-### [ ] [score 6.0] Onboarding Welcome's mobile CSS keeps trading one visibility bug for another as single-property overrides stack
+### [ ] [score 6.5] Onboarding Welcome's mobile CSS keeps trading one visibility bug for another as single-property overrides stack
 - proposed: 2026-12-08 (expand, dispatched from iterate — no
   finding scored >=3.0 this tick)
+- filed score: 6.0
 - kind: product
 - source signals: F (product telemetry) + A — this is the third
   distinct round of a fix-creates-regression cycle on the same
@@ -537,6 +541,8 @@
   2026-12-02) and the 2026-11-18 rejected row (both earlier
   rounds of the same recurring pattern, not duplicates of this
   one).
+- re-evidence:
+  - 2026-12-12 · F 2403243 · independent, +0.5 · two fresh LOW ui-comprehension rows on /onboarding/welcome (inert 'other agent' toggle, two verbs for one action) land in AUDIT.md Pending this tick, the same screen this row already tracks for shedding one finding per patch
 
 ### [ ] [score 6.0] Review automation splits into two named architectures: pipeline (deterministic staged checks) and a…
 - proposed: 2026-12-09 (research)
@@ -558,8 +564,9 @@
 - re-evidence:
   - 2026-12-12 · field · +0 · a current framework for grading spec rigor names three levels: spec-first, spec-anchored, and spec-as-source, where the last treats the spec as the source of truth and code as a generated or verified…
 
-### [ ] [score 6.0] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
+### [ ] [score 6.5] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
 - proposed: 2026-12-11 (expand)
+- filed score: 6.0
 - kind: product
 - source signals: B — three independent CRITIQUE rows
   (plan/CRITIQUE.md Pending), all in the same block a prior
@@ -594,6 +601,8 @@
 - conflicts: none known — distinct from the phase-19 candidate
   (already promoted and shipped); this is new drift in the
   same area, not a reopening.
+- re-evidence:
+  - 2026-12-12 · B 2403243 · independent, +0.5 · critique pass 51: submodule-path hardcode finding re-confirms the same ../nexus/ gap already cited in this row's filed scope
 
 ### [ ] [score 5.0] CANDIDATES.md's Pending section still carries candidates already promoted and shipped, inflating the night shift's silt metrics
 - proposed: 2026-12-12 (digest)
