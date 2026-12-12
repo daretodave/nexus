@@ -75,4 +75,25 @@ call.
 ## Chunks
 Measure: 4 open · 0 closed · next A5
 
-Not chunked yet.
+- [ ] **85.1** Add `order.mjs`'s pick-check mode, wire it into
+  `/next` Step 1 · M · closes A1, A2, A3, A4 · needs —
+  - Read `scripts/plan/order.mjs`'s `simulate()`/`render()`/
+    `statusOf()` and `skills/next.md` Step 1 end to end before
+    writing anything: confirm the existing next-up computation
+    can run a second time, cheaply, purely to check a pick
+    rather than produce one (A4 — no parallel computation).
+  - Add a `check <id>` mode to `order.mjs` (mirrors the
+    existing `status <id>` subcommand's shape): it calls
+    `simulate()`, reports whether `<id>` is first on the
+    resulting `next` list, and exits non-zero naming the id
+    that actually is first when it isn't (A1).
+  - Wire it into `skills/next.md` Step 1, run right before
+    `claims.mjs claim()`, whenever the pick is not an explicit
+    chunk-id argument (`/next`, `/next top`, free text, and the
+    Asap/priority/table walk all go through the check; `/next
+    07.3` already names its own override and skips it — A3).
+    Document the refusal path in Step 1's text: a failed check
+    names the id `order.mjs` computed as first, and the lead
+    either re-picks that one or records why not, before
+    claiming anything (A2).
+  - Plan + script only: no `packages/cli` surface changes.
