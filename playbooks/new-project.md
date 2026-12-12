@@ -478,7 +478,11 @@ table:
   skill + command file are at stake here).
 - `skills/bootstrap.md` + `.claude/commands/bootstrap.md` +
   `scripts/bootstrap.mjs` (and its test) — remove unless you plan to run
-  `/bootstrap` as the setup executor.
+  `/bootstrap` as the setup executor. Removing it also means
+  stripping the oversight row's `` (`bootstrap` carries the one
+  narrow provisioning exception) `` parenthetical from the
+  just-copied `agents.md` — left in, it points at a skill no
+  longer on disk.
 
 For every one of the six above you remove, also strip its row
 from the just-copied root `agents.md`: the matching line in the
@@ -552,6 +556,7 @@ sed -i.bak \
     -e '/skills\/moderate\.md/d' -e '/^\/moderate\s/d' \
     -e '/skills\/digest\.md/d' -e '/^\/digest\s/d' \
     -e '/skills\/bootstrap\.md/d' -e '/^\/bootstrap\s/d' \
+    -e 's/asks anything (`bootstrap` carries the one narrow provisioning exception)\./asks anything./' \
     agents.md && rm -f agents.md.bak
 ```
 
@@ -576,13 +581,16 @@ Remove-Item -ErrorAction SilentlyContinue skills\ship-data.md, skills\ship-migra
   $_ -notmatch 'skills/digest\.md' -and $_ -notmatch '^/digest\s' -and
   $_ -notmatch 'skills/bootstrap\.md' -and $_ -notmatch '^/bootstrap\s'
 } | Set-Content agents.md
+(Get-Content agents.md) -replace ' \(`bootstrap` carries the one narrow provisioning exception\)\.', '.' |
+  Set-Content agents.md
 ```
 
 A different removal set needs the matching `sed`/`Where-Object`
 clauses swapped in — the pattern per skill is one `skills/<name>.md`
 line-match plus one `^/<name>\s` line-match, plus `` `brander` ``
-for `ship-asset`. Commit the templates as a single commit: `chore:
-nexus templates copied`.
+for `ship-asset`, and (`bootstrap` only) the extra substitution
+that strips the oversight row's parenthetical. Commit the
+templates as a single commit: `chore: nexus templates copied`.
 
 (nexus checks this walkthrough mechanically, on itself, with
 `node scripts/adopt-dryrun.mjs` — see `skills/critique.md`.)

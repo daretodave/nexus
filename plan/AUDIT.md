@@ -6,18 +6,6 @@
 
 ## Pending
 
-### [ ] [MED, 4.8] playbooks/new-project.md §4 prune commands vs templates/agents.md:207 — pruning `/bootstrap` leaves a dangling cross-reference in the oversight row
-- category: instruction-drift
-- impact: 6, ease: 8
-- evidence: running §4's own prune block for the `/bootstrap`
-  opt-out leaves `templates/agents.md:207`'s oversight row
-  pointing at a file the prune just deleted.
-- next: `playbooks/new-project.md` §4 — add a line to the
-  `/bootstrap`-opt-out prune block that strips the parenthetical
-  from the `oversight` row (or reword line 207 so pruning
-  `bootstrap` needs no companion edit).
-- source: plan/CRITIQUE.md (Pending)
-
 ### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
 - category: ui-comprehension
 - impact: 4, ease: 7
@@ -40,6 +28,18 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [MED, 4.8] playbooks/new-project.md §4 prune commands vs templates/agents.md:207 — pruning `/bootstrap` leaves a dangling cross-reference in the oversight row — this commit (closes #189)
+- category: instruction-drift
+- impact: 6, ease: 8
+- evidence: running §4's own prune block for the `/bootstrap`
+  opt-out leaves `templates/agents.md:207`'s oversight row
+  pointing at a file the prune just deleted.
+- next: `playbooks/new-project.md` §4 — add a line to the
+  `/bootstrap`-opt-out prune block that strips the parenthetical
+  from the `oversight` row (or reword line 207 so pruning
+  `bootstrap` needs no companion edit).
+- source: plan/CRITIQUE.md (Pending)
 
 ### [x] [HIGH, 6.4] /cloud @ desktop (cloud-token) — "Run one pass now" renders fully active next to "sign-in needed" and a missing OAuth secret — this commit (closes #188)
 - category: ui-comprehension
@@ -1229,15 +1229,3 @@
   pre-existing sandbox artifact (`safe.bareRepository=explicit`
   in this session's `~/.gitconfig`, not the GitHub Actions
   runner) reproduced identically on an unmodified checkout.
-
-### [x] [user-issue #103] [MEDIUM] support.mjs sla re-flags issues forever: plotted chunks never carry Refs #N for tell to close — closed 2026-11-11
-- category: external-issue
-- resolution: plotted as spec 64 (past `sla_hours` with no
-  Asap line naming it, `skills/march.md` Step 1.5) and built
-  as chunk 64.1 the same tick: `skills/next/land.md` §2 (and
-  its `templates/` twin) now teach the `says` field to end
-  ` (#N)` when the chunk closing is issue-born, so `ARCHIVE.md`'s
-  line still names the issue once settle removes the Asap lane
-  line, and `support.mjs sla`'s existing `names(archive, n)`
-  check keeps recognizing the work as done (archive
-  `edf529da..edf529da`, spec 64 complete).

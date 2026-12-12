@@ -186,33 +186,6 @@
 - source: dry-run
 
 
-### [ ] [MED] playbooks/new-project.md §4 prune commands vs templates/agents.md:207 — pruning `/bootstrap` leaves a dangling cross-reference in the oversight row
-- category: instruction-drift
-- observation: running the playbook's own §4 prune block for
-  `/bootstrap` (the `rm`/`sed` sequence removing
-  `skills/bootstrap.md`, `scripts/bootstrap.mjs`,
-  `.claude/commands/bootstrap.md` and the `^/bootstrap\s` line)
-  deletes the `bootstrap` skill's own row and its invocation
-  line, but `templates/agents.md:207`'s `oversight` row still
-  reads "the general-purpose skill that asks anything
-  (`bootstrap` carries the one narrow provisioning exception)"
-  — the sed patterns match `skills/bootstrap.md` and
-  `^/bootstrap\s`, neither of which appears on line 207, so the
-  parenthetical survives pointing at a skill that's no longer on
-  disk. The playbook's own stated rationale for pruning ("the
-  kit's own cold-start entry point still advertises a command
-  that isn't on disk") is violated by this one surviving
-  reference.
-- evidence: reproduced by running the playbook's literal §4
-  prune block against a fresh `templates/` copy, then
-  `grep -n bootstrap agents.md` on the result;
-  `templates/agents.md:207`.
-- suggested fix: add a line to §4's prune block for the
-  `/bootstrap`-opt-out case that strips the parenthetical from
-  the `oversight` row (or rephrase line 207 so pruning
-  `bootstrap` needs no companion edit).
-- source: dry-run
-
 ### [ ] [LOW] prompts/adopt.md:28-40 — step 4 lists both playbooks before narrowing to one, reading as "read both" for a beat
 - category: voice
 - observation: the agent prompt's step 4 names
@@ -271,6 +244,33 @@
 - source: dry-run
 
 ## Done
+
+### [x] [MED] playbooks/new-project.md §4 prune commands vs templates/agents.md:207 — pruning `/bootstrap` leaves a dangling cross-reference in the oversight row — this commit (closes #189)
+- category: instruction-drift
+- observation: running the playbook's own §4 prune block for
+  `/bootstrap` (the `rm`/`sed` sequence removing
+  `skills/bootstrap.md`, `scripts/bootstrap.mjs`,
+  `.claude/commands/bootstrap.md` and the `^/bootstrap\s` line)
+  deletes the `bootstrap` skill's own row and its invocation
+  line, but `templates/agents.md:207`'s `oversight` row still
+  reads "the general-purpose skill that asks anything
+  (`bootstrap` carries the one narrow provisioning exception)"
+  — the sed patterns match `skills/bootstrap.md` and
+  `^/bootstrap\s`, neither of which appears on line 207, so the
+  parenthetical survives pointing at a skill that's no longer on
+  disk. The playbook's own stated rationale for pruning ("the
+  kit's own cold-start entry point still advertises a command
+  that isn't on disk") is violated by this one surviving
+  reference.
+- evidence: reproduced by running the playbook's literal §4
+  prune block against a fresh `templates/` copy, then
+  `grep -n bootstrap agents.md` on the result;
+  `templates/agents.md:207`.
+- suggested fix: add a line to §4's prune block for the
+  `/bootstrap`-opt-out case that strips the parenthetical from
+  the `oversight` row (or rephrase line 207 so pruning
+  `bootstrap` needs no companion edit).
+- source: dry-run
 
 ### [x] [HIGH] /cloud @ desktop (cloud-token) — "Run one pass now" renders fully active next to "sign-in needed" and a missing OAuth secret — this commit (closes #188)
 - category: ui-comprehension
