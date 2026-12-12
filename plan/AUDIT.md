@@ -6,19 +6,6 @@
 
 ## Pending
 
-### [ ] [MED, 4.5] playbooks/new-project.md §4 "Prune adopt-by-need files" — worked example omits `scripts/ui-walk.mjs` despite its own stated removal rule
-- category: instruction-drift
-- impact: 5, ease: 9
-- evidence: the bullet says `scripts/ui-walk.mjs` (+2 tests)
-  removes for `Surface: service|library|cli` (line 504-506),
-  but the worked `Surface: service` example's `rm -f` /
-  `Remove-Item` lists (:537-566, :568-588) never delete it, and
-  :540 says "nine" over ten preceding removal bullets.
-- next: `playbooks/new-project.md` — add `scripts/ui-walk.mjs`
-  + its two `__tests__` files to both removal lists, fix the
-  count.
-- source: plan/CRITIQUE.md (Pending)
-
 ### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
 - category: ui-comprehension
 - impact: 4, ease: 7
@@ -61,6 +48,19 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [MED, 4.5] playbooks/new-project.md §4 "Prune adopt-by-need files" — worked example omits `scripts/ui-walk.mjs` despite its own stated removal rule — this commit (closes #194)
+- category: instruction-drift
+- impact: 5, ease: 9
+- evidence: the bullet says `scripts/ui-walk.mjs` (+2 tests)
+  removes for `Surface: service|library|cli` (line 504-506),
+  but the worked `Surface: service` example's `rm -f` /
+  `Remove-Item` lists (:537-566, :568-588) never deleted it, and
+  :540 said "nine" over ten preceding removal bullets.
+- fix: added `scripts/ui-walk.mjs` and its two `__tests__` files
+  to both removal lists, and fixed "nine" to "ten".
+- source: plan/CRITIQUE.md (Pending)
+- issue: #194
 
 ### [x] [MED, 4.9] /cloud @ mobile (cloud-token) and /settings @ mobile — the two-column grid doesn't collapse once the sidebar has content, slicing and overlapping text — this commit (closes #193)
 - category: ui-comprehension

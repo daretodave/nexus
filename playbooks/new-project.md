@@ -537,7 +537,7 @@ presence-is-misleading problem as leaving the skill itself.
 Example for a `Surface: service` project with `Structured data:
 none`, no UGC, no cloud loop, no `/bootstrap`, `Auth: none`, no
 hermetic e2e, and not running the loop on Claude Code — none
-of the nine apply, so remove them all (and the converter),
+of the ten apply, so remove them all (and the converter),
 including their `agents.md` rows:
 
 ```bash
@@ -546,7 +546,9 @@ rm -f skills/ship-data.md skills/ship-migration.md scripts/lint-migration.mjs \
       skills/digest.md skills/bootstrap.md scripts/bootstrap.mjs \
       scripts/__tests__/bootstrap.test.mjs \
       scripts/refresh-critique-session.mjs scripts/check-secrets-liveness.mjs \
-      scripts/stack-lifecycle.mjs scripts/upgrade-plan.mjs \
+      scripts/stack-lifecycle.mjs scripts/ui-walk.mjs \
+      scripts/__tests__/ui-walk.test.mjs scripts/__tests__/ui-walk-run.test.mjs \
+      scripts/upgrade-plan.mjs \
       scripts/__tests__/upgrade-plan.test.mjs scripts/__tests__/upgrade-plan-run.test.mjs \
       .claude/settings.json .claude/hooks/guard.mjs .claude/hooks/steer.mjs \
       .claude/CLAUDE.md scripts/__tests__/steer.test.mjs \
@@ -571,7 +573,9 @@ Remove-Item -ErrorAction SilentlyContinue skills\ship-data.md, skills\ship-migra
   skills\digest.md, skills\bootstrap.md, scripts\bootstrap.mjs, `
   scripts\__tests__\bootstrap.test.mjs, `
   scripts\refresh-critique-session.mjs, scripts\check-secrets-liveness.mjs, `
-  scripts\stack-lifecycle.mjs, scripts\upgrade-plan.mjs, `
+  scripts\stack-lifecycle.mjs, scripts\ui-walk.mjs, `
+  scripts\__tests__\ui-walk.test.mjs, scripts\__tests__\ui-walk-run.test.mjs, `
+  scripts\upgrade-plan.mjs, `
   scripts\__tests__\upgrade-plan.test.mjs, scripts\__tests__\upgrade-plan-run.test.mjs, `
   .claude\settings.json, .claude\hooks\guard.mjs, .claude\hooks\steer.mjs, .claude\CLAUDE.md, `
   scripts\__tests__\steer.test.mjs, scripts\notify.mjs, `

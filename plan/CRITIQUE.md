@@ -209,7 +209,9 @@
   one line per carve-out — instead of one compound sentence.
 - source: dry-run
 
-### [ ] [MED] playbooks/new-project.md §4 "Prune adopt-by-need files" — worked example omits `scripts/ui-walk.mjs` despite its own stated removal rule
+## Done
+
+### [x] [MED] playbooks/new-project.md §4 "Prune adopt-by-need files" — worked example omits `scripts/ui-walk.mjs` despite its own stated removal rule — this commit (closes #194)
 - category: instruction-drift
 - observation: the bullet list says `scripts/ui-walk.mjs` (and
   its two tests) should be removed "when `Surface` is
@@ -228,13 +230,10 @@
   `rm -f`/`Remove-Item` lists omit `scripts/ui-walk.mjs` and
   `scripts/__tests__/ui-walk*.test.mjs`; :540 says "nine" over
   ten preceding bullets.
-- suggested fix: add `scripts/ui-walk.mjs` and its two
-  `__tests__` files to both the bash and PowerShell removal
-  lists in the worked example, and correct "nine" to the
-  actual bullet count.
+- fix: added `scripts/ui-walk.mjs` and its two `__tests__`
+  files to both the bash and PowerShell removal lists in the
+  worked example, and corrected "nine" to "ten".
 - source: dry-run
-
-## Done
 
 ### [x] [MED] /cloud @ mobile (cloud-token) — the two-column grid doesn't collapse once the sidebar has content, slicing and overlapping text — this commit (closes #193)
 - category: ui-comprehension
