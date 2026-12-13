@@ -3,9 +3,11 @@
 > Turn a repo into a project that ships itself. You write a
 > spec; nexus breaks it into chunks and gives your agent the
 > verbs to build them one at a time: pick, build, gate,
-> commit, push. Run one by hand tonight; loop it over the
-> weekend. Stack-agnostic, agent-agnostic, $0 marginal on
-> Claude Pro/Max and a public repo.
+> commit, push (chunks and verbs explained below, in
+> [How it works](#how-it-works) and
+> [What you get](#what-you-get)). Run one by hand tonight;
+> loop it over the weekend. Stack-agnostic, agent-agnostic, $0
+> marginal on Claude Pro/Max and a public repo.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Built for Claude Code](https://img.shields.io/badge/built%20for-Claude%20Code-d97757)](https://claude.com/claude-code)

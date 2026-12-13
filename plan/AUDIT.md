@@ -1,7 +1,7 @@
 # Kit audit
 
-> Last pass: 2026-12-12
-> Pass count: 152
+> Last pass: 2026-12-13
+> Pass count: 153
 > Bias: none
 
 ## Pending
@@ -15,16 +15,6 @@
   toggle.
 - next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
   give the `.ob-link` toggle a visible affordance.
-- source: plan/CRITIQUE.md (Pending)
-
-### [ ] [LOW, 2.8] README.md:3-8 — the opening pitch uses "chunks" and the verb list before either is defined
-- category: comprehension
-- impact: 4, ease: 7
-- evidence: the opening paragraph names chunks and the
-  pick/build/gate/commit/push verbs; neither is defined until
-  README.md:194-198 and :217-238, 150+ lines later.
-- next: README.md:3-8 — add a forward pointer ("chunks and
-  verbs explained in What you get, below").
 - source: plan/CRITIQUE.md (Pending)
 
 ### [ ] [LOW, 2.8] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined
@@ -47,7 +37,32 @@
   align the footer hint's wording with the button label.
 - source: plan/CRITIQUE.md (Pending)
 
+### [ ] [LOW, 2.4] README.md:490-503 — Hard rule 6 bundles the rule, the loop exception and two carve-outs into one dense run-on sentence
+- category: voice
+- impact: 4, ease: 6
+- evidence: every other "Hard rules carried across every
+  project" item is one or two short sentences; rule 6 chains
+  the core rule, the loop-mode exception, the `/oversight`
+  escalation, and the `/bootstrap`/`/lessons-pr` carve-outs
+  into one tightly nested paragraph with several mid-clause
+  parentheticals.
+- next: README.md:490-503 — break into a short list, the rule
+  then one line per carve-out, instead of one compound
+  sentence.
+- source: plan/CRITIQUE.md (Pending)
+
 ## Done
+
+### [x] [LOW, 2.8] README.md:3-8 — the opening pitch used "chunks" and the verb list before either was defined — this commit
+- category: comprehension
+- impact: 4, ease: 7
+- evidence: the opening paragraph named chunks and the
+  pick/build/gate/commit/push verbs; neither was defined until
+  README.md:194-198 and :217-238, 150+ lines later.
+- fix: the opening paragraph now adds "(chunks and verbs
+  explained below, in How it works and What you get)" right
+  where the terms first appear.
+- source: plan/CRITIQUE.md (Pending)
 
 ### [x] [MED, 4.5] playbooks/new-project.md §4 "Prune adopt-by-need files" — worked example omits `scripts/ui-walk.mjs` despite its own stated removal rule — this commit (closes #194)
 - category: instruction-drift

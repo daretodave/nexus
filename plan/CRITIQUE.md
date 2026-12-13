@@ -43,22 +43,6 @@
   fourth case: already adopted a previous version?").
 - source: dry-run
 
-### [ ] [LOW] README.md:3-8 — the opening pitch uses "chunks" and the verb list before either is defined
-- category: comprehension
-- observation: the very first paragraph (read before anything
-  else) says nexus "breaks it into chunks and gives your agent
-  the verbs to build them one at a time: pick, build, gate,
-  commit, push" — but chunks aren't explained until "How it
-  works" and the verbs aren't tabulated until "What you get,"
-  both well over 150 lines later. A stranger has to hold five
-  opaque terms in suspension through "Is this for you?" and
-  "Three doors in" before either is grounded.
-- evidence: README.md:3-8 vs definitions at README.md:194-198
-  ("The plan"/chunks) and README.md:217-238 (verbs table)
-- suggested fix: README.md:3-8 — add a short forward pointer,
-  e.g. "(chunks and verbs explained in What you get, below)."
-- source: dry-run
-
 ### [ ] [LOW] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined
 - category: comprehension
 - observation: the playbook's opening "By the end, you'll have"
@@ -210,6 +194,14 @@
 - source: dry-run
 
 ## Done
+
+### [x] [LOW] README.md:3-8 — the opening pitch uses "chunks" and the verb list before either is defined — this commit
+- category: comprehension
+- resolution: the opening paragraph now adds "(chunks and
+  verbs explained below, in How it works and What you get)"
+  right where the terms first appear, instead of leaving them
+  undefined for 150+ lines.
+- source: dry-run
 
 ### [x] [MED] playbooks/new-project.md §4 "Prune adopt-by-need files" — worked example omits `scripts/ui-walk.mjs` despite its own stated removal rule — this commit (closes #194)
 - category: instruction-drift
