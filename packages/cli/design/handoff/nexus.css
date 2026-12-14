@@ -1319,8 +1319,10 @@ textarea.field { resize: none; }
 .ob-q-h { display: flex; align-items: baseline; gap: 10px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text); }
 .ob-q-h .n { font-family: var(--font-mono); font-size: 11px; line-height: 16px; font-weight: 500; color: var(--text-3); font-variant-ligatures: none; }
 .ob-count { font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--text-3); font-variant-ligatures: none; }
-.ob-link { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--text-2); font-size: 14px; line-height: 22px; cursor: pointer; }
-.ob-link:hover { color: var(--text); }
+.ob-link { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--r-full); border: 1px solid var(--line); background: var(--raised); color: var(--text-2); font-size: 14px; line-height: 22px; cursor: pointer; transition: background var(--dur-snap) var(--ease-snap), border-color var(--dur-snap) var(--ease-snap), color var(--dur-snap) var(--ease-snap); }
+.ob-link:hover { color: var(--text); border-color: color-mix(in oklab, var(--text-2) 46%, transparent); }
+.ob-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ob-link.is-open { border-color: color-mix(in oklab, var(--accent) 60%, transparent); background: color-mix(in oklab, var(--accent) 10%, transparent); color: var(--text); }
 .ob-link .ic { width: 16px; height: 16px; transition: transform var(--dur-settle) var(--ease-settle); }
 .ob-link.is-open .ic { transform: rotate(90deg); }
 .ob-link b { color: var(--text); font-weight: 600; }

@@ -6,15 +6,15 @@
 
 ## Pending
 
-### [ ] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
+### [x] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control (this commit, closes #195)
 - category: ui-comprehension
 - impact: 4, ease: 7
 - evidence: the only entry into the non-Claude-Code path
   renders as small, low-contrast gray text with a tiny chevron
   and no button chrome, though it is a real `aria-expanded`
   toggle.
-- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
-  give the `.ob-link` toggle a visible affordance.
+- resolution: `.ob-link` gets border/background chrome, a
+  focus-visible ring and an accent-tinted open state.
 - source: plan/CRITIQUE.md (Pending)
 
 ### [ ] [LOW, 2.8] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined

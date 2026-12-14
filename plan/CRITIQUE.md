@@ -60,23 +60,6 @@
   renamed from `02-canonical-sibling.md` — see §3)".
 - source: dry-run
 
-### [ ] [LOW] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control
-- category: ui-comprehension
-- observation: "Using another agent? Here's the prompt to give
-  it." is the only way into the non-Claude-Code path, but it
-  renders as small, low-contrast gray text with a tiny chevron
-  and no button chrome — it looks like a disabled caption, not
-  something to click, even though it's a real toggle
-  (`aria-expanded`) that swaps the whole right-hand panel for a
-  copyable prompt.
-- evidence: `plain-folder--desktop--onboarding-welcome.png`,
-  walk folder `critique-2026-11-29T00-14-37-920Z`.
-- suggested fix: `packages/cli/src/screens/onboarding/Welcome.jsx`
-  — give the `.ob-link` toggle a visible affordance (a
-  border/background box, or a filled chevron) so it reads as
-  interactive rather than secondary disclaimer text.
-- source: walk
-
 ### [ ] [LOW] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
 - category: ui-comprehension
 - observation: the page offers two routes into the same next
@@ -194,6 +177,15 @@
 - source: dry-run
 
 ## Done
+
+### [x] [LOW] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control — this commit (closes #195)
+- category: ui-comprehension
+- resolution: `.ob-link` (packages/cli/src/styles/nexus.css) now
+  gets visible button chrome at rest — border, background wash,
+  padding — plus a focus-visible ring and an accent-tinted open
+  state, instead of plain unstyled text with a bare chevron.
+  Carried into design/handoff/nexus.css identically.
+- source: walk
 
 ### [x] [LOW] README.md:3-8 — the opening pitch uses "chunks" and the verb list before either is defined — this commit
 - category: comprehension
