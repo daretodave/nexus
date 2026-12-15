@@ -1,7 +1,7 @@
 # Candidates
 
 > Last pass: 2026-12-15
-> Pass count: 45
+> Pass count: 46
 > Posture: bold
 > Last field research: 2026-12-15
 
@@ -485,47 +485,6 @@
   - 2026-12-12 · field · +0 · a current framework for grading spec rigor names three levels: spec-first, spec-anchored, and spec-as-source, where the last treats the spec as the source of truth and code as a generated or verified…
   - 2026-12-15 · field · +0 · A framing for spec-driven development splits it into three levels: specs written once and left behind, specs the agent periodically re-checks itself against, and specs that are the literal source the…
 
-### [ ] [score 7.0] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
-- proposed: 2026-12-11 (expand)
-- filed score: 6.0
-- kind: product
-- source signals: B — three independent CRITIQUE rows
-  (plan/CRITIQUE.md Pending), all in the same block a prior
-  candidate (phase 19, promoted 2026-08-23) already rewrote
-  once as "one verified sequence": the bulk `templates/claude`
-  → `.claude` copy (§3/4, line 337) plus the explicit
-  `['templates/claude/CLAUDE.md','CLAUDE.md']` line leave a
-  stray duplicate `.claude/CLAUDE.md` nexus's own checkout
-  never carries; every copy/sweep one-liner in §3-4 (lines 109,
-  229-233, 338, 351, 780) hardcodes `../nexus/` with no
-  submodule twin, unlike the bash/PowerShell twins the step
-  already gives each one; and running §4's own `/bootstrap`
-  prune block leaves `templates/agents.md:207`'s oversight row
-  pointing at a skill the same block just deleted. Three
-  distinct new defects in the same historically fragile block,
-  after a dedicated rewrite already shipped once.
-- rationale: phase 19 rewrote this exact block to make it one
-  verified sequence; three fresh, independent dry-run findings
-  landing back in it since then mean the rewrite didn't make
-  the block self-verifying, it just reset the clock. Worth
-  deciding whether the block needs an automated check (actually
-  run the copy+prune against a fresh `templates/` copy and diff
-  the result against the playbook's own claims) instead of
-  another one-off three-line patch per finding.
-- proposed scope: fix the three cited instances, then decide
-  whether §3-4 gets a scratch-repro check — run the copy/prune
-  block for real, diff against what the surrounding prose
-  claims — as part of `/critique`'s dry-run adoption, so a
-  future edit to this block fails before it ships rather than
-  waiting for the next stranger-read.
-- estimated chunks: 1
-- conflicts: none known — distinct from the phase-19 candidate
-  (already promoted and shipped); this is new drift in the
-  same area, not a reopening.
-- re-evidence:
-  - 2026-12-12 · B 2403243 · independent, +0.5 · critique pass 51: submodule-path hardcode finding re-confirms the same ../nexus/ gap already cited in this row's filed scope
-  - 2026-12-15 · B 7780967 · independent, +0.5 · critique pass 52: two fresh independent HIGH instruction-drift findings in the same step 2/4 block — the §4 prune example breaks scripts/__tests__/improve-readers.test.mjs, and §2 never gives the command to create .owner
-
 ### [ ] [score 5.0] CANDIDATES.md's Pending section still carries candidates already promoted and shipped, inflating the night shift's silt metrics
 - proposed: 2026-12-12 (digest)
 - kind: guard
@@ -609,6 +568,54 @@
 ## Promoted
 
 (moves to the build plan via /oversight)
+
+### [promoted 2026-12-15 → spec 88] [score 7.0] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
+- proposed: 2026-12-11 (expand)
+- filed score: 6.0
+- kind: product
+- source signals: B — three independent CRITIQUE rows
+  (plan/CRITIQUE.md Pending), all in the same block a prior
+  candidate (phase 19, promoted 2026-08-23) already rewrote
+  once as "one verified sequence": the bulk `templates/claude`
+  → `.claude` copy (§3/4, line 337) plus the explicit
+  `['templates/claude/CLAUDE.md','CLAUDE.md']` line leave a
+  stray duplicate `.claude/CLAUDE.md` nexus's own checkout
+  never carries; every copy/sweep one-liner in §3-4 (lines 109,
+  229-233, 338, 351, 780) hardcodes `../nexus/` with no
+  submodule twin, unlike the bash/PowerShell twins the step
+  already gives each one; and running §4's own `/bootstrap`
+  prune block leaves `templates/agents.md:207`'s oversight row
+  pointing at a skill the same block just deleted. Three
+  distinct new defects in the same historically fragile block,
+  after a dedicated rewrite already shipped once. At promotion
+  time two of the three had already shipped as ordinary one-off
+  fixes (the stray `.claude/CLAUDE.md` duplicate, `e523e49`
+  2026-12-12; the dangling oversight-row reference, fixed by
+  the prune block's own label rewrite) — spec 88 scopes down to
+  the one still open (the submodule-path twin) plus the
+  standing-check question this row's rationale raised.
+- rationale: phase 19 rewrote this exact block to make it one
+  verified sequence; three fresh, independent dry-run findings
+  landing back in it since then mean the rewrite didn't make
+  the block self-verifying, it just reset the clock. Worth
+  deciding whether the block needs an automated check (actually
+  run the copy+prune against a fresh `templates/` copy and diff
+  the result against the playbook's own claims) instead of
+  another one-off three-line patch per finding.
+- proposed scope: fix the three cited instances, then decide
+  whether §3-4 gets a scratch-repro check — run the copy/prune
+  block for real, diff against what the surrounding prose
+  claims — as part of `/critique`'s dry-run adoption, so a
+  future edit to this block fails before it ships rather than
+  waiting for the next stranger-read.
+- estimated chunks: 1
+- conflicts: none known — distinct from the phase-19 candidate
+  (already promoted and shipped); this is new drift in the
+  same area, not a reopening.
+- re-evidence:
+  - 2026-12-12 · B 2403243 · independent, +0.5 · critique pass 51: submodule-path hardcode finding re-confirms the same ../nexus/ gap already cited in this row's filed scope
+  - 2026-12-15 · B 7780967 · independent, +0.5 · critique pass 52: two fresh independent HIGH instruction-drift findings in the same step 2/4 block — the §4 prune example breaks scripts/__tests__/improve-readers.test.mjs, and §2 never gives the command to create .owner
+- promoted: 2026-12-15, auto (expand pass 46), veto #201
 
 ### [promoted 2026-12-15 → spec 87] [score 7.0] Kit docs keep introducing a term or heading promise before the reader reaches its definition
 - proposed: 2026-12-01 (expand)
