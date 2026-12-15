@@ -73,4 +73,13 @@ own format earns.
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **86.1** Pick a playbook table's cells trimmed to one
+  line; caveat prose moved below the table · M · closes A1 ·
+  needs —
+- [ ] **86.2** What's in this kit tree's inline comments
+  shortened to one clause, duplication folded into the
+  subdirectory doc or `agents.md`'s own tree · M · closes A2 ·
+  needs —
+- [ ] **86.3** TL;DR file list, hard rule 6 split, and the
+  `prompts/adopt.md` link label made consistent · S · closes
+  A3, A4, A5 · needs —
