@@ -194,23 +194,6 @@
   it with the slash-command verbs used later.
 - source: dry-run
 
-### [ ] [HIGH] playbooks/new-project.md §2 — owner mode's `.owner` file is described but never actually created
-- category: instruction-drift
-- observation: The "Remote + mode" subsection says the owner's
-  checkout "also gets an untracked `.owner`," but gives no
-  command to create it — only `.gitignore` wiring. It leans on
-  "the adopt prompt asks it with its other questions," a
-  different (automated) flow this manual playbook doesn't run.
-  A reader following this playbook by hand can finish setup
-  still in contributor mode by default, with every chunk
-  silently landing as a pull request instead of pushing main.
-- evidence: playbooks/new-project.md:193-199.
-- suggested fix: add the explicit command (`touch .owner` on
-  the owner path) alongside the `.gitignore` snippet, and drop
-  or reframe the "adopt prompt" aside since it doesn't apply to
-  this manual playbook.
-- source: dry-run
-
 ### [ ] [MED] /onboarding/welcome @ desktop (plain-folder) — "chunk" used on-screen with no in-product definition
 - category: ui-comprehension
 - observation: The hero loop diagram on the very first screen
@@ -242,6 +225,16 @@
 - source: dry-run
 
 ## Done
+
+### [x] [HIGH] playbooks/new-project.md §2 — owner mode's `.owner` file is described but never actually created — this commit (closes #198)
+- category: instruction-drift
+- resolution: the "Remote + mode" subsection now gives the
+  explicit command (`touch .owner`, PowerShell twin
+  `New-Item -ItemType File .owner`) on the owner path, right
+  where the `.gitignore` wiring already is, and drops the
+  "adopt prompt" aside since it doesn't apply to this manual
+  playbook.
+- source: dry-run
 
 ### [x] [HIGH] playbooks/new-project.md §4 prune example — removing `scripts/ui-walk.mjs` breaks `scripts/__tests__/improve-readers.test.mjs` — this commit (closes #197)
 - category: instruction-drift

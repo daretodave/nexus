@@ -192,12 +192,22 @@ repo — the adopt prompt's owner/contributor recommendation runs
 `gh repo view` next and needs a remote to read.
 
 Then choose the mode, owner or contributor, before the first
-write (the adopt prompt asks it with its other questions;
-owner is the default when you own the repo). Either way,
-`.owner` and `.nexus/` go in `.gitignore` (step 3 writes it);
-the owner's checkout also gets an untracked `.owner`. With no
-`.owner`, every change lands as a pull request. Before the
-first push, arm the hooks in either mode — see §7, once
+write — owner is the default when you own the repo. Either
+way, `.owner` and `.nexus/` go in `.gitignore` (step 3 writes
+it). On the owner path, create the untracked file now:
+
+```bash
+touch .owner
+```
+
+The PowerShell twin, Windows native:
+
+```powershell
+New-Item -ItemType File .owner | Out-Null
+```
+
+With no `.owner`, every change lands as a pull request. Before
+the first push, arm the hooks in either mode — see §7, once
 `package.json` and the verify script exist.
 
 ### Hard rules

@@ -1,10 +1,29 @@
 # Kit audit
 
 > Last pass: 2026-12-15
-> Pass count: 154
+> Pass count: 155
 > Bias: none
 
 ## Pending
+
+### [x] [HIGH, 8.1] playbooks/new-project.md §2 — owner mode's `.owner` file is described but never actually created (this commit, closes #198)
+- category: instruction-drift
+- impact: 9, ease: 9
+- evidence: the "Remote + mode" subsection said the owner's
+  checkout "also gets an untracked `.owner`," but gave no
+  command to create it — only `.gitignore` wiring — and leaned
+  on "the adopt prompt asks it with its other questions," a
+  different (automated) flow this manual playbook doesn't run.
+  A reader following the playbook by hand could finish setup
+  still in contributor mode by default, with every chunk
+  silently landing as a pull request instead of pushing main.
+- resolution: added the explicit command (`touch .owner`,
+  PowerShell twin `New-Item -ItemType File .owner`) on the
+  owner path, right where the `.gitignore` wiring already is,
+  and dropped the "adopt prompt" aside.
+- source: plan/CRITIQUE.md (Pending; picked directly this tick
+  — a HIGH row outscoring the existing Pending LOWs)
+- issue: #198
 
 ### [x] [HIGH, 6.3] playbooks/new-project.md §4 prune example — removing `scripts/ui-walk.mjs` breaks `scripts/__tests__/improve-readers.test.mjs` (this commit, closes #197)
 - category: instruction-drift
