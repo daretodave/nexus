@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-12
-> Pass count: 51
+> Last pass: 2026-12-15
+> Pass count: 52
 
 ## Pending
 
@@ -174,6 +174,96 @@
   point").
 - suggested fix: break into a short list — the rule itself, then
   one line per carve-out — instead of one compound sentence.
+- source: dry-run
+
+### [ ] [HIGH] playbooks/new-project.md §4 prune example — removing `scripts/ui-walk.mjs` breaks `scripts/__tests__/improve-readers.test.mjs`
+- category: instruction-drift
+- observation: `node scripts/adopt-dryrun.mjs` fails: the
+  worked prune example for a `Surface: service` project (no
+  UI) removes `scripts/ui-walk.mjs` and its two named tests,
+  but `scripts/__tests__/improve-readers.test.mjs` also
+  imports `readUiKnobs` from `../ui-walk.mjs` unconditionally
+  (it exercises every knob reader, UI included, regardless of
+  Surface). An adopter who follows the playbook's own example
+  literally ends up with a copied test file that fails to
+  import at test time.
+- evidence: `node scripts/adopt-dryrun.mjs` → `prune step:
+  scripts/__tests__/improve-readers.test.mjs imports
+  ../ui-walk.mjs, which the example prune removed`;
+  templates/scripts/__tests__/improve-readers.test.mjs:18;
+  playbooks/new-project.md:544 (the `rm -f` example listing
+  `scripts/ui-walk.mjs`).
+- suggested fix: either split the UI-knob assertions out of
+  `improve-readers.test.mjs` into their own
+  `ui-walk.test.mjs`-adjacent file that gets removed alongside
+  `ui-walk.mjs`, or have the prune step also strip the
+  `readUiKnobs` import and its one assertion block from
+  `improve-readers.test.mjs` when removing `ui-walk.mjs`.
+- source: dry-run
+
+### [ ] [HIGH] README.md — opening "verbs" list (pick, build, gate, commit, push) is never revisited under that name
+- category: comprehension
+- observation: The opening pitch promises "chunks and verbs
+  explained below" and lists the verbs as "pick, build, gate,
+  commit, push." Neither "How it works" nor "What you get"
+  ever returns to that exact five-step list — both sections
+  redefine "verbs" to mean slash commands (`/next`,
+  `/heads-down`, `/march`) instead. A first-time reader primed
+  by the opener to expect that list explained is left to
+  reverse-engineer the mapping themselves.
+- evidence: README.md:4-9 (opening); README.md:206-209 ("The
+  verbs."); README.md:222 ("What you get" intro).
+- suggested fix: either drop the specific "pick, build, gate,
+  commit, push" list from the opener in favor of the generic
+  word "verbs," or add one line in "How it works" reconciling
+  it with the slash-command verbs used later.
+- source: dry-run
+
+### [ ] [HIGH] playbooks/new-project.md §2 — owner mode's `.owner` file is described but never actually created
+- category: instruction-drift
+- observation: The "Remote + mode" subsection says the owner's
+  checkout "also gets an untracked `.owner`," but gives no
+  command to create it — only `.gitignore` wiring. It leans on
+  "the adopt prompt asks it with its other questions," a
+  different (automated) flow this manual playbook doesn't run.
+  A reader following this playbook by hand can finish setup
+  still in contributor mode by default, with every chunk
+  silently landing as a pull request instead of pushing main.
+- evidence: playbooks/new-project.md:193-199.
+- suggested fix: add the explicit command (`touch .owner` on
+  the owner path) alongside the `.gitignore` snippet, and drop
+  or reframe the "adopt prompt" aside since it doesn't apply to
+  this manual playbook.
+- source: dry-run
+
+### [ ] [MED] /onboarding/welcome @ desktop (plain-folder) — "chunk" used on-screen with no in-product definition
+- category: ui-comprehension
+- observation: The hero loop diagram on the very first screen
+  reads "plan — picks the next chunk," "build — Claude Code
+  writes it," etc. For a user who launches the GUI without
+  having read the README first, "chunk" is unexplained jargon
+  appearing before any other context is given. The same text
+  recurs identically on the cloud-token and fleet-to-tug
+  scenario variants of this screen.
+- evidence: plain-folder--desktop--onboarding-welcome.png,
+  walk-49534892886.
+- suggested fix: add a one-word gloss near first use (e.g.
+  "chunk — one session-sized slice of work") or a tooltip, so
+  the term is self-contained in the product, not just the
+  docs.
+- source: walk
+
+### [ ] [LOW] README.md — "Full authorization" vs "Full instructions" label the same link two different ways
+- category: voice
+- observation: Door 2 labels the link to `prompts/adopt.md` as
+  "Full authorization," while the TL;DR section two screens
+  later labels the identical link "Full instructions." Same
+  document, two different leading words — a minor but
+  noticeable terminology wobble for a repo that is otherwise
+  disciplined about consistent naming.
+- evidence: README.md:79, README.md:141.
+- suggested fix: pick one label (e.g. "Full instructions") and
+  use it both places.
 - source: dry-run
 
 ## Done
