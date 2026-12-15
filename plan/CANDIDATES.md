@@ -3,7 +3,7 @@
 > Last pass: 2026-12-12
 > Pass count: 43
 > Posture: bold
-> Last field research: 2026-12-12
+> Last field research: 2026-12-15
 
 ## Pending
 
@@ -563,6 +563,7 @@
 - generator: research · filed 2026-12-09
 - re-evidence:
   - 2026-12-12 · field · +0 · a current framework for grading spec rigor names three levels: spec-first, spec-anchored, and spec-as-source, where the last treats the spec as the source of truth and code as a generated or verified…
+  - 2026-12-15 · field · +0 · A framing for spec-driven development splits it into three levels: specs written once and left behind, specs the agent periodically re-checks itself against, and specs that are the literal source the…
 
 ### [ ] [score 6.5] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
 - proposed: 2026-12-11 (expand)
@@ -639,6 +640,24 @@
   the mechanism landing.
 - estimated chunks: 1
 - conflicts: none known.
+
+### [ ] [score 6.0] Autonomous loop code has its own recurring defect class: never-terminating or self-retriggering loo…
+- proposed: 2026-12-15 (research)
+- source signals: field (2026-12-15): A static-analysis study of public agent-loop codebases found a recurring, analyzable defect category distinct from ordinary logic bugs: the loop body re-triggers itself or never reaches its own stop…
+- rationale: Loop-shaped automation (this kit's own march/loop/heartbeat mechanics) should name this failure mode explicitly in its stop-condition writeups rather than leaving it implicit in each one.
+- proposed scope: skills/march.md, concepts/architecture.md's loop description, any future loop-authoring guidance
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-15
+
+### [ ] [score 6.0] AI-review CI pipeline cost concentrates in retries and re-runs, not the first pass
+- proposed: 2026-12-15 (research)
+- source signals: field (2026-12-15): Guidance on running AI code review inside CI increasingly treats retry/re-run volume, not the initial pass, as the dominant cost driver, so cost control means capping when a review re-runs rather tha…
+- rationale: This kit's own cloud loop re-runs the gate and re-dispatches builders within a tick (round caps in march/next); this pattern suggests those existing retry ceilings are the right lever and worth naming as deliberate cost control, not just a safety cap.
+- proposed scope: skills/march.md and skills/next.md retry/round caps
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-15
 
 ## Promoted
 
