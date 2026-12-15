@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-12-12
-> Pass count: 43
+> Last pass: 2026-12-15
+> Pass count: 44
 > Posture: bold
 > Last field research: 2026-12-15
 
@@ -373,7 +373,7 @@
 - conflicts: none known.
 - generator: research · filed 2026-11-30
 
-### [ ] [score 6.5] Kit docs keep introducing a term or heading promise before the reader reaches its definition
+### [ ] [score 7.0] Kit docs keep introducing a term or heading promise before the reader reaches its definition
 - proposed: 2026-12-01 (expand)
 - filed score: 6.0
 - kind: product
@@ -414,6 +414,7 @@
 - conflicts: none known.
 - re-evidence:
   - 2026-12-12 · B 2403243 · independent, +0.5 · critique pass 51: README's 'Three doors in' heading (41-90) re-confirmed as a 4th-sibling-heading promise mismatch, one of this row's three cited instances
+  - 2026-12-15 · B 7780967 · independent, +0.5 · critique pass 52: README's opening verbs list (pick, build, gate, commit, push) promises a mapping neither How it works nor What you get ever revisits under that name — the same opening-pitch forward-reference pattern this row already tracks
 
 ### [ ] [score 6.0] Coding-agent loops are named by shape: turn, goal, time, or proactive
 - proposed: 2026-12-03 (research)
@@ -455,44 +456,6 @@
 - generator: research · filed 2026-12-06
 - re-evidence:
   - 2026-12-12 · field · +0 · current CI-automation guides agree that review comments can be fully automated end to end, but a merge or deploy still reads as the one decision that stays a human's, with guides warning it is danger…
-
-### [ ] [score 7.0] README.md's first read trades scan-ability and promise-accuracy for density
-- proposed: 2026-12-07 (expand, dispatched from iterate — no
-  finding scored >=3.0 this tick)
-- filed score: 6.0
-- kind: product
-- source signals: B — three independent CRITIQUE rows
-  (plan/CRITIQUE.md Pending) all land in README.md's own
-  top-to-bottom stranger read, each a distinct defect:
-  README.md:266-281's "Pick a playbook" table packs
-  full-caveat prose into cells, undercutting its own
-  scan-first purpose; README.md:311-345's "What's in this
-  kit" tree crams 8-15 sub-items into single-line comments,
-  reading as a manifest rather than an introduction at the
-  point a first-time reader is still on the top-to-bottom
-  pass; README.md's "Review what landed" (TL;DR step 3)
-  expected-file list omits `.gitattributes`/`.gitignore`,
-  though `playbooks/new-project.md`'s "Git plumbing" step
-  always writes both for a greenfield repo, so a stranger
-  reviewing the adoption diff sees files the README never
-  promised.
-- rationale: three separate scan/trust breaks in the one
-  document every stranger reads first is a pattern the floor
-  correctly blocks tick by tick (each too narrow alone) but
-  that a themed pass should close together, same shape as the
-  sibling "term before definition" candidate already pending.
-- proposed scope: trim the "Pick a playbook" table's prose
-  cells to one line each (caveats move to prose below the
-  table); shorten "What's in this kit" tree comments to one
-  short clause (the full enumeration moves to
-  `scripts/README.md` or each subdir's own doc); add
-  `.gitattributes`/`.gitignore` to the "Review what landed"
-  file list.
-- estimated chunks: 1
-- conflicts: none known.
-- re-evidence:
-  - 2026-12-11 · B · independent, +0.5 · critique pass 48 (dry-run): README.md:317-377 names the same tree's scripts/ line (18+ middot-separated gate legs on one line) as the sharpest voice/density break in the file, the same block this row's proposed scope already targets
-  - 2026-12-12 · B beb05d0 · independent, +0.5 · critique pass 50 (dry-run): README.md:490-503 names Hard rule 6's dense run-on sentence (the rule, the loop exception, two carve-outs and the pre-spec.md exception chained into one paragraph) as another scan/trust break in the same top-to-bottom read this row targets
 
 ### [ ] [score 6.5] Onboarding Welcome's mobile CSS keeps trading one visibility bug for another as single-property overrides stack
 - proposed: 2026-12-08 (expand, dispatched from iterate — no
@@ -565,7 +528,7 @@
   - 2026-12-12 · field · +0 · a current framework for grading spec rigor names three levels: spec-first, spec-anchored, and spec-as-source, where the last treats the spec as the source of truth and code as a generated or verified…
   - 2026-12-15 · field · +0 · A framing for spec-driven development splits it into three levels: specs written once and left behind, specs the agent periodically re-checks itself against, and specs that are the literal source the…
 
-### [ ] [score 6.5] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
+### [ ] [score 7.0] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
 - proposed: 2026-12-11 (expand)
 - filed score: 6.0
 - kind: product
@@ -604,6 +567,7 @@
   same area, not a reopening.
 - re-evidence:
   - 2026-12-12 · B 2403243 · independent, +0.5 · critique pass 51: submodule-path hardcode finding re-confirms the same ../nexus/ gap already cited in this row's filed scope
+  - 2026-12-15 · B 7780967 · independent, +0.5 · critique pass 52: two fresh independent HIGH instruction-drift findings in the same step 2/4 block — the §4 prune example breaks scripts/__tests__/improve-readers.test.mjs, and §2 never gives the command to create .owner
 
 ### [ ] [score 5.0] CANDIDATES.md's Pending section still carries candidates already promoted and shipped, inflating the night shift's silt metrics
 - proposed: 2026-12-12 (digest)
@@ -659,9 +623,75 @@
 - conflicts: none known.
 - generator: research · filed 2026-12-15
 
+### [ ] [score 5.0] /onboarding/welcome uses "chunk" on-screen with no in-product definition
+- proposed: 2026-12-15 (expand)
+- kind: product
+- source signals: F (product telemetry) — the hero loop diagram
+  on the Welcome screen's very first screen reads "plan — picks
+  the next chunk," "build — Claude Code writes it," etc., for a
+  user who launches the GUI without having read the README
+  first; "chunk" is unexplained jargon appearing before any
+  other context, and the same text recurs identically on the
+  cloud-token and fleet-to-tug scenario variants of this screen
+  (plan/CRITIQUE.md, critique pass 52, walk-49534892886).
+- rationale: the kit's docs already carry a sibling pattern
+  pending (terms used before their own definition); this is the
+  same shape one layer down, in the product the docs describe
+  rather than in the docs themselves — a first-time GUI user has
+  no README to forward-reference against at all. Adopter-facing
+  (the first screen every GUI user meets) and cheap (a one-word
+  gloss or a tooltip, not a redesign).
+- proposed scope: add a one-word gloss near first use (e.g.
+  "chunk — one session-sized slice of work") or a tooltip in
+  `packages/cli/src/screens/onboarding/Welcome.jsx`'s hero loop
+  diagram, so the term is self-contained in the product, not
+  just the docs.
+- estimated chunks: 1
+- conflicts: none known.
+
 ## Promoted
 
 (moves to the build plan via /oversight)
+
+### [promoted 2026-12-15 → spec 86] [score 7.5] README.md's first read trades scan-ability and promise-accuracy for density
+- proposed: 2026-12-07 (expand, dispatched from iterate — no
+  finding scored >=3.0 this tick)
+- filed score: 6.0
+- kind: product
+- source signals: B — three independent CRITIQUE rows
+  (plan/CRITIQUE.md Pending) all land in README.md's own
+  top-to-bottom stranger read, each a distinct defect:
+  README.md:266-281's "Pick a playbook" table packs
+  full-caveat prose into cells, undercutting its own
+  scan-first purpose; README.md:311-345's "What's in this
+  kit" tree crams 8-15 sub-items into single-line comments,
+  reading as a manifest rather than an introduction at the
+  point a first-time reader is still on the top-to-bottom
+  pass; README.md's "Review what landed" (TL;DR step 3)
+  expected-file list omits `.gitattributes`/`.gitignore`,
+  though `playbooks/new-project.md`'s "Git plumbing" step
+  always writes both for a greenfield repo, so a stranger
+  reviewing the adoption diff sees files the README never
+  promised.
+- rationale: three separate scan/trust breaks in the one
+  document every stranger reads first is a pattern the floor
+  correctly blocks tick by tick (each too narrow alone) but
+  that a themed pass should close together, same shape as the
+  sibling "term before definition" candidate already pending.
+- proposed scope: trim the "Pick a playbook" table's prose
+  cells to one line each (caveats move to prose below the
+  table); shorten "What's in this kit" tree comments to one
+  short clause (the full enumeration moves to
+  `scripts/README.md` or each subdir's own doc); add
+  `.gitattributes`/`.gitignore` to the "Review what landed"
+  file list.
+- estimated chunks: 1
+- conflicts: none known.
+- re-evidence:
+  - 2026-12-11 · B · independent, +0.5 · critique pass 48 (dry-run): README.md:317-377 names the same tree's scripts/ line (18+ middot-separated gate legs on one line) as the sharpest voice/density break in the file, the same block this row's proposed scope already targets
+  - 2026-12-12 · B beb05d0 · independent, +0.5 · critique pass 50 (dry-run): README.md:490-503 names Hard rule 6's dense run-on sentence (the rule, the loop exception, two carve-outs and the pre-spec.md exception chained into one paragraph) as another scan/trust break in the same top-to-bottom read this row targets
+  - 2026-12-15 · B 7780967 · independent, +0.5 · critique pass 52: README's Door 2 labels the prompts/adopt.md link 'Full authorization' while the TL;DR labels the identical link 'Full instructions' — another scan/trust break in the same top-to-bottom read this row targets
+- promoted: 2026-12-15, auto (expand pass 44), veto #196
 
 ### [promoted 2026-12-09 → spec 85] [score 6.0] Pick's stated order and skip rules go unverified against what order.mjs would compute
 - proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
