@@ -1,7 +1,8 @@
 // The improvement dial's readers (spec 59, A2): every script that acts on an expansion knob reads it through
 // scripts/plan/improve.mjs, so an `Improve:` line moves it, a knob line of its own still wins, and no line at all reads
 // gentle, the loop as it ran. The cloud steps (the Cadence step, the nudge) take the dial only above or below gentle,
-// and their repo variable always wins. node:test, no deps, no git, no network.
+// and their repo variable always wins. The UI walk reads the dial the same way, but that coverage lives in
+// ui-walk-knobs.test.mjs, beside ui-walk.mjs, so it prunes with it. node:test, no deps, no git, no network.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -15,23 +16,19 @@ import { effectiveAction, stallAction } from '../plan/motion.mjs';
 import { knobs } from '../plan/promote.mjs';
 import { effectiveGenerators, parseGenerators } from '../plan/refill.mjs';
 import { supportLevel } from '../plan/support.mjs';
-import { readUiKnobs } from '../ui-walk.mjs';
 
 const posture = (lines) => ['# Bearings', '', '## Plan expansion posture', '', ...lines, ''].join('\n');
 const names = (g) => g.generators.map((x) => x.name);
 
 describe('no dial line reads gentle: every reader runs as it did', () => {
   const none = posture([]);
-  it('support, promote, stall_action, loop, generators and the UI walk', () => {
+  it('support, promote, stall_action, loop and generators', () => {
     assert.deepEqual(supportLevel(none, {}), { level: 'triage-only', source: 'default', note: null });
     assert.equal(knobs(none).promote, 'owner');
     assert.equal(stallAction(none), 'alert');
     assert.deepEqual(loopOn(none), { on: false, why: 'no loop line in plan/bearings.md' });
     assert.deepEqual(effectiveGenerators(none), { generators: [], problems: [], from: 'dial' });
     assert.equal(stockRefill(none), null);
-    const ui = readUiKnobs('**UI:** `url https://example.invalid`');
-    assert.equal(ui.cadence, 'critique', 'a target with no cadence line walks at critique, as before the dial');
-    assert.deepEqual(ui.walks, { critique: true, iterate: false });
   });
   it('gentle written out (what the upgrade writes) reads the same', () => {
     const gentle = posture(['- Improve: gentle']);
@@ -53,7 +50,7 @@ describe('the dial moves every reader', () => {
     assert.equal(effectiveGenerators(steady).problems.length, 0, 'the dial\'s lines parse as the generator contract');
     assert.match(stockRefill(steady).stock, /4 generators from the Improve dial/);
   });
-  it('bold: fix-all, stall promote (and it promotes, Promote aged), the repo\'s own generators, both UI walks', () => {
+  it('bold: fix-all, stall promote (and it promotes, Promote aged), the repo\'s own generators', () => {
     const bold = posture(['- Improve: bold']);
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-dial-'));
     try {
@@ -63,8 +60,6 @@ describe('the dial moves every reader', () => {
       assert.deepEqual(effectiveAction(bold).action, 'promote');
       assert.deepEqual(names(effectiveGenerators(bold, { root })), ['issue-age', 'mirror-orphan', 'stale-candidate', 'motion', 'docs-rot']);
       assert.equal(effectiveGenerators(bold, { root }).generators.at(-1).cadence, 'weekly');
-      const ui = readUiKnobs(`${bold}\n**UI:** \`url https://example.invalid\`\n`);
-      assert.deepEqual(ui.walks, { critique: true, iterate: true });
     } finally { fs.rmSync(root, { recursive: true, force: true }); }
   });
   it('off: support off, stall_action off, loop off', () => {
@@ -94,12 +89,6 @@ describe('a knob line of its own beats the dial; the variable beats both', () =>
     assert.deepEqual(names(effectiveGenerators(`${posture(['- Improve: bold'])}\n## Generators\n\n- (none)\n`)), []);
     assert.deepEqual(names(effectiveGenerators(`${posture(['- Improve: steady'])}\n## Generators\n\nNone yet.\n`)), ['issue-age', 'mirror-orphan', 'stale-candidate', 'motion']);
     assert.deepEqual(parseGenerators(posture(['- Improve: steady'])).generators, [], 'parseGenerators stays the section alone');
-  });
-  it('UI cadence: a line wins, none walks nothing, and no target walks nothing whatever the dial', () => {
-    const bold = posture(['- Improve: bold']);
-    assert.deepEqual(readUiKnobs(`${bold}\n**UI:** \`url https://example.invalid\`\n\n**UI cadence:** \`iterate\`\n`).walks, { critique: false, iterate: true });
-    assert.deepEqual(readUiKnobs(`${bold}\n**UI:** \`url https://example.invalid\`\n\n**UI cadence:** \`none\`\n`).walks, { critique: false, iterate: false });
-    assert.deepEqual(readUiKnobs(bold).walks, { critique: false, iterate: false });
   });
 });
 

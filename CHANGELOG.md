@@ -9,6 +9,17 @@
 > it touched. Surfaced at upgrade time — see
 > `playbooks/upgrade.md`.
 
+- templates/scripts/__tests__/ui-walk-knobs.test.mjs: a new
+  file, split out of improve-readers.test.mjs's UI-walk
+  assertions, so the improvement dial's coverage of the UI
+  cadence knob prunes alongside `ui-walk.mjs` instead of
+  breaking the test it was tangled into — `node
+  scripts/adopt-dryrun.mjs` caught `improve-readers.test.mjs`
+  importing `../ui-walk.mjs` after the playbook's own `Surface:
+  service` prune example removed it (2026-12-15, this commit).
+- templates/scripts/__tests__/improve-readers.test.mjs: the
+  UI-walk assertions moved to the new `ui-walk-knobs.test.mjs`
+  (2026-12-15, this commit).
 - templates/scripts/plan/settle.mjs: the footgun ladder's
   `ladderSpec()` seeds its freshly reopened `Measure:` line's
   `closed` count from the ids a prior, now-deleted incarnation

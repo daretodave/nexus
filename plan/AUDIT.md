@@ -1,10 +1,28 @@
 # Kit audit
 
-> Last pass: 2026-12-13
-> Pass count: 153
+> Last pass: 2026-12-15
+> Pass count: 154
 > Bias: none
 
 ## Pending
+
+### [x] [HIGH, 6.3] playbooks/new-project.md §4 prune example — removing `scripts/ui-walk.mjs` breaks `scripts/__tests__/improve-readers.test.mjs` (this commit, closes #197)
+- category: instruction-drift
+- impact: 9, ease: 7
+- evidence: `node scripts/adopt-dryrun.mjs` failed —
+  `improve-readers.test.mjs` imports `readUiKnobs` from
+  `../ui-walk.mjs` unconditionally, but the playbook's own
+  `Surface: service` prune example removes `ui-walk.mjs`
+  without it; an adopter following that example literally ends
+  up with a copied test file that fails to import.
+- resolution: split the UI-walk-through-the-dial assertions
+  into a new `templates/scripts/__tests__/ui-walk-knobs.test.mjs`
+  beside `ui-walk.mjs`, added it to the prune example (bash +
+  PowerShell) and the "two tests" → "three tests" count
+  everywhere it's stated. `node scripts/adopt-dryrun.mjs` — ok.
+- source: plan/CRITIQUE.md (Pending; picked directly this tick
+  — a HIGH row outscoring the existing Pending LOWs)
+- issue: #197
 
 ### [x] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control (this commit, closes #195)
 - category: ui-comprehension

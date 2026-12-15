@@ -176,31 +176,6 @@
   one line per carve-out — instead of one compound sentence.
 - source: dry-run
 
-### [ ] [HIGH] playbooks/new-project.md §4 prune example — removing `scripts/ui-walk.mjs` breaks `scripts/__tests__/improve-readers.test.mjs`
-- category: instruction-drift
-- observation: `node scripts/adopt-dryrun.mjs` fails: the
-  worked prune example for a `Surface: service` project (no
-  UI) removes `scripts/ui-walk.mjs` and its two named tests,
-  but `scripts/__tests__/improve-readers.test.mjs` also
-  imports `readUiKnobs` from `../ui-walk.mjs` unconditionally
-  (it exercises every knob reader, UI included, regardless of
-  Surface). An adopter who follows the playbook's own example
-  literally ends up with a copied test file that fails to
-  import at test time.
-- evidence: `node scripts/adopt-dryrun.mjs` → `prune step:
-  scripts/__tests__/improve-readers.test.mjs imports
-  ../ui-walk.mjs, which the example prune removed`;
-  templates/scripts/__tests__/improve-readers.test.mjs:18;
-  playbooks/new-project.md:544 (the `rm -f` example listing
-  `scripts/ui-walk.mjs`).
-- suggested fix: either split the UI-knob assertions out of
-  `improve-readers.test.mjs` into their own
-  `ui-walk.test.mjs`-adjacent file that gets removed alongside
-  `ui-walk.mjs`, or have the prune step also strip the
-  `readUiKnobs` import and its one assertion block from
-  `improve-readers.test.mjs` when removing `ui-walk.mjs`.
-- source: dry-run
-
 ### [ ] [HIGH] README.md — opening "verbs" list (pick, build, gate, commit, push) is never revisited under that name
 - category: comprehension
 - observation: The opening pitch promises "chunks and verbs
@@ -267,6 +242,18 @@
 - source: dry-run
 
 ## Done
+
+### [x] [HIGH] playbooks/new-project.md §4 prune example — removing `scripts/ui-walk.mjs` breaks `scripts/__tests__/improve-readers.test.mjs` — this commit (closes #197)
+- category: instruction-drift
+- resolution: split the UI-walk-through-the-dial assertions out
+  of `improve-readers.test.mjs` into a new
+  `templates/scripts/__tests__/ui-walk-knobs.test.mjs`, beside
+  `ui-walk.mjs`, so they prune together; added the new file to
+  the playbook's prune example (bash + PowerShell) and "and its
+  two tests" → "and its three tests" everywhere it's counted
+  (`playbooks/new-project.md`, `templates/README.md`).
+  `node scripts/adopt-dryrun.mjs` — ok.
+- source: dry-run
 
 ### [x] [LOW] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control — this commit (closes #195)
 - category: ui-comprehension

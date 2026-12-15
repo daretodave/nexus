@@ -501,7 +501,7 @@ disk.
   `bearings.md`'s `Auth:` is anything other than `none`.
 - `scripts/stack-lifecycle.mjs` — remove unless hermetic e2e
   uses Pattern B.
-- `scripts/ui-walk.mjs` (and its two tests) — remove when
+- `scripts/ui-walk.mjs` (and its three tests) — remove when
   `Surface` is `service`, `library` or `cli` (no pages to
   walk). Kept, it walks nothing until `bearings.md`'s `UI:`
   goes from `none` to `url <base>`: set that once `Live at:`
@@ -548,6 +548,7 @@ rm -f skills/ship-data.md skills/ship-migration.md scripts/lint-migration.mjs \
       scripts/refresh-critique-session.mjs scripts/check-secrets-liveness.mjs \
       scripts/stack-lifecycle.mjs scripts/ui-walk.mjs \
       scripts/__tests__/ui-walk.test.mjs scripts/__tests__/ui-walk-run.test.mjs \
+      scripts/__tests__/ui-walk-knobs.test.mjs \
       scripts/upgrade-plan.mjs \
       scripts/__tests__/upgrade-plan.test.mjs scripts/__tests__/upgrade-plan-run.test.mjs \
       .claude/settings.json .claude/hooks/guard.mjs .claude/hooks/steer.mjs \
@@ -575,6 +576,7 @@ Remove-Item -ErrorAction SilentlyContinue skills\ship-data.md, skills\ship-migra
   scripts\refresh-critique-session.mjs, scripts\check-secrets-liveness.mjs, `
   scripts\stack-lifecycle.mjs, scripts\ui-walk.mjs, `
   scripts\__tests__\ui-walk.test.mjs, scripts\__tests__\ui-walk-run.test.mjs, `
+  scripts\__tests__\ui-walk-knobs.test.mjs, `
   scripts\upgrade-plan.mjs, `
   scripts\__tests__\upgrade-plan.test.mjs, scripts\__tests__\upgrade-plan-run.test.mjs, `
   .claude\settings.json, .claude\hooks\guard.mjs, .claude\hooks\steer.mjs, .claude\CLAUDE.md, `
