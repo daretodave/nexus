@@ -6,6 +6,22 @@
 
 ## Pending
 
+### [x] [HIGH, 6.4] README.md — opening "verbs" list (pick, build, gate, commit, push) is never revisited under that name (this commit, closes #199)
+- category: comprehension
+- impact: 8, ease: 8
+- evidence: README.md:4-9 (the opener) promises "chunks and
+  verbs explained below"; "How it works" (:206-209) and "What
+  you get" (:220-222) both redefine "verbs" to mean slash
+  commands, never returning to the opener's own five-step list.
+- resolution: "**The verbs.**" in "How it works" (:206-209) now
+  adds a parenthetical — the opener's "pick, build, gate,
+  commit, push" is what one slash command does per chunk, not a
+  separate list — reconciling the two meanings where a reader
+  first meets the mismatch.
+- source: plan/CRITIQUE.md (Pending; picked directly this tick
+  — a HIGH row outscoring the existing Pending LOWs)
+- issue: #199
+
 ### [x] [HIGH, 8.1] playbooks/new-project.md §2 — owner mode's `.owner` file is described but never actually created (this commit, closes #198)
 - category: instruction-drift
 - impact: 9, ease: 9

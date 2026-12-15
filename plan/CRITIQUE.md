@@ -176,24 +176,6 @@
   one line per carve-out — instead of one compound sentence.
 - source: dry-run
 
-### [ ] [HIGH] README.md — opening "verbs" list (pick, build, gate, commit, push) is never revisited under that name
-- category: comprehension
-- observation: The opening pitch promises "chunks and verbs
-  explained below" and lists the verbs as "pick, build, gate,
-  commit, push." Neither "How it works" nor "What you get"
-  ever returns to that exact five-step list — both sections
-  redefine "verbs" to mean slash commands (`/next`,
-  `/heads-down`, `/march`) instead. A first-time reader primed
-  by the opener to expect that list explained is left to
-  reverse-engineer the mapping themselves.
-- evidence: README.md:4-9 (opening); README.md:206-209 ("The
-  verbs."); README.md:222 ("What you get" intro).
-- suggested fix: either drop the specific "pick, build, gate,
-  commit, push" list from the opener in favor of the generic
-  word "verbs," or add one line in "How it works" reconciling
-  it with the slash-command verbs used later.
-- source: dry-run
-
 ### [ ] [MED] /onboarding/welcome @ desktop (plain-folder) — "chunk" used on-screen with no in-product definition
 - category: ui-comprehension
 - observation: The hero loop diagram on the very first screen
@@ -225,6 +207,15 @@
 - source: dry-run
 
 ## Done
+
+### [x] [HIGH] README.md — opening "verbs" list (pick, build, gate, commit, push) is never revisited under that name — this commit
+- category: comprehension
+- resolution: "**The verbs.**" in "How it works" (README.md:
+  206-209) now adds a parenthetical reconciling the opener's
+  "pick, build, gate, commit, push" with the slash-command
+  verbs defined there and in "What you get" — the opener's list
+  is what one command does per chunk, not a separate list.
+- source: dry-run
 
 ### [x] [HIGH] playbooks/new-project.md §2 — owner mode's `.owner` file is described but never actually created — this commit (closes #198)
 - category: instruction-drift

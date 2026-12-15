@@ -206,7 +206,9 @@ renumbered); a finished chunk leaves one line in
 **The verbs.** `/next` builds one chunk and stops;
 `/heads-down` claims a list and loops `/next` on defaults;
 `/march` is the timed dispatcher, by hand or on GitHub Actions.
-Full verb list: [What you get](#what-you-get), below.
+Full verb list: [What you get](#what-you-get), below. (The
+opener's "pick, build, gate, commit, push" is what one of
+these commands does per chunk, not a separate list.)
 
 ![How work lands: owner mode pushes main; contributor mode opens a pull request on next/<id>; both end on origin/main](./assets/landing.svg)
 
