@@ -29,6 +29,7 @@ line goes; each line is a lock that times out, so it carries
 - 87 · auto-promoted, veto until 2026-12-17 (#200) · max_age: 2d · fallback: release
 - 88 · auto-promoted, veto until 2026-12-17 (#201) · max_age: 2d · fallback: release
 - 89 · auto-promoted, veto until 2026-12-18 (#202) · max_age: 2d · fallback: release
+- 90 · auto-promoted, veto until 2026-12-18 (#204) · max_age: 2d · fallback: release
 
 ## Specs
 
@@ -39,10 +40,11 @@ line goes; each line is a lock that times out, so it carries
 | 87 | Kit docs keep introducing a term or heading promise before the reader reaches its definition | [87-term-before-definition.md](87-term-before-definition.md) | planned | Not chunked yet. |
 | 88 | playbooks/new-project.md's §3-4 one-liners have no submodule-path twin after the one-time caveat | [88-new-project-submodule-path.md](88-new-project-submodule-path.md) | planned | Not chunked yet. |
 | 89 | Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones | [89-short-loop-stop-condition.md](89-short-loop-stop-condition.md) | planned | Not chunked yet. |
+| 90 | Per-task isolation and a verify step, not agent count, already drive the kit's delegated-build sizing | [90-isolate-verify-over-fanout.md](90-isolate-verify-over-fanout.md) | planned | Not chunked yet. |
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
 are archived; 20 and 32 were the two left blocked when the
-plan moved to chunks on 2026-10-20). The next new spec is 90.
+plan moved to chunks on 2026-10-20). The next new spec is 91.
 New specs arrive through `/plot`, `/messy`, or `/oversight`
 promoting a [`CANDIDATES.md`](CANDIDATES.md)
 entry. A row whose Status reads `planned · priority N` is

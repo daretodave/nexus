@@ -1,7 +1,7 @@
 # Candidates
 
 > Last pass: 2026-12-16
-> Pass count: 47
+> Pass count: 48
 > Posture: bold
 > Last field research: 2026-12-15
 
@@ -343,15 +343,6 @@
 - estimated chunks: 1
 - conflicts: none.
 
-### [ ] [score 6.0] Fanning a build out to more parallel agents helps less than isolating each one and verifying its ow…
-- proposed: 2026-11-30 (research)
-- source signals: field (2026-11-30): A benchmark of asynchronous coding-agent setups found gains came from giving each agent its own isolated workspace plus a verification step, not from simply running more agents side by side.
-- rationale: This kit already offers worktree isolation for agent dispatch and a gate before every commit; independent benchmarking suggests the isolation-plus-verify pair is the lever worth tuning, ahead of raising agent count when sizing a delegated build.
-- proposed scope: whether guidance on sizing a delegated build (a builder, a workflow fan-out) should favor per-task isolation and a verify step over adding more concurrent agents
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-11-30
-
 ### [ ] [score 6.0] Headless review and build agents in CI are steered toward read-only checkouts and an explicit file…
 - proposed: 2026-11-30 (research)
 - source signals: field (2026-11-30): Guidance for running LLM agents inside a CI pipeline recommends a read-only checkout and an explicit allowlist of files or paths the agent may touch, and warns against letting the agent merge or depl…
@@ -554,6 +545,18 @@
 - conflicts: none known.
 
 ## Promoted
+
+### [promoted 2026-12-16 → spec 90] [score 6.0] Fanning a build out to more parallel agents helps less than isolating each one and verifying its own work
+- proposed: 2026-11-30 (research)
+- source signals: field (2026-11-30): A benchmark of asynchronous coding-agent setups found gains came from giving each agent its own isolated workspace plus a verification step, not from simply running more agents side by side.
+- rationale: This kit already offers worktree isolation for agent dispatch and a gate before every commit; independent benchmarking suggests the isolation-plus-verify pair is the lever worth tuning, ahead of raising agent count when sizing a delegated build.
+- proposed scope: whether guidance on sizing a delegated build (a builder, a workflow fan-out) should favor per-task isolation and a verify step over adding more concurrent agents
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-11-30
+- promoted: 2026-12-16, auto (expand pass 48), veto #204
+
+(moves to the build plan via /oversight)
 
 ### [promoted 2026-12-16 → spec 89] [score 6.0] Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones
 - proposed: 2026-11-27 (research)
