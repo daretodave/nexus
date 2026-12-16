@@ -10,7 +10,7 @@ import { PATHS } from '../../routes.js';
 import { ObFrame, Next, useCopy, CopyFace, useEnter } from './frame.jsx';
 
 const LOOP = [
-  { x: '50%', y: '14.1%', label: 'plan', cap: 'picks the next chunk', d: 0 },
+  { x: '50%', y: '14.1%', label: 'plan', cap: 'picks the next chunk', capTitle: 'chunk: one session-sized slice of work', d: 0 },
   { x: '85.9%', y: '50%', label: 'build', cap: 'Claude Code writes it', d: 300 },
   { x: '50%', y: '85.9%', label: 'check', cap: 'against its acceptance IDs', d: 600 },
   { x: '14.1%', y: '50%', label: 'commit', cap: 'and around again', d: 900 },
@@ -29,7 +29,7 @@ function LoopArt({ repo }) {
           <span className="cstar is-lit" style={{ animation: `nx-light 1.4s var(--ease-settle) ${n.d}ms both` }} />
           <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
             <span className="t-label c-1">{n.label}</span>
-            <span className="cap">{n.cap}</span>
+            <span className="cap" title={n.capTitle}>{n.cap}</span>
           </span>
         </div>
       ))}

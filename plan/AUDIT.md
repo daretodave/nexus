@@ -59,6 +59,26 @@
   — a HIGH row outscoring the existing Pending LOWs)
 - issue: #197
 
+### [x] [MED, 4.8] /onboarding/welcome @ desktop (plain-folder) — "chunk" used on-screen with no in-product definition (this commit, closes #203)
+- category: ui-comprehension
+- impact: 6, ease: 8
+- evidence: the hero loop diagram on the Welcome screen's very
+  first paint reads "plan — picks the next chunk," unexplained
+  jargon for a user who opens the GUI without reading the
+  README first; the same text recurs on the cloud-token and
+  fleet-to-tug scenario variants.
+- resolution: the "plan" node's caption
+  (`packages/cli/src/screens/onboarding/Welcome.jsx`) gets a
+  `title` attribute — "chunk: one session-sized slice of
+  work" — glossing the term on hover, in-product. `npm
+  --prefix packages/cli test` — 1027 pass, 38 fail (the
+  pre-existing `safe.bareRepository=explicit` sandbox-isolation
+  artifact, documented elsewhere in this file, unrelated to
+  this screen). `npm --prefix packages/cli run build` — green.
+- source: plan/CRITIQUE.md (Pending; picked directly this tick
+  — a MED row outscoring the existing Pending LOWs)
+- issue: #203
+
 ### [x] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control (this commit, closes #195)
 - category: ui-comprehension
 - impact: 4, ease: 7

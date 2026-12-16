@@ -176,23 +176,6 @@
   one line per carve-out — instead of one compound sentence.
 - source: dry-run
 
-### [ ] [MED] /onboarding/welcome @ desktop (plain-folder) — "chunk" used on-screen with no in-product definition
-- category: ui-comprehension
-- observation: The hero loop diagram on the very first screen
-  reads "plan — picks the next chunk," "build — Claude Code
-  writes it," etc. For a user who launches the GUI without
-  having read the README first, "chunk" is unexplained jargon
-  appearing before any other context is given. The same text
-  recurs identically on the cloud-token and fleet-to-tug
-  scenario variants of this screen.
-- evidence: plain-folder--desktop--onboarding-welcome.png,
-  walk-49534892886.
-- suggested fix: add a one-word gloss near first use (e.g.
-  "chunk — one session-sized slice of work") or a tooltip, so
-  the term is self-contained in the product, not just the
-  docs.
-- source: walk
-
 ### [ ] [LOW] README.md — "Full authorization" vs "Full instructions" label the same link two different ways
 - category: voice
 - observation: Door 2 labels the link to `prompts/adopt.md` as
@@ -207,6 +190,14 @@
 - source: dry-run
 
 ## Done
+
+### [x] [MED] /onboarding/welcome @ desktop (plain-folder) — "chunk" used on-screen with no in-product definition — this commit (closes #203)
+- category: ui-comprehension
+- resolution: the loop diagram's "plan" node (`packages/cli/
+  src/screens/onboarding/Welcome.jsx`) gets a `title` on its
+  caption — "chunk: one session-sized slice of work" — so
+  hovering the word self-glosses it in-product.
+- source: walk
 
 ### [x] [HIGH] README.md — opening "verbs" list (pick, build, gate, commit, push) is never revisited under that name — this commit
 - category: comprehension
