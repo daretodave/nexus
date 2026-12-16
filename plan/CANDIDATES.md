@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-12-15
-> Pass count: 46
+> Last pass: 2026-12-16
+> Pass count: 47
 > Posture: bold
 > Last field research: 2026-12-15
 
@@ -343,18 +343,6 @@
 - estimated chunks: 1
 - conflicts: none.
 
-### [ ] [score 6.0] Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones
-- proposed: 2026-11-27 (research)
-- source signals: field (2026-11-27): Practitioner guides on running coding agents in a loop converge on the same shape: bound the loop to a small, reversible unit of work with a clear definition of done and a check the loop itself trust…
-- rationale: A second, independent line of field guidance for the same shape this kit already uses (one chunk per tick, a hard gate before every commit) — worth a candidate so the tick-length and single-chunk bound are stated as a deliberate design choice, not just the current default, and checked against drift over very long ticks.
-- proposed scope: whether march's own per-tick scope (one chunk, budget-bounded, gate before commit) should be named explicitly as the drift-bound, and whether a stall or runaway tick needs its own named stop condition beyond the existing budget check
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-11-27
-- re-evidence:
-  - 2026-12-06 · field · +0 · Mid-2026 guidance on running coding agents unattended converges on treating the loop itself as the production unit: a trigger, a topology, a verifier, and explicit stop rules, with prompt phrasing no…
-  - 2026-12-12 · field · +0 · a mid-2026 static-analysis survey found infinite-loop defects across many agent projects, traced to loops that kept calling models or tools with no stopping condition, reinforcing that an explicit st…
-
 ### [ ] [score 6.0] Fanning a build out to more parallel agents helps less than isolating each one and verifying its ow…
 - proposed: 2026-11-30 (research)
 - source signals: field (2026-11-30): A benchmark of asynchronous coding-agent setups found gains came from giving each agent its own isolated workspace plus a verification step, not from simply running more agents side by side.
@@ -566,6 +554,19 @@
 - conflicts: none known.
 
 ## Promoted
+
+### [promoted 2026-12-16 → spec 89] [score 6.0] Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones
+- proposed: 2026-11-27 (research)
+- source signals: field (2026-11-27): Practitioner guides on running coding agents in a loop converge on the same shape: bound the loop to a small, reversible unit of work with a clear definition of done and a check the loop itself trust…
+- rationale: A second, independent line of field guidance for the same shape this kit already uses (one chunk per tick, a hard gate before every commit) — worth a candidate so the tick-length and single-chunk bound are stated as a deliberate design choice, not just the current default, and checked against drift over very long ticks.
+- proposed scope: whether march's own per-tick scope (one chunk, budget-bounded, gate before commit) should be named explicitly as the drift-bound, and whether a stall or runaway tick needs its own named stop condition beyond the existing budget check
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-11-27
+- re-evidence:
+  - 2026-12-06 · field · +0 · Mid-2026 guidance on running coding agents unattended converges on treating the loop itself as the production unit: a trigger, a topology, a verifier, and explicit stop rules, with prompt phrasing no…
+  - 2026-12-12 · field · +0 · a mid-2026 static-analysis survey found infinite-loop defects across many agent projects, traced to loops that kept calling models or tools with no stopping condition, reinforcing that an explicit st…
+- promoted: 2026-12-16, auto (expand pass 47), veto #202
 
 (moves to the build plan via /oversight)
 
