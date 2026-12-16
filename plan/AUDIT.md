@@ -6,6 +6,36 @@
 
 ## Pending
 
+### [x] [HIGH, 7.2] /cloud @ desktop (cloud-token) — the header's primary button contradicted the screen's own blocked state (this commit, closes #205)
+- category: ui-comprehension
+- impact: 9, ease: 8
+- evidence: the loop had never run ("No cloud runs yet", "0
+  runs") and sign-in was missing (`CLAUDE_CODE_OAUTH_TOKEN` —
+  missing), yet the most prominent, solid-styled button in the
+  top-right read "Pause loop" — implying something was already
+  running — while the actual next step ("Set it up" for the
+  missing token) sat as a small secondary button at the bottom
+  of the right column. `.btn[disabled]` dims `RunNowBtn` to
+  `opacity: .45` when the secret is missing, leaving the plain
+  `.pause-btn` (not disabled) as the visually dominant control
+  next to it.
+- resolution: `packages/cli/src/screens/CloudLoop.jsx` gets a
+  new `HeaderActions` component — when `loop.secret?.ok ===
+  false` and the loop has never run, the header renders one
+  `.btn-primary` "Set up sign-in" CTA (opens the existing
+  sign-in walkthrough) instead of the Pause + Run pair.
+  `packages/cli/test/header-actions.test.mjs` covers the
+  never-run/sign-in-missing, has-run/sign-in-missing, and
+  secret-ok/unknown cases. A fresh targeted walk on `/cloud`
+  (cloud-token, desktop) reports 0 findings. `npm --prefix
+  packages/cli test` — 1030 pass, 38 fail (the pre-existing
+  `safe.bareRepository=explicit` sandbox-isolation artifact,
+  documented elsewhere in this file, unrelated to this screen).
+  `npm --prefix packages/cli run build` — green.
+- source: plan/CRITIQUE.md (Pending; picked directly this tick
+  — a HIGH row outscoring the existing Pending LOWs)
+- issue: #205
+
 ### [x] [HIGH, 6.4] README.md — opening "verbs" list (pick, build, gate, commit, push) is never revisited under that name (this commit, closes #199)
 - category: comprehension
 - impact: 8, ease: 8

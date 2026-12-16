@@ -42,6 +42,25 @@ export function RunNowBtn({ loop, ask, onClick }) {
   );
 }
 
+/** The header's Pause + Run pair, unless sign-in is missing and the loop has never run — then a single
+ * "Set up sign-in" CTA replaces both, so the most prominent button never reads "Pause loop" next to a loop
+ * that was never started and can't start without its secret (plan/CRITIQUE.md, closes #204). */
+export function HeaderActions({ loop, ask, pauseState, pauseSub, onPause, onRun, onSignIn }) {
+  if (loop.secret?.ok === false && !(loop.runs || []).length) {
+    return (
+      <button className="btn btn-primary btn-l" type="button" onClick={onSignIn}>
+        <Icon name="key" size={14} />Set up sign-in
+      </button>
+    );
+  }
+  return (
+    <>
+      <PauseBtn state={pauseState} label={loop.paused ? 'Resume loop' : pauseState === 'pausing' ? 'Pausing' : 'Pause loop'} sub={pauseSub} onClick={onPause} />
+      <RunNowBtn loop={loop} ask={ask} onClick={onRun} />
+    </>
+  );
+}
+
 function RunDot({ state }) {
   if (state === 'next') return <span className="run-dot is-next"><Icon name="clock" size={12} style={{ color: 'var(--accent)' }} /></span>;
   if (state === 'green') return <span className="run-dot"><span className="ci-green"><span className="ci-dot"><Icon name="check" /></span></span></span>;
@@ -152,8 +171,7 @@ export default function CloudLoop() {
       </div>
       {loop.wf ? (
         <div className="view-acts">
-          <PauseBtn state={pauseState} label={loop.paused ? 'Resume loop' : pauseState === 'pausing' ? 'Pausing' : 'Pause loop'} sub={pauseSub} onClick={() => loop.setPaused(!loop.paused)} />
-          <RunNowBtn loop={loop} ask={ask} onClick={runNow} />
+          <HeaderActions loop={loop} ask={ask} pauseState={pauseState} pauseSub={pauseSub} onPause={() => loop.setPaused(!loop.paused)} onRun={runNow} onSignIn={() => setSignIn(true)} />
         </div>
       ) : null}
     </div>

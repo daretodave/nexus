@@ -247,26 +247,6 @@
   style of the surrounding steps.
 - source: dry-run
 
-### [ ] [HIGH] /cloud @ desktop (cloud-token) — the header's primary button contradicts the screen's own blocked state
-- category: ui-comprehension
-- observation: the loop has never run ("No cloud runs yet", "0
-  runs") and sign-in is missing (`CLAUDE_CODE_OAUTH_TOKEN —
-  missing`), yet the most prominent, solid-styled button in the
-  top-right reads "Pause loop" — implying something is already
-  running. The actual next step, "Set it up" for the missing
-  token, is a small secondary button in a card at the bottom of
-  the right column. A first-time user scanning top-down for
-  "what do I click first" is steered toward pausing a loop that
-  was never started, instead of toward the sign-in step that is
-  actually blocking everything.
-- evidence: `cloud-token--desktop--cloud.png`, walk folder
-  `critique-2026-12-16T06-33-13-527Z`.
-- suggested fix: `packages/cli/src/routes/cloud` — when sign-in
-  is missing and run count is 0, the header's primary action
-  should reflect "needs sign-in" (surface/emphasize the
-  Set-it-up CTA) instead of defaulting to a "Pause" affordance.
-- source: walk
-
 ### [ ] [MED] / @ desktop (fleet-to-tug) — a fleet card's caption truncates mid-word with no way to read the rest
 - category: ui-comprehension
 - observation: the "altair" linked-session card reads "Linked:
@@ -285,6 +265,16 @@
 - source: walk
 
 ## Done
+
+### [x] [HIGH] /cloud @ desktop (cloud-token) — the header's primary button contradicts the screen's own blocked state — this commit (closes #205)
+- category: ui-comprehension
+- resolution: `CloudLoop.jsx`'s new `HeaderActions` shows one
+  "Set up sign-in" CTA in place of Pause + Run whenever
+  `loop.secret?.ok === false` and the loop has never run — the
+  header no longer reads "Pause loop" next to a loop that was
+  never started. Re-walked `/cloud` (cloud-token, desktop): 0
+  findings.
+- source: walk
 
 ### [x] [MED] /onboarding/welcome @ desktop (plain-folder) — "chunk" used on-screen with no in-product definition — this commit (closes #203)
 - category: ui-comprehension
