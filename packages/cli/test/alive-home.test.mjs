@@ -208,6 +208,13 @@ test('a done tile is green with a check, names its job and offers to be put away
   assert.match(needs, /tone-needs/);
 });
 
+test('an observing tile\'s linked caption carries its full text as a title, so truncation never loses it', () => {
+  const linked = routed(createElement(SessionTile, { s: norm({ id: 'h', kind: 'terminal', name: 'altair', state: 'observing', linked: true }), train, now: Date.now() }));
+  assert.match(linked, /title="Linked: what you send reaches its next tool call\."/);
+  const unlinked = routed(createElement(SessionTile, { s: norm({ id: 'i', kind: 'terminal', name: 'rigel', state: 'observing', linked: false }), train, now: Date.now() }));
+  assert.match(unlinked, /title="Running in another terminal\. Link it to steer it from here\."/);
+});
+
 test('a fell-over tile colours where it fell: the tool, then its command as a tool row draws it', () => {
   const html = routed(createElement(SessionTile, { s: norm({ id: 'c', name: 'altair', state: 'fallen', fell: { tool: 'Bash npm run build', chunk: '14.1' } }), train, now: Date.now() }));
   assert.match(html, /class="fell-at"/);

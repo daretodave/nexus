@@ -221,7 +221,7 @@ export default function SessionTile({ s, train, onResume, onPickup, onLink, onCl
       <>
         {chunk}{track}{b ? <TileBar {...b} /> : null}
         {s.idle ? event : null}
-        <TileEvent flexNone>{s.linked ? 'Linked: what you send reaches its next tool call.' : 'Running in another terminal. Link it to steer it from here.'}</TileEvent>
+        <TileEvent flexNone title={s.linked ? 'Linked: what you send reaches its next tool call.' : 'Running in another terminal. Link it to steer it from here.'}>{s.linked ? 'Linked: what you send reaches its next tool call.' : 'Running in another terminal. Link it to steer it from here.'}</TileEvent>
         {onLink ? (
           <button className={cx('btn btn-s', s.linked ? 'btn-ghost' : 'btn-primary')} type="button" onClick={() => onLink(!s.linked)} disabled={busy} aria-pressed={s.linked ? 'true' : 'false'} style={{ alignSelf: 'flex-start' }}>
             {s.linked ? 'Unlink' : 'Link'}

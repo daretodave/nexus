@@ -72,8 +72,8 @@ export function TileChunk({ id, title, muted }) {
 }
 
 /** .tile-event: the latest thing that happened. */
-export function TileEvent({ children, flexNone }) {
-  return <div className="tile-event" style={flexNone ? { flex: 'none' } : undefined}>{children}</div>;
+export function TileEvent({ children, flexNone, title }) {
+  return <div className="tile-event" style={flexNone ? { flex: 'none' } : undefined} title={title}>{children}</div>;
 }
 
 /**

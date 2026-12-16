@@ -1,10 +1,33 @@
 # Kit audit
 
-> Last pass: 2026-12-15
-> Pass count: 155
+> Last pass: 2026-12-16
+> Pass count: 156
 > Bias: none
 
 ## Pending
+
+### [x] [MED, 4.2] / @ desktop (fleet-to-tug) — a fleet card's caption truncates mid-word with no way to read the rest (this commit, closes #208)
+- category: ui-comprehension
+- impact: 6, ease: 7
+- evidence: the "altair" linked-session card's caption read
+  "Linked: what you send reaches its next too…" — `.tile-event`
+  (`packages/cli/src/styles/nexus.css:1156`) hard-truncates with
+  `text-overflow: ellipsis` and the call site passed no title or
+  wrap fallback.
+- resolution: `TileEvent` (`packages/cli/src/ui/fleet.jsx`) now
+  accepts a `title` prop; the observing tile's "Linked" /
+  "Running in another terminal" caption
+  (`packages/cli/src/screens/fleet/SessionTile.jsx`) passes its
+  full text as that title, so hovering the truncated caption
+  reveals the rest. `packages/cli/test/alive-home.test.mjs`
+  covers both the linked and unlinked captions. `npm --prefix
+  packages/cli test` — 1031 pass, 38 fail (the pre-existing
+  `safe.bareRepository=explicit` sandbox-isolation artifact,
+  documented elsewhere in this file, unrelated to this change).
+  `npm --prefix packages/cli run build` — green.
+- source: plan/CRITIQUE.md (Pending; picked directly this tick
+  — a MED row outscoring the existing Pending LOWs)
+- issue: #208
 
 ### [x] [HIGH, 7.2] /cloud @ desktop (cloud-token) — the header's primary button contradicted the screen's own blocked state (this commit, closes #205)
 - category: ui-comprehension
