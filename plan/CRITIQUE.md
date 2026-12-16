@@ -189,27 +189,6 @@
   use it both places.
 - source: dry-run
 
-### [ ] [MED] playbooks/new-project.md:126 — the default-branch placeholder assumes `main` with no check against the real repo
-- category: comprehension
-- observation: the only precondition is a repo "initialized
-  with `git init`," and `<DEFAULT_BRANCH>` is filled in later
-  with "usually `main`" — no step checks the repo's actual
-  current branch name against that assumption. A bare `git
-  init` on this runner yields `master`, not `main`, and
-  `templates/scripts/git/push-policy.mjs`'s `mainOf()` falls
-  back to the literal string `'main'` unless
-  `NEXUS_MAIN_BRANCH` is set, so an adopter whose real branch is
-  `master` and who takes "usually main" at face value ends up
-  with owner-mode push enforcement silently targeting the wrong
-  branch.
-- evidence: playbooks/new-project.md:126 (precondition),
-  the `<DEFAULT_BRANCH>` placeholder table; `templates/scripts/git/push-policy.mjs`
-  `mainOf()`.
-- suggested fix: add a `git branch --show-current` check before
-  the placeholder sweep, with an explicit `git branch -m main`
-  (or set `NEXUS_MAIN_BRANCH`) step when it doesn't match.
-- source: dry-run
-
 ### [ ] [LOW] playbooks/new-project.md:322 — the one rename step left as prose breaks the playbook's own bash+PowerShell pairing
 - category: comprehension
 - observation: "Keep `01-bootstrap.md` first and make
@@ -245,6 +224,17 @@
 - source: walk
 
 ## Done
+
+### [x] [MED] playbooks/new-project.md:126 — the default-branch placeholder assumed `main` with no check against the real repo — this commit (closes #207)
+- category: comprehension
+- resolution: step 7 (right before `node
+  scripts/install-hooks.mjs` arms the push policy) now checks
+  `git branch --show-current` against the `<DEFAULT_BRANCH>`
+  placeholder and renames with `git branch -m main` on a
+  mismatch, bash + PowerShell, so an adopter whose bare `git
+  init` yielded `master` doesn't silently point
+  `push-policy.mjs`'s `mainOf()` at the wrong branch.
+- source: dry-run
 
 ### [x] [MED] playbooks/new-project.md:471 — step 4's prune cross-check names decisions step 2 never told the reader to make — this commit (closes #206)
 - category: ordering

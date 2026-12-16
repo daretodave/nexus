@@ -756,7 +756,28 @@ in `.gitignore` (`nexus/customization/secrets.md`).
 sweep already resolved `<PACKAGE_MANAGER>` inside
 `scripts/install-hooks.mjs` itself — so arm the hooks before
 the first push (either mode,
-[`owner-mode.md`](./owner-mode.md) Step 2):
+[`owner-mode.md`](./owner-mode.md) Step 2). First check your
+real branch name against the `<DEFAULT_BRANCH>` placeholder
+you filled in back in §2 — a bare `git init` yields `master`
+on many setups, not `main`, and `push-policy.mjs`'s `mainOf()`
+falls back to the literal string `main` unless
+`NEXUS_MAIN_BRANCH` is set, so a mismatch here silently points
+the push policy at the wrong branch:
+
+```bash
+git branch --show-current
+# not main? rename it, or export NEXUS_MAIN_BRANCH instead:
+git branch -m main
+```
+
+PowerShell twin:
+
+```powershell
+git branch --show-current
+git branch -m main
+```
+
+Then arm the hooks:
 
 ```bash
 node scripts/install-hooks.mjs
