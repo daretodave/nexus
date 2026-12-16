@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-15
-> Pass count: 52
+> Last pass: 2026-12-16
+> Pass count: 53
 
 ## Pending
 
@@ -188,6 +188,101 @@
 - suggested fix: pick one label (e.g. "Full instructions") and
   use it both places.
 - source: dry-run
+
+### [ ] [MED] playbooks/new-project.md:471 — step 4's prune cross-check names decisions step 2 never told the reader to make
+- category: ordering
+- observation: step 4's prune logic says to cross-check "the
+  `Surface` / `Structured data` / `Auth` / hermetic-e2e
+  decisions you locked in step 2," but step 2's own "Then fill
+  in these sections" list only names Stack pins, URL contract,
+  Visual/tonal defaults, Standing decisions, and Remote + mode
+  — it never tells the reader to fill in `Surface:`,
+  `Structured data:`, or `Auth:` in `bearings.md`. A
+  literal-minded walk through the numbered steps reaches step 4
+  without having made those calls, and has to double back into
+  `bearings.md` instead of continuing in order.
+- evidence: playbooks/new-project.md:128 (step 2's fill-in
+  list), :471 (step 4's cross-check naming fields step 2 never
+  listed).
+- suggested fix: add `Surface`, `Structured data`, and `Auth` to
+  step 2's "fill in these sections" list, or have step 4 say
+  "if not already set, decide these now."
+- source: dry-run
+
+### [ ] [MED] playbooks/new-project.md:126 — the default-branch placeholder assumes `main` with no check against the real repo
+- category: comprehension
+- observation: the only precondition is a repo "initialized
+  with `git init`," and `<DEFAULT_BRANCH>` is filled in later
+  with "usually `main`" — no step checks the repo's actual
+  current branch name against that assumption. A bare `git
+  init` on this runner yields `master`, not `main`, and
+  `templates/scripts/git/push-policy.mjs`'s `mainOf()` falls
+  back to the literal string `'main'` unless
+  `NEXUS_MAIN_BRANCH` is set, so an adopter whose real branch is
+  `master` and who takes "usually main" at face value ends up
+  with owner-mode push enforcement silently targeting the wrong
+  branch.
+- evidence: playbooks/new-project.md:126 (precondition),
+  the `<DEFAULT_BRANCH>` placeholder table; `templates/scripts/git/push-policy.mjs`
+  `mainOf()`.
+- suggested fix: add a `git branch --show-current` check before
+  the placeholder sweep, with an explicit `git branch -m main`
+  (or set `NEXUS_MAIN_BRANCH`) step when it doesn't match.
+- source: dry-run
+
+### [ ] [LOW] playbooks/new-project.md:322 — the one rename step left as prose breaks the playbook's own bash+PowerShell pairing
+- category: comprehension
+- observation: "Keep `01-bootstrap.md` first and make
+  `02-canonical-sibling.md` your first feature surface (rename
+  it to its real slug and fix its row's link)" is prose-only.
+  Every other mechanical step in this playbook (copy, sed
+  sweep, hook install) pairs the prose with an exact bash *and*
+  PowerShell one-liner, so this step stands out, and "fix its
+  row's link" leaves ambiguous whether that means the file
+  rename, the markdown link text, or both.
+- evidence: playbooks/new-project.md:322.
+- suggested fix: give the explicit `mv plan/02-canonical-sibling.md
+  plan/02-<slug>.md` (+ PowerShell twin) and the matching
+  line-edit for `plan/README.md`'s roadmap row, matching the
+  style of the surrounding steps.
+- source: dry-run
+
+### [ ] [HIGH] /cloud @ desktop (cloud-token) — the header's primary button contradicts the screen's own blocked state
+- category: ui-comprehension
+- observation: the loop has never run ("No cloud runs yet", "0
+  runs") and sign-in is missing (`CLAUDE_CODE_OAUTH_TOKEN —
+  missing`), yet the most prominent, solid-styled button in the
+  top-right reads "Pause loop" — implying something is already
+  running. The actual next step, "Set it up" for the missing
+  token, is a small secondary button in a card at the bottom of
+  the right column. A first-time user scanning top-down for
+  "what do I click first" is steered toward pausing a loop that
+  was never started, instead of toward the sign-in step that is
+  actually blocking everything.
+- evidence: `cloud-token--desktop--cloud.png`, walk folder
+  `critique-2026-12-16T06-33-13-527Z`.
+- suggested fix: `packages/cli/src/routes/cloud` — when sign-in
+  is missing and run count is 0, the header's primary action
+  should reflect "needs sign-in" (surface/emphasize the
+  Set-it-up CTA) instead of defaulting to a "Pause" affordance.
+- source: walk
+
+### [ ] [MED] / @ desktop (fleet-to-tug) — a fleet card's caption truncates mid-word with no way to read the rest
+- category: ui-comprehension
+- observation: the "altair" linked-session card reads "Linked:
+  what you send reaches its next too…" — the ellipsis cuts off
+  mid-word, with no tooltip, expand affordance, or wrap to see
+  the full text. "Linked" is a concept a first-time fleet user
+  hasn't met yet (contrasted with the "owner" badge on the
+  other cards), and the one sentence meant to explain it is
+  garbled by truncation.
+- evidence: `fleet-to-tug--desktop--fleet.png`, walk folder
+  `critique-2026-12-16T06-33-13-527Z`.
+- suggested fix: `packages/cli/src/routes/fleet` — the fleet
+  card's caption subcomponent likely applies a hard
+  `text-overflow`/line-clamp with no title/tooltip fallback or
+  responsive wrap; add one.
+- source: walk
 
 ## Done
 
