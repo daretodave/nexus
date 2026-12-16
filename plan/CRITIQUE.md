@@ -189,26 +189,6 @@
   use it both places.
 - source: dry-run
 
-### [ ] [MED] playbooks/new-project.md:471 — step 4's prune cross-check names decisions step 2 never told the reader to make
-- category: ordering
-- observation: step 4's prune logic says to cross-check "the
-  `Surface` / `Structured data` / `Auth` / hermetic-e2e
-  decisions you locked in step 2," but step 2's own "Then fill
-  in these sections" list only names Stack pins, URL contract,
-  Visual/tonal defaults, Standing decisions, and Remote + mode
-  — it never tells the reader to fill in `Surface:`,
-  `Structured data:`, or `Auth:` in `bearings.md`. A
-  literal-minded walk through the numbered steps reaches step 4
-  without having made those calls, and has to double back into
-  `bearings.md` instead of continuing in order.
-- evidence: playbooks/new-project.md:128 (step 2's fill-in
-  list), :471 (step 4's cross-check naming fields step 2 never
-  listed).
-- suggested fix: add `Surface`, `Structured data`, and `Auth` to
-  step 2's "fill in these sections" list, or have step 4 say
-  "if not already set, decide these now."
-- source: dry-run
-
 ### [ ] [MED] playbooks/new-project.md:126 — the default-branch placeholder assumes `main` with no check against the real repo
 - category: comprehension
 - observation: the only precondition is a repo "initialized
@@ -265,6 +245,16 @@
 - source: walk
 
 ## Done
+
+### [x] [MED] playbooks/new-project.md:471 — step 4's prune cross-check names decisions step 2 never told the reader to make — this commit (closes #206)
+- category: ordering
+- resolution: step 2's "Then fill in these sections" list now
+  has a `### Surface + Auth` subsection (`Surface:` always,
+  `Auth:` for `Surface: site/hybrid`) and the `Stack pins`
+  bullet list now names `Structured data` explicitly, so a
+  reader reaches step 4's cross-check having already made all
+  three calls.
+- source: dry-run
 
 ### [x] [HIGH] /cloud @ desktop (cloud-token) — the header's primary button contradicts the screen's own blocked state — this commit (closes #205)
 - category: ui-comprehension

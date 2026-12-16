@@ -127,6 +127,16 @@ Replace these placeholders:
 
 Then fill in these sections:
 
+### Surface + Auth
+
+Set `Surface:` (`site` / `service` / `library` / `cli` /
+`hybrid` — gates the optional branding skills). For `Surface:
+site` or `hybrid`, also set `Auth:` (`none` /
+`session-cookie` recommended / `bearer-token` /
+`shared-secret` / `test-user` / `preview-env` /
+`magic-link` — gates `/critique`'s reader); otherwise set
+`Auth: none` or omit it.
+
 ### Stack pins
 
 The "Stack (locked — do not re-litigate)" table. Pick:
@@ -135,6 +145,9 @@ The "Stack (locked — do not re-litigate)" table. Pick:
 - Language (TypeScript strict / Python / Go)
 - Styling (Tailwind / CSS modules / Vanilla / Emotion)
 - Content layer (MDX-in-repo / headless CMS / database / none)
+- Structured data (`customization/data-layer.md` slug:
+  `gh-as-db` / `hybrid-with-managed-postgres` / `pure-db` /
+  `saas-cms` / `none`)
 - Test runner (Vitest / Jest / Playwright / pytest)
 - E2E (Playwright / Cypress)
 - Lint + format (ESLint + Prettier / Biome / Ruff / etc.)
