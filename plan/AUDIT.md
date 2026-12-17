@@ -1,12 +1,78 @@
 # Kit audit
 
-> Last pass: 2026-12-16
-> Pass count: 156
+> Last pass: 2026-12-17
+> Pass count: 157
 > Bias: none
 
 ## Pending
 
-### [x] [MED, 4.2] / @ desktop (fleet-to-tug) — a fleet card's caption truncates mid-word with no way to read the rest (this commit, closes #208)
+### [ ] [LOW, 2.8] playbooks/new-project.md:17 vs 333-335 — "the canonical sibling" used before it's defined
+- category: comprehension
+- impact: 4, ease: 7
+- evidence: the opening "By the end, you'll have" list names
+  "the canonical sibling" (line 17) with no definition until
+  §3 (:333-335), ~300 lines later.
+- next: `playbooks/new-project.md:17` — add a short
+  parenthetical at first use.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.8] playbooks/new-project.md:333-335 — the one rename step left as prose breaks the playbook's own bash+PowerShell pairing
+- category: comprehension
+- impact: 4, ease: 7
+- evidence: "Keep `01-bootstrap.md` first and make
+  `02-canonical-sibling.md` your first feature surface (rename
+  it to its real slug and fix its row's link)" is prose-only.
+  Every other mechanical step in this playbook (copy, sed
+  sweep, hook install) pairs the prose with an exact bash *and*
+  PowerShell one-liner, and "fix its row's link" leaves
+  ambiguous whether that means the file rename, the markdown
+  link text, or both.
+- next: `playbooks/new-project.md:333-335` — give the explicit
+  `mv plan/02-canonical-sibling.md plan/02-<slug>.md`
+  (PowerShell twin `Rename-Item`) and the matching line-edit
+  for `plan/README.md`'s roadmap row, matching the surrounding
+  steps' style.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.7] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
+- category: ui-comprehension
+- impact: 3, ease: 9
+- evidence: the button reads "Set up this repo" while the
+  footer hint reads "Press ⏎ to begin" — different verbs for
+  the same action.
+- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
+  align the footer hint's wording with the button label.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.7] README.md — "Full authorization" vs "Full instructions" label the same link two different ways
+- category: voice
+- impact: 3, ease: 9
+- evidence: Door 2 labels the link to `prompts/adopt.md` as
+  "Full authorization" (README.md:79), while the TL;DR section
+  two screens later labels the identical link "Full
+  instructions" (README.md:141) — same document, two different
+  leading words.
+- next: README.md:79,141 — pick one label (e.g. "Full
+  instructions") and use it both places.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.4] README.md:490-503 — Hard rule 6 bundles the rule, the loop exception and two carve-outs into one dense run-on sentence
+- category: voice
+- impact: 4, ease: 6
+- evidence: every other "Hard rules carried across every
+  project" item is one or two short sentences; rule 6 chains
+  the core rule, the loop-mode exception, the `/oversight`
+  escalation, and the `/bootstrap`/`/lessons-pr` carve-outs
+  into one tightly nested paragraph with several mid-clause
+  parentheticals.
+- next: README.md:490-503 — break into a short list, the rule
+  then one line per carve-out, instead of one compound
+  sentence.
+- source: plan/CRITIQUE.md (Pending)
+
+## Done
+
+### [x] [MED, 4.2] / @ desktop (fleet-to-tug) — a fleet card's caption truncates mid-word with no way to read the rest — this commit (closes #208)
 - category: ui-comprehension
 - impact: 6, ease: 7
 - evidence: the "altair" linked-session card's caption read
@@ -29,7 +95,7 @@
   — a MED row outscoring the existing Pending LOWs)
 - issue: #208
 
-### [x] [HIGH, 7.2] /cloud @ desktop (cloud-token) — the header's primary button contradicted the screen's own blocked state (this commit, closes #205)
+### [x] [HIGH, 7.2] /cloud @ desktop (cloud-token) — the header's primary button contradicted the screen's own blocked state — this commit (closes #205)
 - category: ui-comprehension
 - impact: 9, ease: 8
 - evidence: the loop had never run ("No cloud runs yet", "0
@@ -59,7 +125,7 @@
   — a HIGH row outscoring the existing Pending LOWs)
 - issue: #205
 
-### [x] [HIGH, 6.4] README.md — opening "verbs" list (pick, build, gate, commit, push) is never revisited under that name (this commit, closes #199)
+### [x] [HIGH, 6.4] README.md — opening "verbs" list (pick, build, gate, commit, push) is never revisited under that name — this commit (closes #199)
 - category: comprehension
 - impact: 8, ease: 8
 - evidence: README.md:4-9 (the opener) promises "chunks and
@@ -75,7 +141,7 @@
   — a HIGH row outscoring the existing Pending LOWs)
 - issue: #199
 
-### [x] [HIGH, 8.1] playbooks/new-project.md §2 — owner mode's `.owner` file is described but never actually created (this commit, closes #198)
+### [x] [HIGH, 8.1] playbooks/new-project.md §2 — owner mode's `.owner` file is described but never actually created — this commit (closes #198)
 - category: instruction-drift
 - impact: 9, ease: 9
 - evidence: the "Remote + mode" subsection said the owner's
@@ -94,7 +160,7 @@
   — a HIGH row outscoring the existing Pending LOWs)
 - issue: #198
 
-### [x] [HIGH, 6.3] playbooks/new-project.md §4 prune example — removing `scripts/ui-walk.mjs` breaks `scripts/__tests__/improve-readers.test.mjs` (this commit, closes #197)
+### [x] [HIGH, 6.3] playbooks/new-project.md §4 prune example — removing `scripts/ui-walk.mjs` breaks `scripts/__tests__/improve-readers.test.mjs` — this commit (closes #197)
 - category: instruction-drift
 - impact: 9, ease: 7
 - evidence: `node scripts/adopt-dryrun.mjs` failed —
@@ -112,7 +178,7 @@
   — a HIGH row outscoring the existing Pending LOWs)
 - issue: #197
 
-### [x] [MED, 4.8] /onboarding/welcome @ desktop (plain-folder) — "chunk" used on-screen with no in-product definition (this commit, closes #203)
+### [x] [MED, 4.8] /onboarding/welcome @ desktop (plain-folder) — "chunk" used on-screen with no in-product definition — this commit (closes #203)
 - category: ui-comprehension
 - impact: 6, ease: 8
 - evidence: the hero loop diagram on the Welcome screen's very
@@ -132,7 +198,7 @@
   — a MED row outscoring the existing Pending LOWs)
 - issue: #203
 
-### [x] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control (this commit, closes #195)
+### [x] [LOW, 2.8] /onboarding/welcome @ desktop (plain-folder) — the "other agent" path reads as inert footnote text, not a control — this commit (closes #195)
 - category: ui-comprehension
 - impact: 4, ease: 7
 - evidence: the only entry into the non-Claude-Code path
@@ -142,42 +208,6 @@
 - resolution: `.ob-link` gets border/background chrome, a
   focus-visible ring and an accent-tinted open state.
 - source: plan/CRITIQUE.md (Pending)
-
-### [ ] [LOW, 2.8] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined
-- category: comprehension
-- impact: 4, ease: 7
-- evidence: the opening "By the end, you'll have" list names
-  "the canonical sibling" (line 17) with no definition until
-  §3 (:299-311), ~280 lines later.
-- next: `playbooks/new-project.md:17` — add a short
-  parenthetical at first use.
-- source: plan/CRITIQUE.md (Pending)
-
-### [ ] [LOW, 2.7] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
-- category: ui-comprehension
-- impact: 3, ease: 9
-- evidence: the button reads "Set up this repo" while the
-  footer hint reads "Press ⏎ to begin" — different verbs for
-  the same action.
-- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
-  align the footer hint's wording with the button label.
-- source: plan/CRITIQUE.md (Pending)
-
-### [ ] [LOW, 2.4] README.md:490-503 — Hard rule 6 bundles the rule, the loop exception and two carve-outs into one dense run-on sentence
-- category: voice
-- impact: 4, ease: 6
-- evidence: every other "Hard rules carried across every
-  project" item is one or two short sentences; rule 6 chains
-  the core rule, the loop-mode exception, the `/oversight`
-  escalation, and the `/bootstrap`/`/lessons-pr` carve-outs
-  into one tightly nested paragraph with several mid-clause
-  parentheticals.
-- next: README.md:490-503 — break into a short list, the rule
-  then one line per carve-out, instead of one compound
-  sentence.
-- source: plan/CRITIQUE.md (Pending)
-
-## Done
 
 ### [x] [LOW, 2.8] README.md:3-8 — the opening pitch used "chunks" and the verb list before either was defined — this commit
 - category: comprehension
@@ -1332,110 +1362,3 @@
   rules block, before #114's mirror-orphan row even landed in
   this file. Closed #114 citing that commit.
 - source: generator: mirror-orphan · filed 2026-11-17
-
-### [x] [MED] playbooks/new-project.md:695-711 — step 9's automated `/bootstrap` path can wire a ticking cloud loop before a single `/next` chunk has shipped, contradicting the cloud loop's own precondition — this commit
-- category: instruction-drift
-- fix: `playbooks/new-project.md` step 9's "Automated" bullet now
-  says to skip the cloud-loop leg this early (run `/bootstrap
-  cloud-loop` on its own later) until the verify gate is
-  hermetic and the local loop has run cleanly for a few days,
-  linking the same precondition in `README.md`'s "Pick a
-  playbook" table and `cloud-loop.md`.
-  `customization/bootstrap-automation.md`'s phase-of-life table
-  gets the matching note for its "Pre-everything" and "Remote,
-  nothing else" rows.
-- source: plan/CRITIQUE.md, moved to its own Done
-
-### [x] [C, 2.4] identity/footguns.md:10 links to a README.md anchor that doesn't exist in its target — already fixed, finding stale
-- category: link + tree hygiene
-- resolution: the `#footguns-the-ladder` fragment this row
-  described was already dropped in `4d7173d` ("plan: settle
-  99.1", 2026-11-09) — `identity/footguns.md:10` has read
-  `[README.md](README.md))` with no fragment since, matching
-  this row's own second suggested fix. The audit block carrying
-  this row was never refreshed after that commit; removing it
-  now as stale, no code change needed.
-
-### [x] [MEDIUM] next/build.md §2's brief scope and ship-a-chunk.md's Step 6/8 disagree on what a `/next` builder closes — this commit (closes #110)
-- category: drift
-- evidence: `next/build.md` §2 "How" briefs a builder to run
-  "`skills/ship-a-chunk.md` steps read-spec through tests
-  (read, build, wire, test)" — Steps 3-4b only — and its own
-  Limits separately forbid the builder from ever touching
-  `plan/README.md`, a spec's chunk list, `ARCHIVE.md` or
-  `plan/pending/` (`skills/next.md` Step 4 instead has the
-  *lead* write `plan/pending/<id>.md` and land through settle,
-  `next/land.md` §1-3). But `ship-a-chunk.md`'s own Step 6
-  ("Close the chunk") and Step 8 ("Commit + land") directly
-  edit those same files in the chunk's own commit, with no note
-  anywhere that a `/next` builder's brief should stop short of
-  them. Chunk 61.3's builder (this cloud tick, 2026-11-11) was
-  briefed to run Step 6/8 verbatim (closing spec 61, deleting
-  its file, editing `plan/README.md` and `plan/ARCHIVE.md` in
-  its own commit) rather than through a pending file; the end
-  state was correct — nothing else touched `plan/` this tick,
-  so no race — but the lead only caught the skipped pending-file
-  path on review, after the commit already existed.
-- next: fixed — `next/build.md` §2 item 3 now names the exact
-  step range (3-5) and says Steps 6 and 8 stay the lead's,
-  through the pending file.
-
-### [x] [MEDIUM] settle.mjs's setLeft() never updates a spec row written in "N of M chunks" format — this commit
-- category: drift
-- evidence: `scripts/plan/settle.mjs`'s `setLeft()`
-  (`scripts/plan/settle.mjs:243`) only rewrote a roadmap row
-  that already ended `| N left |`; a row in `| N of M chunks |`
-  shape (`node scripts/plan/progress.mjs`'s own `bar()` format)
-  never updated after a close, so a spec chunked in that shape
-  (plan/README.md's spec 65 row: `0 of 1 chunks`) could go
-  stale the moment its chunk closed.
-- next: done — `setLeft()` takes an optional `closed` count and
-  rewrites an `N of M chunks` row from it
-  (`closedChunks(archive, specNum(id)).length + 1`, the same
-  ARCHIVE.md-backed count `progress.mjs`'s own bar uses), while
-  an `N left` row's branch is untouched; a regression test
-  covers both shapes and their independence
-  (`templates/scripts/__tests__/settle.test.mjs`).
-
-### [x] [I, 4.0] motion stalled in 2026-W45: 12 shipped against a 4-week baseline of 158.25 — closed 2026-11-16
-- category: loop-config
-- impact: 8, ease: 5
-- evidence: `node scripts/pulse.mjs --motion`: shipped 12 /
-  baseline 158.25 · 2026-W45 against 2026-W41..2026-W44; floor
-  79.13 · stalled. The stall persists into 2026-W46 (20
-  shipped, still under the 79.75 floor) and traces to the same
-  friction this tick hit directly: `node
-  scripts/plan/promote.mjs pick` returned `none: 2
-  auto-promotions in the last 7 days (cap 2)` even though
-  several Pending candidates clear `promote_floor` and
-  `promote_after_days` (`plan/CANDIDATES.md` scores 7.0-7.5),
-  while both open specs sit blocked — 65's only chunk is
-  local-session-only (a workflow-file push no cloud tick can
-  land), 66 is Held behind its veto window until 2026-11-19 —
-  so the spec table can't refill past 2 auto-promotions/week.
-- fix: bumped `plan/bearings.md`'s `promote_per_week` 2 → 3
-  (`## Plan expansion posture`), the one lever in
-  `scripts/plan/loop-rows.mjs`'s `BEARINGS_KEYS` that directly
-  loosens the binding constraint observed this tick, so the
-  aged-promotion queue refills one spec faster once the weekly
-  cap window rolls over.
-- generator: motion · filed 2026-11-10
-- issue: #108
-
-### [x] [F, 3.6] `packages/cli/shared/models.mjs` and its test fixtures still carry "Fable 5.1" against the current "Fable 5.2" lineup — this commit
-- category: freshness
-- impact: 4, ease: 9
-- evidence: `packages/cli/shared/models.mjs:8` carried
-  `{ id: 'claude-fable-5-1', label: 'Fable 5.1' }`, read by the
-  server and GUI (cockpit badge, Fleet tiles, Settings) as the
-  model list's first row. `packages/cli/test/model.test.mjs`
-  (lines 28, 39, 47, 236, 238-239) and
-  `packages/cli/test/model-ui.test.mjs` (lines 18, 47, 99)
-  fixtured the same stale id/label pair.
-- fix: bumped `claude-fable-5-1` → `claude-fable-5-2` and
-  `Fable 5.1` → `Fable 5.2` in `models.mjs:8` and both test
-  fixtures. `npm --prefix packages/cli test`: the two touched
-  files' 14 tests pass; the suite's other 77 failures are a
-  pre-existing sandbox artifact (`safe.bareRepository=explicit`
-  in this session's `~/.gitconfig`, not the GitHub Actions
-  runner) reproduced identically on an unmodified checkout.
