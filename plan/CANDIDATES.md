@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-12-16
-> Pass count: 48
+> Last pass: 2026-12-17
+> Pass count: 49
 > Posture: bold
 > Last field research: 2026-12-15
 
@@ -541,6 +541,49 @@
   `packages/cli/src/screens/onboarding/Welcome.jsx`'s hero loop
   diagram, so the term is self-contained in the product, not
   just the docs.
+- estimated chunks: 1
+- conflicts: none known.
+
+### [ ] [score 6.0] The Cloud loop screen's sign-in-missing check is reimplemented separately in every control that reads it, instead of one shared source of truth
+- proposed: 2026-12-17 (expand, dispatched from iterate — no
+  finding scored >=3.0 this tick)
+- filed score: 6.0
+- kind: guard
+- source signals: F (product telemetry) — three independent
+  `/cloud` findings, each fixed as its own one-off patch over
+  eight days, all the same root shape: a control on
+  `CloudLoop.jsx` renders as if signed in because it never reads
+  `loop.secret?.ok`. Round 1 (closes #186, `44cf41e`,
+  2026-12-09): the topbar's `LoopDot` badge
+  (`packages/cli/src/screens/cloud-settings/parts.jsx:10`) read
+  only `loop.next`, so it showed "live" with no secret; fixed by
+  adding a `loop.secret?.ok === false` check there. Round 2
+  (closes #188, `21196e7`, 2026-12-11): `RunNowBtn` disabled only
+  on `!!ask`, never the secret; fixed by adding the same
+  `loop.secret?.ok === false` check, duplicated in `CloudLoop.jsx`
+  this time. Round 3 (closes #205, `ab8e3e4`, 2026-12-16): the
+  header's Pause/Run pair had no secret check either; fixed by a
+  new `HeaderActions` component with the same condition written a
+  third time. `grep -n "secret?.ok\|secret\.ok"
+  packages/cli/src/screens/CloudLoop.jsx
+  packages/cli/src/screens/cloud-settings/parts.jsx` today still
+  shows the same `loop.secret?.ok === false` test duplicated
+  across both files and multiple call sites.
+- rationale: each round fixed its named control correctly, but
+  the sign-in gate is still copy-pasted wherever a new control
+  needs it, so the next `/cloud` control added without
+  remembering the check reopens the same contradiction class
+  (agents.md's "same patch, different bug" shape). Adopter-facing
+  (signal F; the cloud sign-in screen every GUI adopter who wires
+  the loop meets) and cheap to scope (one hook/helper, no
+  template API surface, bounded to `packages/cli/src/screens/`).
+- proposed scope: extract the `loop.secret?.ok === false` test
+  into one shared helper (e.g. a `signedOut(loop)` function or a
+  `useSignInGate(loop)` hook) in `packages/cli/src/screens/` and
+  have `LoopDot`, `RunNowBtn` and `HeaderActions` call it instead
+  of each re-reading `loop.secret?.ok` directly, so a future
+  control on this screen inherits the gate instead of needing its
+  own copy.
 - estimated chunks: 1
 - conflicts: none known.
 
