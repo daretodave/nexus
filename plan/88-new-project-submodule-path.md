@@ -70,4 +70,7 @@ above, not deferred.)
 ## Chunks
 Measure: 1 open · 0 closed · next A2
 
-Not chunked yet.
+- [ ] **88.1** Give every §3-4 one-liner hardcoding
+  `../nexus/...` (lines 109, 240-244, 349, 365, 808) a
+  submodule-path variant, matching the existing bash/PowerShell
+  twins · S · closes A1 · needs —
