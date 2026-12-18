@@ -116,6 +116,13 @@ New-Item -ItemType Directory -Force plan | Out-Null
 Copy-Item ..\nexus\templates\plan\bearings.md plan\bearings.md
 ```
 
+Submoduled at `./.nexus` instead? Same copy, with
+`./.nexus` in place of `../nexus`:
+
+```bash
+cp ./.nexus/templates/plan/bearings.md plan/bearings.md
+```
+
 Replace these placeholders:
 
 - `<PROJECT>` → your product name (lowercase if applicable, e.g.
@@ -268,6 +275,18 @@ Copy-Item ..\nexus\templates\plan\README.md, ..\nexus\templates\plan\ARCHIVE.md,
 Copy-Item ..\nexus\templates\plan\pending\README.md plan\pending\README.md
 ```
 
+Submoduled at `./.nexus` instead? Same two commands,
+with `./.nexus` in place of `../nexus` (`plan/pending`
+already exists from the step above):
+
+```bash
+cp ./.nexus/templates/plan/README.md ./.nexus/templates/plan/ARCHIVE.md \
+  ./.nexus/templates/plan/nexus.lock \
+  ./.nexus/templates/plan/01-bootstrap.md \
+  ./.nexus/templates/plan/02-canonical-sibling.md plan/
+cp ./.nexus/templates/plan/pending/README.md plan/pending/README.md
+```
+
 Set `adopted:` in `plan/nexus.lock` to today's date: the lock
 records which kit version (and plan shape) this repo follows,
 and [`upgrade.md`](./upgrade.md) is how it ever changes.
@@ -370,6 +389,9 @@ removes the stray duplicate the bulk `.claude` copy would
 otherwise leave at `.claude/CLAUDE.md` — nexus's own checkout
 doesn't carry one either.)
 
+Submoduled at `./.nexus` instead? Same command, with
+`./.nexus/` in place of `../nexus/`.
+
 (If using GitHub-as-DB, also copy `../nexus/templates/data/` to
 `./data/`. See [`customization/data-layer.md`](../customization/data-layer.md)
 to decide.
@@ -382,6 +404,13 @@ The PowerShell twin, Windows native:
 
 ```powershell
 Copy-Item -Recurse ..\nexus\templates\data .\data
+```
+
+Submoduled at `./.nexus` instead? Same copy, with
+`./.nexus` in place of `../nexus`:
+
+```bash
+cp -r ./.nexus/templates/data ./data
 ```
 
 If you copy it, add `./data` to the search-and-replace
@@ -849,6 +878,15 @@ The PowerShell twin, Windows native:
 New-Item -ItemType Directory -Force setup | Out-Null
 Copy-Item ..\nexus\templates\setup\bootstrap.example.json `
   setup\bootstrap.local.json
+```
+
+Submoduled at `./.nexus` instead? Same two steps, with
+`./.nexus` in place of `../nexus`:
+
+```bash
+mkdir -p setup
+cp ./.nexus/templates/setup/bootstrap.example.json \
+  setup/bootstrap.local.json
 ```
 
 Fill in your project settings, then run `/bootstrap status`
