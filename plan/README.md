@@ -33,7 +33,7 @@ line goes; each line is a lock that times out, so it carries
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 86 | README's first read trades scan-ability and promise-accuracy for density | [86-readme-first-read-density.md](86-readme-first-read-density.md) | planned | 0 of 3 chunks |
+| 86 | README's first read trades scan-ability and promise-accuracy for density | [86-readme-first-read-density.md](86-readme-first-read-density.md) | planned | 1 of 3 chunks |
 | 87 | Kit docs keep introducing a term or heading promise before the reader reaches its definition | [87-term-before-definition.md](87-term-before-definition.md) | planned | Not chunked yet. |
 | 88 | playbooks/new-project.md's §3-4 one-liners have no submodule-path twin after the one-time caveat | [88-new-project-submodule-path.md](88-new-project-submodule-path.md) | planned | Not chunked yet. |
 | 89 | Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones | [89-short-loop-stop-condition.md](89-short-loop-stop-condition.md) | planned | Not chunked yet. |

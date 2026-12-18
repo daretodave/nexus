@@ -58,8 +58,6 @@ own format earns.
 
 ## Acceptance
 
-- **A1** The "Pick a playbook" table's cells are one line each;
-  caveat prose moved below the table.
 - **A2** The "What's in this kit" tree's inline comments are
   one short clause each.
 - **A3** The TL;DR "Review what landed" file list includes
@@ -71,11 +69,8 @@ own format earns.
   Door 2 and in the TL;DR section.
 
 ## Chunks
-Measure: 5 open · 0 closed · next A6
+Measure: 4 open · 1 closed · next A6
 
-- [ ] **86.1** Pick a playbook table's cells trimmed to one
-  line; caveat prose moved below the table · M · closes A1 ·
-  needs —
 - [ ] **86.2** What's in this kit tree's inline comments
   shortened to one clause, duplication folded into the
   subdirectory doc or `agents.md`'s own tree · M · closes A2 ·
