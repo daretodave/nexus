@@ -25,9 +25,6 @@ needs are done):
 line goes; each line is a lock that times out, so it carries
 `since:`, `until:` and `max_age:`):
 
-- 86 · auto-promoted, veto until 2026-12-17 (#196) · max_age: 2d · fallback: release
-- 87 · auto-promoted, veto until 2026-12-17 (#200) · max_age: 2d · fallback: release
-- 88 · auto-promoted, veto until 2026-12-17 (#201) · max_age: 2d · fallback: release
 - 89 · auto-promoted, veto until 2026-12-18 (#202) · max_age: 2d · fallback: release
 - 90 · auto-promoted, veto until 2026-12-18 (#204) · max_age: 2d · fallback: release
 
