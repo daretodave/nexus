@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
 > Last pass: 2026-12-18
-> Pass count: 54
+> Pass count: 55
 
 ## Pending
 
