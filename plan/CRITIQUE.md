@@ -1,9 +1,97 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-16
-> Pass count: 53
+> Last pass: 2026-12-18
+> Pass count: 54
 
 ## Pending
+
+### [ ] [LOW] README.md:435 — "How to use this kit"'s plain checklist sits three sections after the door that should point to it
+- category: ordering
+- observation: `## How to use this kit` (line 435) is billed as
+  "the manual-path equivalent of Pick a playbook" — a clean,
+  numbered on-ramp — but it sits after `## Pick a playbook`
+  (271), `## What's in this kit` (366) and the doors themselves
+  (`## Three doors in`, 43). A stranger reading top to bottom is
+  steered to pick a door at line 43, long before reaching this
+  cleaner restatement, so by the time it appears it reads as
+  redundant rather than useful as an on-ramp.
+- evidence: `grep -n "^## " README.md` → 43:## Three doors in,
+  271:## Pick a playbook, 366:## What's in this kit, 435:## How
+  to use this kit.
+- suggested fix: move `## How to use this kit` to sit directly
+  under `## Three doors in`, or add a one-line forward-pointer
+  there ("prefer a plain numbered list? jump to How to use this
+  kit").
+- source: dry-run
+
+### [ ] [LOW] README.md:391 — one tree line bundles six files' worth of description, the densest stretch for a first-time reader
+- category: voice
+- observation: inside `## What's in this kit` (366), the tree
+  line for `upgrade-plan.mjs` reads "+ upgrade-files.mjs,
+  upgrade-kit-text.mjs, new-skill.mjs, adopt-dryrun.mjs,
+  release-reply.mjs, install-hooks.mjs: the upgrade leg,
+  scaffolder, Windows dry-run, release reply, hook install" —
+  six files and five clauses in one line. That register holds
+  through the whole tree (e.g. lines 383-397) and reads as a
+  compressed lookup index for someone who already knows the
+  kit, not an introduction; it's where a newcomer's eyes would
+  glaze over first, though the three doors above it are enough
+  to adopt without reading this section.
+- evidence: README.md:391 (the `upgrade-plan.mjs` line);
+  :383-397 (the same bundling pattern throughout the tree).
+- suggested fix: trim the inline multi-file bundling to one
+  clause per line, or add a one-line note before the tree that
+  it's a reference index, not meant to be read densely.
+- source: dry-run
+
+### [ ] [MED] /onboarding/welcome @ desktop (plain-folder) — the stepper's step explanation is mobile-only; desktop gets a hover tooltip instead
+- category: ui-comprehension
+- observation: on mobile the active step renders its caption
+  inline ("1 of 8 · Welcome · What nexus is and how this setup
+  runs · Next: Permissions"); on desktop the stepper shows only
+  the bare jargon labels ("Welcome · Permissions · Detect ·
+  Shape · Secrets · Plot · Cloud loop · Launch") with no visible
+  caption — the only explanation is a `title` hover tooltip, so
+  a first-time desktop user has no way to know what "Shape" or
+  "Plot" mean before clicking in.
+- evidence: `plain-folder--desktop--onboarding-welcome.png`,
+  `cloud-token--desktop--onboarding-welcome.png`,
+  `fleet-to-tug--desktop--onboarding-welcome.png` vs
+  `plain-folder--mobile--onboarding-welcome.png`; walk folder
+  `critique-2026-12-18T00-41-56-028Z`.
+  `packages/cli/src/styles/nexus.css:622-624` sets `.stp-count`,
+  `.stp-next`, `.stp-hint` to `display: none`, switched on only
+  inside the mobile breakpoint at `nexus.css:918-924`;
+  `packages/cli/src/ui/feedback.jsx`'s `Stepper` only surfaces
+  `s.hint` via `title={s.hint}`.
+- suggested fix: in `packages/cli/src/ui/feedback.jsx`, surface
+  `cur.hint` visibly on desktop too, not just via `title` — e.g.
+  drop the `display: none` default on `.stp-hint`
+  (`packages/cli/src/styles/nexus.css:624`) for non-mobile
+  viewports, or add a persistent hint line under the active step
+  label.
+- source: walk
+
+### [ ] [MED] /fleet @ desktop (fleet-to-tug) — the "Linked" session explainer is truncated right where it would define the term
+- category: ui-comprehension
+- observation: the `altair` session card's "Linked" row reads
+  "Linked: what you send reaches its next too…", cut off by an
+  ellipsis exactly where the meaning would land, next to an
+  "Unlink" button a first-time user hasn't met before.
+- evidence: `fleet-to-tug--desktop--fleet.png` (the `altair`
+  card); walk folder `critique-2026-12-18T00-41-56-028Z`. The
+  full intended string is "Linked: what you send reaches its
+  next tool call." (`packages/cli/src/screens/fleet/SessionTile.jsx:224`),
+  wrapped in `TileEvent`, whose `.tile-event` rule forces
+  `white-space: nowrap; overflow: hidden; text-overflow:
+  ellipsis` (`packages/cli/src/styles/nexus.css:1156`); the only
+  full-text fallback is the native `title` hover tooltip.
+- suggested fix: in `packages/cli/src/screens/fleet/SessionTile.jsx`
+  around line 224, don't route this explanatory sentence through
+  the single-line-ellipsis `TileEvent` — let it wrap (a 2-line
+  clamp) or shorten the string so it fits one line without
+  losing "tool call."
+- source: walk
 
 ### [ ] [LOW] playbooks/new-project.md §3-4 — every copy/sweep one-liner hardcodes the `../nexus/` sibling path, with no submodule variant after the one-time caveat
 - category: instruction-drift
