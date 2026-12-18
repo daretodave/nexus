@@ -65,4 +65,6 @@ above, not deferred.)
 ## Chunks
 Measure: 2 open · 0 closed · next A3
 
-Not chunked yet.
+- [ ] **87.1** README's fourth-door transition sentence, and
+  new-project's "canonical sibling" parenthetical · S · closes
+  A1, A2 · needs —
