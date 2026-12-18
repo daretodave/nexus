@@ -76,7 +76,7 @@ exactly, in order. Do not skip steps or invent scope beyond
 what it says.
 ```
 
-Full authorization: [`prompts/adopt.md`](./prompts/adopt.md);
+Full instructions: [`prompts/adopt.md`](./prompts/adopt.md);
 detail [below](#tldr--clone--delegate-the-adoption). Pitch,
 no spec? [Start here](#tldr--i-have-a-pitch-no-spec-yet).
 
@@ -543,13 +543,13 @@ here:
    anything; after that it decides and ships. Under a loop it
    never asks: it takes defaults and logs each one, and a
    question that outlives the run goes to the `/oversight`
-   queue. `/oversight` asks anything, any time; `/bootstrap`
-   (token collection and destructive-action confirmation) and
-   `/lessons-pr` (nexus's own skill, not a copied template:
-   folds a sibling adopter's lessons back into the kit) keep
-   their documented carve-outs.
-   `pre-spec.md`'s one-time interactive interview, before any
-   skill exists yet (see
+   queue. `/oversight` itself asks anything, any time.
+   `/bootstrap` (token collection and destructive-action
+   confirmation) keeps its documented carve-out. `/lessons-pr`
+   (nexus's own skill, not a copied template: folds a sibling
+   adopter's lessons back into the kit) keeps its documented
+   carve-out. `pre-spec.md`'s one-time interactive interview,
+   before any skill exists yet (see
    [Pick a playbook](#pick-a-playbook)), is allowed
    separately — it isn't a skill yet at that point.
 
