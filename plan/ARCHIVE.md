@@ -345,3 +345,4 @@ still pending at the move and live on as specs.
 - 2026-12-12 · 99.2 · Guarded templates-plugin-regen: commit blocked while plugin/ is stale · 1e60b1dc..1e60b1dc
 - 2026-12-12 · 99 · spec complete: the footgun ladder closed, no open trap left to automate (reopens the next time one is seen twice) · 1e60b1dc..1e60b1dc
 - 2026-12-18 · 86.1 · Pick-a-playbook table cells trimmed; caveats moved below · 8db6d6cd..8db6d6cd
+- 2026-12-18 · 86.2 · What's in this kit tree comments shortened to one clause · 0b2961f6..0b2961f6

@@ -58,8 +58,6 @@ own format earns.
 
 ## Acceptance
 
-- **A2** The "What's in this kit" tree's inline comments are
-  one short clause each.
 - **A3** The TL;DR "Review what landed" file list includes
   `.gitattributes` and `.gitignore`.
 - **A4** Hard rule 6 is split so the rule, the loop exception,
@@ -69,12 +67,8 @@ own format earns.
   Door 2 and in the TL;DR section.
 
 ## Chunks
-Measure: 4 open · 1 closed · next A6
+Measure: 3 open · 2 closed · next A6
 
-- [ ] **86.2** What's in this kit tree's inline comments
-  shortened to one clause, duplication folded into the
-  subdirectory doc or `agents.md`'s own tree · M · closes A2 ·
-  needs —
 - [ ] **86.3** TL;DR file list, hard rule 6 split, and the
   `prompts/adopt.md` link label made consistent · S · closes
   A3, A4, A5 · needs —
