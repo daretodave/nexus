@@ -3,7 +3,7 @@
 > Last pass: 2026-12-17
 > Pass count: 49
 > Posture: bold
-> Last field research: 2026-12-15
+> Last field research: 2026-12-18
 
 ## Pending
 
@@ -392,6 +392,7 @@
 - generator: research · filed 2026-12-06
 - re-evidence:
   - 2026-12-12 · field · +0 · current CI-automation guides agree that review comments can be fully automated end to end, but a merge or deploy still reads as the one decision that stays a human's, with guides warning it is danger…
+  - 2026-12-18 · field · +0 · current guidance on ai review inside ci pipelines still draws the line at merge and deploy: review comments can run end to end, but approving a merge or shipping to production stays a human call.
 
 ### [ ] [score 6.5] Onboarding Welcome's mobile CSS keeps trading one visibility bug for another as single-property overrides stack
 - proposed: 2026-12-08 (expand, dispatched from iterate — no
@@ -586,6 +587,24 @@
   own copy.
 - estimated chunks: 1
 - conflicts: none known.
+
+### [ ] [score 6.0] spec-driven development tooling converges on a four-stage pipeline: spec, plan, tasks, then impleme…
+- proposed: 2026-12-18 (research)
+- source signals: field (2026-12-18): multiple spec-driven development toolkits share the same four-stage shape - write a spec, derive a plan, break the plan into tasks, then implement each task - and compete on how many different coding…
+- rationale: this kit's own plan shape separates a spec from its chunks, a two-stage shape rather than the four-stage one the field converges on; naming the extra stages (an explicit plan artifact between spec and chunk, a tasks layer between plan and chunk) could clarify why this kit collapses them on purpose, or surface a missing one.
+- proposed scope: whether concepts/plan-shape.md should name the four-stage field shape next to its own two-stage one and explain the collapse.
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-18
+
+### [ ] [score 6.0] growing ai-generated code volume is making pull requests bigger, and review capacity the bottleneck
+- proposed: 2026-12-18 (research)
+- source signals: field (2026-12-18): surveys of engineering leaders report pull requests have grown larger as more code arrives ai-generated, and name review capacity, not writing code, as the biggest drag on delivery speed.
+- rationale: this kit's own chunk sizing already caps a chunk at one session specifically to keep a single review bounded; this pattern is independent evidence for why that size cap matters more as ai-generated volume grows, worth naming as the reason behind the cap rather than leaving the cap unexplained.
+- proposed scope: whether plan/README.md's chunk-sizing note should name review-capacity bounding as the reason for capping a chunk at one session, not just a size guideline.
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-18
 
 ## Promoted
 
