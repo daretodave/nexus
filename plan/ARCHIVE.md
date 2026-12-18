@@ -346,3 +346,5 @@ still pending at the move and live on as specs.
 - 2026-12-12 · 99 · spec complete: the footgun ladder closed, no open trap left to automate (reopens the next time one is seen twice) · 1e60b1dc..1e60b1dc
 - 2026-12-18 · 86.1 · Pick-a-playbook table cells trimmed; caveats moved below · 8db6d6cd..8db6d6cd
 - 2026-12-18 · 86.2 · What's in this kit tree comments shortened to one clause · 0b2961f6..0b2961f6
+- 2026-12-18 · 86.3 · README's two adopt.md labels and hard rule 6 now read clean · b5a8adf0..b5a8adf0
+- 2026-12-18 · 86 · spec complete: README's first-read breaks fixed — the Pick-a-playbook table cells trimmed with caveats moved below, the kit tree's inline comments shortened to one clause, and the two `prompts/adopt.md` link labels plus hard rule 6's run-on sentence made consistent and scannable · deleted in (this commit)
