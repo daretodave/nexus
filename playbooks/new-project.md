@@ -14,7 +14,7 @@
 > - A `plan/bearings.md` that locks the stack and conventions
 > - A `plan/README.md` roadmap with one row per spec
 > - Two specs ready to ship, chunked (the bootstrap + the
->   canonical sibling)
+>   canonical sibling — your first real feature spec, see §3)
 > - The skill set in `skills/` (count varies with which
 >   adopt-by-need files you keep)
 > - Slash-command pointers in `.claude/commands/`

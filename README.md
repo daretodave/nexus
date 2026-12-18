@@ -89,6 +89,9 @@ no spec? [Start here](#tldr--i-have-a-pitch-no-spec-yet).
 outgrown one repo? [Pick a playbook](#pick-a-playbook) below
 routes every case.
 
+A fourth case, not a door: already adopted a previous
+version?
+
 ### Used v1? On v2?
 
 **Used v1?** One command moves a phase-plan repo to specs and
