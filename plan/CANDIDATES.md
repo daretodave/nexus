@@ -1,7 +1,7 @@
 # Candidates
 
-> Last pass: 2026-12-17
-> Pass count: 49
+> Last pass: 2026-12-18
+> Pass count: 50
 > Posture: bold
 > Last field research: 2026-12-18
 
@@ -605,6 +605,36 @@
 - estimated chunks: unknown until specced
 - conflicts: none known.
 - generator: research · filed 2026-12-18
+
+### [ ] [score 5.0] CRITIQUE.md's Pending rows outlive the spec that already fixed them, with nothing to catch it
+- proposed: 2026-12-18 (expand)
+- kind: guard
+- source signals: B (plan/CRITIQUE.md) — at least three Pending
+  rows describe content a shipped spec has since rewritten: the
+  "Full authorization" vs "Full instructions" row (both README
+  links now read "Full instructions"), the Hard rule 6 run-on
+  row (the rule is now split into six scannable clauses), and
+  the `upgrade-plan.mjs` tree-bundling row (README.md:391 now
+  reads "+ 6 files: the upgrade leg, scaffolder", the exact
+  one-clause shorthand the row asks for) — all three fixed by
+  spec 86 (86.1-86.3, closed 2026-12-15 through 2026-12-17),
+  none of their CRITIQUE.md rows checked off.
+- rationale: this is the same defect class the Pending
+  CANDIDATES.md row above already names for CANDIDATES.md
+  itself (a promoted-and-shipped row nobody moves out, padding
+  the silt metrics) — CRITIQUE.md has no equivalent check at
+  all, so critique's own pass count and march's pending-HIGH
+  gate (skills/march.md Step 2) keep reading stale friction as
+  live, and a themed pass could spend a cycle re-fixing
+  something already fixed.
+- proposed scope: critique.md's own close step (or a
+  lightweight sweep) checks whether a Pending row's cited
+  evidence (file:line, quoted text) still matches the file on
+  disk before counting it as live; at minimum this tick's three
+  confirmed-stale rows get checked off by hand.
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: expand · filed 2026-12-18
 
 ## Promoted
 
