@@ -33,7 +33,6 @@ line goes; each line is a lock that times out, so it carries
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 87 | Kit docs keep introducing a term or heading promise before the reader reaches its definition | [87-term-before-definition.md](87-term-before-definition.md) | planned | 0 of 1 chunk |
 | 88 | playbooks/new-project.md's §3-4 one-liners have no submodule-path twin after the one-time caveat | [88-new-project-submodule-path.md](88-new-project-submodule-path.md) | planned | Not chunked yet. |
 | 89 | Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones | [89-short-loop-stop-condition.md](89-short-loop-stop-condition.md) | planned | Not chunked yet. |
 | 90 | Per-task isolation and a verify step, not agent count, already drive the kit's delegated-build sizing | [90-isolate-verify-over-fanout.md](90-isolate-verify-over-fanout.md) | planned | Not chunked yet. |
