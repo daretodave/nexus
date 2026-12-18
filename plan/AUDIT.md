@@ -6,16 +6,6 @@
 
 ## Pending
 
-### [ ] [LOW, 2.8] playbooks/new-project.md:17 vs 333-335 — "the canonical sibling" used before it's defined
-- category: comprehension
-- impact: 4, ease: 7
-- evidence: the opening "By the end, you'll have" list names
-  "the canonical sibling" (line 17) with no definition until
-  §3 (:333-335), ~300 lines later.
-- next: `playbooks/new-project.md:17` — add a short
-  parenthetical at first use.
-- source: plan/CRITIQUE.md (Pending)
-
 ### [ ] [LOW, 2.8] playbooks/new-project.md:333-335 — the one rename step left as prose breaks the playbook's own bash+PowerShell pairing
 - category: comprehension
 - impact: 4, ease: 7
@@ -44,33 +34,38 @@
   align the footer hint's wording with the button label.
 - source: plan/CRITIQUE.md (Pending)
 
-### [ ] [LOW, 2.7] README.md — "Full authorization" vs "Full instructions" label the same link two different ways
-- category: voice
-- impact: 3, ease: 9
-- evidence: Door 2 labels the link to `prompts/adopt.md` as
-  "Full authorization" (README.md:79), while the TL;DR section
-  two screens later labels the identical link "Full
-  instructions" (README.md:141) — same document, two different
-  leading words.
-- next: README.md:79,141 — pick one label (e.g. "Full
-  instructions") and use it both places.
-- source: plan/CRITIQUE.md (Pending)
-
-### [ ] [LOW, 2.4] README.md:490-503 — Hard rule 6 bundles the rule, the loop exception and two carve-outs into one dense run-on sentence
-- category: voice
-- impact: 4, ease: 6
-- evidence: every other "Hard rules carried across every
-  project" item is one or two short sentences; rule 6 chains
-  the core rule, the loop-mode exception, the `/oversight`
-  escalation, and the `/bootstrap`/`/lessons-pr` carve-outs
-  into one tightly nested paragraph with several mid-clause
-  parentheticals.
-- next: README.md:490-503 — break into a short list, the rule
-  then one line per carve-out, instead of one compound
-  sentence.
-- source: plan/CRITIQUE.md (Pending)
-
 ## Done
+
+### [x] [MED, 5.4] plan/AUDIT.md Pending, plan/CRITIQUE.md Pending — six more rows describe docs already fixed, left unchecked — this commit
+- category: queue-hygiene
+- impact: 6, ease: 9
+- evidence: the entry below's sweep (an earlier commit, same
+  day) caught three stale `plan/CRITIQUE.md` rows but missed
+  six more, three in each file: `df764c17` ("docs: README
+  fourth-door transition, new-project canonical-sibling
+  pointer") fixed the "canonical sibling used before it's
+  defined" row (this file, `[LOW, 2.8]`, and its duplicate in
+  `plan/CRITIQUE.md`:114 — `playbooks/new-project.md:17` now
+  reads "... your first real feature spec, see §3)") and the
+  "Three doors in" 4th-heading row (`plan/CRITIQUE.md`:97 —
+  README.md:92-93 now carries "A fourth case, not a door:
+  already adopted a previous version?"). `b5a8adf0` ("docs:
+  README link label and hard rule 6 split made scannable
+  (86.3)") fixed this file's own copies of the "Full
+  authorization" vs "Full instructions" row (`[LOW, 2.7]` —
+  both now read "Full instructions") and the Hard rule 6
+  run-on row (`[LOW, 2.4]` — split at README.md:544-557; the
+  entry below only caught the `plan/CRITIQUE.md` copy of these
+  two). `c6de14c6` ("docs: add submodule-path variant to five
+  new-project one-liners") fixed the submodule-variant row
+  (`plan/CRITIQUE.md`:76). Confirmed against the current files
+  this tick.
+- resolution: removed the three stale rows from this file's
+  Pending; moved the three stale rows in `plan/CRITIQUE.md`
+  Pending to Done, each citing the commit that already fixed
+  it.
+- source: this tick's audit, re-verifying the remaining
+  Pending rows against current file state.
 
 ### [x] [MED, 5.4] plan/CRITIQUE.md Pending — three rows describe friction spec 86 already fixed, left unchecked — this commit
 - category: queue-hygiene

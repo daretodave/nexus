@@ -73,61 +73,6 @@
   losing "tool call."
 - source: walk
 
-### [ ] [LOW] playbooks/new-project.md §3-4 — every copy/sweep one-liner hardcodes the `../nexus/` sibling path, with no submodule variant after the one-time caveat
-- category: instruction-drift
-- observation: §2 (line 102) notes once, "adjust if you put
-  your checkout somewhere else (e.g. `./.nexus` if
-  submoduled)," but every subsequent literal command in §3/§4
-  (the `cp` lists at lines 109, 229-233, the `node -e
-  fs.cpSync` one-liner at 338, and lines 351, 780) hardcodes
-  `../nexus/...` with no submodule twin — unlike the
-  bash/PowerShell twins already given per step. A submodule
-  adopter has to remember and hand-edit the path inside dense
-  one-liners pasted hundreds of lines after the one-time
-  caveat.
-- evidence: playbooks/new-project.md:100-102 (the caveat);
-  :109,229-233,338,351,780 (hardcoded `../nexus/`, no
-  submodule twin).
-- suggested fix: parameterize the one-liners (a `NEXUS_ROOT`
-  shell variable set once near §2, referenced throughout), or
-  add a one-line submodule-path twin alongside each hardcoded
-  command, matching how the Windows twins are already handled.
-- source: dry-run
-
-### [ ] [LOW] README.md:41-90 — "Three doors in" heading promises three but a 4th sibling heading follows
-- category: voice
-- observation: `## Three doors in` (line 41) is followed by
-  three numbered H3s (`### 1. Using Claude Code?`, `### 2. Any
-  other agent?`, `### 3. By hand?`), then a 4th H3 still nested
-  under the same H2: `### Used v1? On v2?` (line 90) — a
-  different kind of entry point (upgrading, not adopting). A
-  stranger counting "three doors, pick one" hits a 4th sibling
-  heading and has to stop to work out whether it's a door too.
-- evidence: `grep -n "^#" README.md` → 41:## Three doors in,
-  46:### 1..., 64:### 2..., 81:### 3..., 90:### Used v1? On v2?
-  — four H3s under one H2 titled "Three doors in."
-- suggested fix: promote "Used v1? On v2?" to its own `##`
-  section, or add a short transition sentence before it ("A
-  fourth case: already adopted a previous version?").
-- source: dry-run
-
-### [ ] [LOW] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined
-- category: comprehension
-- observation: the playbook's opening "By the end, you'll have"
-  list promises "Two specs ready to ship, chunked (the
-  bootstrap + the canonical sibling)" (line 17) with no
-  definition yet; the term isn't explained until §3, roughly
-  280 lines later ("Keep `01-bootstrap.md` first and make
-  `02-canonical-sibling.md` your first feature surface"). A
-  first-time reader meets unexplained jargon in the file's
-  opening promise.
-- evidence: `playbooks/new-project.md:17` (first use, undefined)
-  vs `:299-311` (§3, where it's actually explained).
-- suggested fix: add a short parenthetical at first use, e.g.
-  "the canonical sibling (your first real feature spec,
-  renamed from `02-canonical-sibling.md` — see §3)".
-- source: dry-run
-
 ### [ ] [LOW] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
 - category: ui-comprehension
 - observation: the page offers two routes into the same next
@@ -244,6 +189,34 @@
 - source: dry-run
 
 ## Done
+
+### [x] [LOW] playbooks/new-project.md §3-4 — every copy/sweep one-liner hardcodes the `../nexus/` sibling path, with no submodule variant after the one-time caveat — fixed by `c6de14c6`, confirmed this tick
+- category: instruction-drift
+- resolution: `c6de14c6` ("docs: add submodule-path variant
+  to five new-project one-liners") added a short sentence plus
+  a `./.nexus`-flavored one-liner after each of the five
+  hardcoded `../nexus/...` commands this row named. Confirmed
+  against the current file this tick.
+- source: dry-run
+
+### [x] [LOW] README.md:41-90 — "Three doors in" heading promises three but a 4th sibling heading follows — fixed by `df764c17`, confirmed this tick
+- category: voice
+- resolution: `df764c17` ("docs: README fourth-door
+  transition, new-project canonical-sibling pointer") added "A
+  fourth case, not a door: already adopted a previous
+  version?" (README.md:92-93) right before the `### Used v1?
+  On v2?` heading, the transition sentence this row suggested.
+  Confirmed against the current file this tick.
+- source: dry-run
+
+### [x] [LOW] playbooks/new-project.md:17 vs 299-311 — "the canonical sibling" used before it's defined — fixed by `df764c17`, confirmed this tick
+- category: comprehension
+- resolution: `df764c17` ("docs: README fourth-door
+  transition, new-project canonical-sibling pointer") added
+  "— your first real feature spec, see §3)" to line 17's
+  parenthetical, the fix this row asked for. Confirmed against
+  the current file this tick.
+- source: dry-run
 
 ### [x] [LOW] README.md:391 — one tree line bundles six files' worth of description, the densest stretch for a first-time reader — fixed by spec 86.2 (`0b2961f6`), confirmed this tick
 - category: voice
