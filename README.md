@@ -369,62 +369,62 @@ its name — and the hardest to reach; most projects stay at 3.
 nexus/
 ├── README.md                          # this file
 ├── intervention-spectrum.md           # the levels in detail
-├── agents.md                          # nexus's OWN rule book (the kit runs on itself); standing rules are non-negotiable
-├── CLAUDE.md                          # pointer at agents.md for Claude Code specifically — not a rule book itself
+├── agents.md                          # nexus's OWN rule book; non-negotiable
+├── CLAUDE.md                          # pointer at agents.md for Claude Code
 ├── CONTRIBUTING.md                    # how to contribute
-├── CHANGELOG.md                       # templates/** history, keyed by path (surfaced at upgrade time)
+├── CHANGELOG.md                       # templates/** history, keyed by path
 ├── prompts/                           # canonical paste-prompts — versioned, public API
-│   ├── README.md                      # what these are, how the short paste uses them
-│   └── adopt.md                       # + pitch.md, upgrade.md: the full adopt/pitch/upgrade agent prompts
+│   ├── README.md                      # what these are, how paste is used
+│   └── adopt.md                       # + pitch.md, upgrade.md: the agent prompts
 ├── package.json                       # the kit's own verify gate wiring
-├── nexus.secrets.json                 # nexus's own secrets by name, never a value (customization/secrets.md)
-├── assets/                            # generated SVG diagrams (scripts/diagrams.mjs); hand edits fail the gate
-│   └── gifs/fleet-to-tug.gif          # + its .png poster: the GUI in motion, recorded from a demo scenario
-├── scripts/                           # verify.mjs's legs, one dir per concern; __tests__/ siblings omitted
-│   ├── verify.mjs                     # the gate: links·tree·discover·placeholders·anatomy·emoji·dualshell·chunks·scripts·workflows·cadence-twins·diagrams·plugin·gifs·secrets·upgrade·state-size·changelog (+ opt-in adopt-dryrun·scripts-git·design)
-│   ├── diagrams.mjs                   # + gifs.mjs, cadence-twins.mjs, pulse.mjs: assets, README GIFs, cron agreement, the offline panel
-│   ├── plan/                          # + generators/: plan machinery (settle, progress, order, triage-match, promote, lanes, refill, motion, support, improve, locks, state, ui-rows, critique-gui, loop-rows, unreleased) and queue refills (issue-age, mirror-orphan, stale-candidate, motion, research, cli-ci-red, cli-deps, ui-walk)
-│   ├── design/                        # + cloud/: the Claude Design round trip (ingest, render, compare, port-map, port.workflow.js, prompt) and cloud-loop machinery (probe-latency, patch-v1)
-│   ├── claims.mjs                     # + git/push-policy.mjs, owner.mjs: who builds what, the push policy, owner mode
-│   ├── secrets.mjs                    # secrets by name, never a value: status/set/import/check/push/audit/request/run/scan
-│   ├── announce.mjs                   # + ledger.mjs, worktree.mjs: the notice board, the live ledger, closing worktrees
-│   └── upgrade-plan.mjs               # + upgrade-files.mjs, upgrade-kit-text.mjs, new-skill.mjs, adopt-dryrun.mjs, release-reply.mjs, install-hooks.mjs: the upgrade leg, scaffolder, Windows dry-run, release reply, hook install
+├── nexus.secrets.json                 # secrets by name, never a value
+├── assets/                            # generated SVG diagrams; never hand-edited
+│   └── gifs/fleet-to-tug.gif          # + its .png poster: the GUI demo recording
+├── scripts/                           # verify.mjs's legs, one dir each
+│   ├── verify.mjs                     # the gate: every leg (agents.md rule 3)
+│   ├── diagrams.mjs                   # + gifs.mjs, cadence-twins.mjs, pulse.mjs: diagrams + health
+│   ├── plan/                          # + generators/: plan machinery, queue refills
+│   ├── design/                        # + cloud/: the Claude Design round trip
+│   ├── claims.mjs                     # + git/push-policy.mjs, owner.mjs: who builds, owner mode
+│   ├── secrets.mjs                    # secrets by name — status, set, request
+│   ├── announce.mjs                   # + ledger.mjs, worktree.mjs: board, ledger, worktrees
+│   └── upgrade-plan.mjs               # + 6 files: the upgrade leg, scaffolder
 ├── playbooks/                          # the step-by-step guides; see Pick a playbook above
-│   ├── new-project.md                  # + existing-project.md, pre-spec.md, windows-notes.md: starting points + Windows twins
+│   ├── new-project.md                  # + 3 files: starting points + Windows twins
 │   ├── ci-providers.md                 # + cloud-loop.md, cloud-loop-existing-actions.md: deploy/ops wiring
-│   ├── hands-off.md                    # + recovery.md: the walk-away runbook, the incident runbook
-│   ├── upgrade.md                      # + owner-mode.md, design-handoff.md, polyrepo.md, workspace.md: kit sync, how work lands, Design round trip, scale past one repo
-│   └── plugin.md                       # /plugin install nexus: scope, what it doesn't ship, the generator, the eval suite
+│   ├── hands-off.md                    # + recovery.md: walk-away + incident runbooks
+│   ├── upgrade.md                      # + 3 files: kit sync, how work lands
+│   └── plugin.md                       # /plugin install nexus: scope + eval suite
 ├── concepts/                           # the mental models behind the skills
 │   ├── architecture.md                 # the whole system in one read
-│   ├── plan-shape.md                   # + generators.md: chunks/acceptance IDs, the refill lane
-│   ├── loop-shapes.md                  # the genus: dispatcher, night shift, heartbeat, lanes, meta-loop
-│   ├── loop-honesty.md                 # pick/claim/build/gate/close/land/report × what's mechanical, what's trust
-│   ├── skills-anatomy.md               # + asking-well.md, design-round-trip.md: writing a skill, asking well, Design handoff vs in-repo
-│   └── reboot-train.md                 # native session calls (resume, list, fork) vs the reboot train's own ledger, field by field
+│   ├── plan-shape.md                   # + generators.md: chunks, acceptance IDs
+│   ├── loop-shapes.md                  # the genus: dispatcher, night shift, heartbeat
+│   ├── loop-honesty.md                 # pick/claim/build/gate/close/land × trust
+│   ├── skills-anatomy.md               # + asking-well.md, design-round-trip.md: writing a skill
+│   └── reboot-train.md                 # native session calls vs the reboot ledger
 ├── customization/                      # pick what applies; each doc is self-contained
-│   ├── verify-gate.md                  # + hermetic-e2e.md, data-layer.md: composing checks, the e2e leg, gh-as-db/hybrid/pure-db/saas-cms/none
-│   ├── sub-agents.md                   # + lanes.md, project-lanes.md, claims.md, sessions.md, claude-code.md: specialists, fan-out, who builds what, permission walls
-│   ├── branding.md                     # + visual-system.md, moderation-loop.md, auth-aware-critique.md: assets, design system, mod queues, login-walled critique
-│   └── support.md                      # + improvement-dial.md, lessons-layer.md, secrets.md, plot-report.md, identity-layer.md, external-services.md, bootstrap-automation.md: knobs, lessons, the vault, plot's report card, footgun ladder, setup/ runbooks, the executor
-├── skills/                            # nexus's OWN skills — the loop that ships the kit
-│   ├── next.md                        # /next — one chunk, done fully (+ next/build.md, next/land.md, heads-down.md)
-│   ├── plot.md                        # /plot — a task into the plan with its place in line (+ bug.md, messy.md)
-│   ├── tidy.md                        # /tidy — clear claims, close worktrees (+ rebooting.md, design.md: reboot train, Design round trip)
-│   ├── march.md                       # + march.lanes.md, ship-a-chunk, iterate, critique, triage, expand, oversight, jot
-│   └── digest.md                      # + lessons-pr.md: the night shift, a sibling's lessons into a PR
-├── plan/                              # nexus's OWN state files (specs + chunks, pending, archive, queues)
-├── identity/                          # nexus's OWN identity layer: footguns.md (the ladder) + decisions/
-├── .claude/                           # nexus's OWN commands + settings.json + guard and steer hooks
-├── .github/                           # nexus's OWN cloud loop (march.yml + nudge.yml + pr-flow.yml + CLOUD_LOOP.md + ISSUE_TEMPLATE/) + publish.yml + cli-ci.yml + scripts-ci.yml
+│   ├── verify-gate.md                  # + hermetic-e2e.md, data-layer.md: composing checks
+│   ├── sub-agents.md                   # + 4 files: specialists, fan-out, claims
+│   ├── branding.md                     # + 3 files: assets, design system, mod queues
+│   └── support.md                      # + 6 files: knobs, lessons, the vault
+├── skills/                            # nexus's OWN skills — the shipping loop
+│   ├── next.md                        # /next — one chunk, done fully
+│   ├── plot.md                        # /plot — a task into the plan
+│   ├── tidy.md                        # /tidy — clear claims, close worktrees
+│   ├── march.md                       # + 6 files: the dispatcher's own chain
+│   └── digest.md                      # + lessons-pr.md: the night shift
+├── plan/                              # nexus's OWN state files (roadmap, specs, archive, queues)
+├── identity/                          # nexus's OWN identity layer (footguns, decisions)
+├── .claude/                           # nexus's OWN commands + settings.json allowlist, guard hook
+├── .github/                           # nexus's OWN cloud loop: march.yml + 6 more
 ├── packages/
-│   └── cli/                           # @usenexus/cli — npx GUI for Claude Code (React+Vite; design/handoff/ is its UI source of truth; publish.yml ships it, cli-ci.yml tests it)
+│   └── cli/                           # @usenexus/cli — npx GUI for Claude Code
 └── templates/                        # full layout: templates/README.md
     ├── README.md                      # how to apply the templates
     ├── plan/                          # → repo's plan/
     ├── identity/                      # → repo's identity/ (adopt-by-need)
-    ├── skills/                        # + claude/: → repo's skills/, .claude/ (+ CLAUDE.md → repo root)
-    └── scripts/                       # + .github/, data/, setup/, env/, workspace/: scripts, opt-in cloud loops, structured data, runbooks, secrets, workspace root (adopt-by-need)
+    ├── skills/                        # + claude/: → repo's skills/, .claude/
+    └── scripts/                       # + 5 dirs: cloud loops, data, secrets
 ```
 
 The templates are the artifacts. Everything else explains how to
