@@ -279,16 +279,63 @@ that figure (`new-project.md`: 2–3 hours; `existing-project.md`:
 
 | you have | do this | time |
 | --- | --- | --- |
-| A pitch, no spec yet | [`playbooks/pre-spec.md`](./playbooks/pre-spec.md)<br>Interactive interview producing `spec.md`, a `bearings.md` stub (the file that locks your stack, conventions, and standing decisions), and an optional visual-system commission prompt. The only nexus playbook where `AskUserQuestion` is allowed — see the carve-out at the top of the playbook. Output feeds straight into `new-project.md`. | ~30 min |
-| A `spec.md` and an empty (or near-empty) repo — greenfield | [`playbooks/new-project.md`](./playbooks/new-project.md)<br>Walks you through the substrate — bearings, a plan with two starter specs, design exports landing pad, the skill set — and ends with you running `/next` for the first time. | ~30 min |
-| An existing repo with code, history, conventions, maybe tests — brownfield | [`playbooks/existing-project.md`](./playbooks/existing-project.md)<br>Non-destructive overlay — adds `skills/`, `plan/`, `.claude/`, and the gates without rewriting the existing app. | ~30 min |
-| Running Claude Code and want a one-command install instead of clone + copy | [`playbooks/plugin.md`](./playbooks/plugin.md)<br>`/plugin marketplace add daretodave/nexus` then `/plugin install nexus` — what the three commands (`/adopt`, `/upgrade`, `/doctor`) do, what the plugin deliberately doesn't ship (the skill family), and how its eval suite works. Additive: the clone-and-copy path above still works for everyone else. | ~5 min |
-| Outgrown one repo: multiple shippable units, a plan that should stay private while the product is public, or plan history that shouldn't share a log with product history *(variant)* | [`playbooks/polyrepo.md`](./playbooks/polyrepo.md)<br>Splits `plan/` into its own repo with each product a sibling. Same skills, same state-file shapes — the tick's atomic act just spans two repos, pushed product-first. | ~30 min |
-| Outgrown polyrepo's two repos — past `plan/` + one product *(variant)* | [`playbooks/workspace.md`](./playbooks/workspace.md)<br>Generalizes the split to a workspace: an un-versioned local root — never its own git repo — holding `plan/` and every product as peers under one GitHub org. | ~30 min |
-| Need the deploy gate wired for your provider | [`playbooks/ci-providers.md`](./playbooks/ci-providers.md)<br>The matrix: Netlify, Vercel, Fly.io, Cloudflare Pages, GitHub Pages, Render, self-hosted, and "no deploy yet". For each, how `pnpm deploy:check` is wired and what state file it polls. | ~10 min |
-| Local loop is happy; want it ticking while your laptop is closed *(opt-in)* | [`playbooks/cloud-loop.md`](./playbooks/cloud-loop.md)<br>A few files, the secrets, one validation run. One repo variable picks how ticks land: pushed to main (owner mode) or, by default, one chunk per pull request, built by an agent that holds no token. Defaults to `github-actions[bot]` author for zero-config setup; opt-in to your own GitHub identity for a uniform git log. **Free to operate** if your repo is public + you're on Claude Pro/Max. Already running your own Actions and a local workflow? [`playbooks/cloud-loop-existing-actions.md`](./playbooks/cloud-loop-existing-actions.md) adds the loop beside them, step by step. Don't reach for this until your verify gate is genuinely hermetic and the local loop has run cleanly for a few days — the cloud surfaces every flake. | ~30 min |
-| Want to walk away for real — "unattended" and "hands-off" are different claims | [`playbooks/hands-off.md`](./playbooks/hands-off.md)<br>Closes the seven silent-death modes between them: permission walls, silent stops, one bad chunk freezing the beast, drift where nobody's looking, expiring secrets, budget surprises, and two loops racing one branch. Ends in a pre-flight checklist and a 24-hour dry run. | ~1 day (dry run) |
-| Something's broken, right now | [`playbooks/recovery.md`](./playbooks/recovery.md)<br>The incident runbook, written to be read during the incident. Safe-stop first, one triage tree, then a numbered procedure per scenario — red deploys, wedged git, churn loops, drift, outages, expired secrets, corrupted state. Recovery never force-pushes and never bypasses a gate. | varies |
+| A pitch, no spec yet | [`playbooks/pre-spec.md`](./playbooks/pre-spec.md)<br>Interactive interview producing `spec.md` and a `bearings.md` stub. | ~30 min |
+| A `spec.md` and an empty (or near-empty) repo — greenfield | [`playbooks/new-project.md`](./playbooks/new-project.md)<br>Sets up the substrate — bearings, plan, skills — then runs `/next` for the first time. | ~30 min |
+| An existing repo with code, history, conventions, maybe tests — brownfield | [`playbooks/existing-project.md`](./playbooks/existing-project.md)<br>Non-destructive overlay — adds `skills/`, `plan/`, `.claude/`, and the gates without rewriting the app. | ~30 min |
+| Running Claude Code and want a one-command install instead of clone + copy | [`playbooks/plugin.md`](./playbooks/plugin.md)<br>One-command install: `/plugin marketplace add daretodave/nexus` then `/plugin install nexus`. | ~5 min |
+| Outgrown one repo: multiple shippable units, a plan that should stay private while the product is public, or plan history that shouldn't share a log with product history *(variant)* | [`playbooks/polyrepo.md`](./playbooks/polyrepo.md)<br>Splits `plan/` into its own repo, each product a sibling. | ~30 min |
+| Outgrown polyrepo's two repos — past `plan/` + one product *(variant)* | [`playbooks/workspace.md`](./playbooks/workspace.md)<br>Generalizes the split to a workspace: an un-versioned local root holding `plan/` and every product as peers. | ~30 min |
+| Need the deploy gate wired for your provider | [`playbooks/ci-providers.md`](./playbooks/ci-providers.md)<br>Wires the deploy gate (`pnpm deploy:check`) for your provider. | ~10 min |
+| Local loop is happy; want it ticking while your laptop is closed *(opt-in)* | [`playbooks/cloud-loop.md`](./playbooks/cloud-loop.md)<br>Runs the loop in the cloud: a few files, the secrets, one validation run. | ~30 min |
+| Want to walk away for real — "unattended" and "hands-off" are different claims | [`playbooks/hands-off.md`](./playbooks/hands-off.md)<br>Closes the silent-death modes between walking away and it actually being safe. | ~1 day (dry run) |
+| Something's broken, right now | [`playbooks/recovery.md`](./playbooks/recovery.md)<br>The incident runbook, written to be read during the incident. | varies |
+
+Caveats, by playbook:
+
+- **`playbooks/pre-spec.md`**: the `bearings.md` stub locks
+  your stack, conventions, and standing decisions; the
+  interview also produces an optional visual-system
+  commission prompt. It's the only nexus playbook where
+  `AskUserQuestion` is allowed — see the carve-out at the top
+  of the playbook. Output feeds straight into
+  `new-project.md`.
+- **`playbooks/plugin.md`**: covers what `/adopt`,
+  `/upgrade`, and `/doctor` do, what the plugin deliberately
+  doesn't ship (the skill family), and how its eval suite
+  works. Additive — the clone-and-copy path above still works
+  for everyone else.
+- **`playbooks/polyrepo.md`**: same skills, same state-file
+  shapes — the tick's atomic act just spans two repos, pushed
+  product-first.
+- **`playbooks/workspace.md`**: the workspace root is
+  un-versioned and never its own git repo; every product sits
+  under one GitHub org.
+- **`playbooks/ci-providers.md`**: covers Netlify, Vercel,
+  Fly.io, Cloudflare Pages, GitHub Pages, Render, self-hosted,
+  and "no deploy yet" — for each, how `pnpm deploy:check` is
+  wired and what state file it polls.
+- **`playbooks/cloud-loop.md`**: one repo variable picks how
+  ticks land — pushed to main (owner mode), or by default one
+  chunk per pull request built by an agent that holds no
+  token. Defaults to `github-actions[bot]` author for
+  zero-config setup; opt in to your own GitHub identity for a
+  uniform git log. Free to operate if your repo is public and
+  you're on Claude Pro/Max. Already running your own Actions
+  and a local workflow?
+  [`playbooks/cloud-loop-existing-actions.md`](./playbooks/cloud-loop-existing-actions.md)
+  adds the loop beside them, step by step. Don't reach for
+  this until your verify gate is genuinely hermetic and the
+  local loop has run cleanly for a few days — the cloud
+  surfaces every flake.
+- **`playbooks/hands-off.md`**: closes seven silent-death
+  modes — permission walls, silent stops, one bad chunk
+  freezing the beast, drift where nobody's looking, expiring
+  secrets, budget surprises, and two loops racing one branch.
+  Ends in a pre-flight checklist and a 24-hour dry run.
+- **`playbooks/recovery.md`**: safe-stop first, then a triage
+  tree and a numbered procedure per scenario — red deploys,
+  wedged git, churn loops, drift, outages, expired secrets,
+  corrupted state. Never force-pushes, never bypasses a gate.
 
 Prefer a numbered checklist over picking a playbook? Jump to
 [How to use this kit](#how-to-use-this-kit) below.
