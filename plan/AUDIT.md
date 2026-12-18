@@ -1,7 +1,7 @@
 # Kit audit
 
-> Last pass: 2026-12-17
-> Pass count: 157
+> Last pass: 2026-12-18
+> Pass count: 158
 > Bias: none
 
 ## Pending
@@ -71,6 +71,29 @@
 - source: plan/CRITIQUE.md (Pending)
 
 ## Done
+
+### [x] [MED, 5.4] plan/CRITIQUE.md Pending — three rows describe friction spec 86 already fixed, left unchecked — this commit
+- category: queue-hygiene
+- impact: 6, ease: 9
+- evidence: expand pass 50 (`plan/CANDIDATES.md`, filed
+  2026-12-18) flagged three `plan/CRITIQUE.md` Pending rows
+  whose cited text no longer matches `README.md`: the
+  `upgrade-plan.mjs` tree-bundling row (:391, now "+ 6 files:
+  the upgrade leg, scaffolder"), the Hard rule 6 run-on row
+  (:490-503, now split into short sentences), and the "Full
+  authorization" vs "Full instructions" label-mismatch row
+  (:79,141, both now read "Full instructions") — all three
+  fixed by spec 86 (86.2 `0b2961f6`, 86.3 `b5a8adf0`, closed
+  2026-12-15 through 2026-12-17), none checked off. Confirmed
+  against the current file this tick.
+- resolution: moved all three rows in `plan/CRITIQUE.md` from
+  Pending to Done, each citing the spec-86 commit that already
+  fixed it, so critique's own pass count and march's
+  pending-HIGH gate (`skills/march.md` Step 2) stop reading
+  shipped work as live friction.
+- source: plan/CANDIDATES.md (expand pass 50, Signal B: "left
+  the three stale rows in CRITIQUE.md untouched — cleaning
+  them is a critique/iterate-scoped edit, not expand's")
 
 ### [x] [MED, 4.2] / @ desktop (fleet-to-tug) — a fleet card's caption truncates mid-word with no way to read the rest — this commit (closes #208)
 - category: ui-comprehension
@@ -1339,26 +1362,3 @@
   retune regardless. Closing as a diagnosis: the stall is the
   queue's held specs clearing on schedule, not a new lever gap.
 - generator: motion · filed 2026-11-17
-
-### [x] [E, 2.1] bash-only syntax ($(...), heredocs, && chaining) survives in skills/ and templates/skills/ outside 52.3's scope — this commit
-- category: adopter friction
-- fix: every bash fence under `skills/` and `templates/skills/`
-  carrying the bash-only shapes this row named (`$(...)`,
-  backticks, a bare `VAR=value` assignment, `&&`/`||` chaining,
-  a heredoc) now carries `<!-- dualshell:posix-only -->` right
-  above the fence — none were worth rewriting to a PowerShell
-  equivalent (mktemp scratch files, `gh` reads, heredoc commit
-  bodies). `scripts/verify.mjs`'s `SYNTAX_SCOPED_SKILLS` (a
-  five-file allowlist) is now `SYNTAX_SCOPED_RE`, a path-prefix
-  test covering all of `skills/` + `templates/skills/`, so new
-  skills are checked without another gate-side edit.
-- source: `plan/CANDIDATES.md`'s matching `[score 5.8]` row moved
-  to `## Rejected` (built directly, no spec needed).
-
-### [x] [mirror #114] [MED] "prompts/pitch.md's Standing rules block missing the attribution-trailer carve-out" — closed 2026-11-17, already fixed by 4500253
-- category: docs
-- fix: none needed this tick — 4500253 (the prior tick) already
-  added the carve-out sentence to prompts/pitch.md's Standing
-  rules block, before #114's mirror-orphan row even landed in
-  this file. Closed #114 citing that commit.
-- source: generator: mirror-orphan · filed 2026-11-17

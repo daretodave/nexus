@@ -24,26 +24,6 @@
   kit").
 - source: dry-run
 
-### [ ] [LOW] README.md:391 — one tree line bundles six files' worth of description, the densest stretch for a first-time reader
-- category: voice
-- observation: inside `## What's in this kit` (366), the tree
-  line for `upgrade-plan.mjs` reads "+ upgrade-files.mjs,
-  upgrade-kit-text.mjs, new-skill.mjs, adopt-dryrun.mjs,
-  release-reply.mjs, install-hooks.mjs: the upgrade leg,
-  scaffolder, Windows dry-run, release reply, hook install" —
-  six files and five clauses in one line. That register holds
-  through the whole tree (e.g. lines 383-397) and reads as a
-  compressed lookup index for someone who already knows the
-  kit, not an introduction; it's where a newcomer's eyes would
-  glaze over first, though the three doors above it are enough
-  to adopt without reading this section.
-- evidence: README.md:391 (the `upgrade-plan.mjs` line);
-  :383-397 (the same bundling pattern throughout the tree).
-- suggested fix: trim the inline multi-file bundling to one
-  clause per line, or add a one-line note before the tree that
-  it's a reference index, not meant to be read densely.
-- source: dry-run
-
 ### [ ] [MED] /onboarding/welcome @ desktop (plain-folder) — the stepper's step explanation is mobile-only; desktop gets a hover tooltip instead
 - category: ui-comprehension
 - observation: on mobile the active step renders its caption
@@ -246,37 +226,6 @@
   list.
 - source: dry-run
 
-### [ ] [LOW] README.md:490-503 — Hard rule 6 bundles the rule, the loop exception and two named carve-outs into one dense run-on sentence
-- category: voice
-- observation: every other "Hard rules carried across every
-  project" item is one or two short sentences; rule 6 ("Ask
-  before the first write, or not at all") instead chains the
-  core rule, the loop-mode exception, the `/oversight` escalation,
-  the `/bootstrap` and `/lessons-pr` carve-outs, and the
-  `pre-spec.md` exception into a single tightly nested paragraph
-  with multiple mid-clause parentheticals — the hardest paragraph
-  in the README to parse on a first read, in a section pitched as
-  the fast path.
-- evidence: README.md:490-503 (item 6, from "Ask before the first
-  write, or not at all" through "it isn't a skill yet at that
-  point").
-- suggested fix: break into a short list — the rule itself, then
-  one line per carve-out — instead of one compound sentence.
-- source: dry-run
-
-### [ ] [LOW] README.md — "Full authorization" vs "Full instructions" label the same link two different ways
-- category: voice
-- observation: Door 2 labels the link to `prompts/adopt.md` as
-  "Full authorization," while the TL;DR section two screens
-  later labels the identical link "Full instructions." Same
-  document, two different leading words — a minor but
-  noticeable terminology wobble for a repo that is otherwise
-  disciplined about consistent naming.
-- evidence: README.md:79, README.md:141.
-- suggested fix: pick one label (e.g. "Full instructions") and
-  use it both places.
-- source: dry-run
-
 ### [ ] [LOW] playbooks/new-project.md:322 — the one rename step left as prose breaks the playbook's own bash+PowerShell pairing
 - category: comprehension
 - observation: "Keep `01-bootstrap.md` first and make
@@ -295,6 +244,37 @@
 - source: dry-run
 
 ## Done
+
+### [x] [LOW] README.md:391 — one tree line bundles six files' worth of description, the densest stretch for a first-time reader — fixed by spec 86.2 (`0b2961f6`), confirmed this tick
+- category: voice
+- resolution: `0b2961f6` ("docs: shorten What's in this kit
+  tree comments to one clause (86.2)") rewrote the whole tree,
+  including the `upgrade-plan.mjs` line: README.md:391 now
+  reads "+ 6 files: the upgrade leg, scaffolder," the one-clause
+  shorthand this row asked for. Flagged as stale, unchecked, by
+  expand pass 50 (`plan/CANDIDATES.md`, 2026-12-18); verified
+  against the current file this tick.
+- source: dry-run
+
+### [x] [LOW] README.md:490-503 — Hard rule 6 bundles the rule, the loop exception and two named carve-outs into one dense run-on sentence — fixed by spec 86.3 (`b5a8adf0`), confirmed this tick
+- category: voice
+- resolution: `b5a8adf0` ("docs: README link label and hard
+  rule 6 split made scannable (86.3)") split rule 6's run-on
+  clause so `/oversight`, the `/bootstrap` carve-out and the
+  `/lessons-pr` carve-out each read as their own sentence
+  (README.md:544-557). Flagged as stale, unchecked, by expand
+  pass 50 (`plan/CANDIDATES.md`, 2026-12-18); verified against
+  the current file this tick.
+- source: dry-run
+
+### [x] [LOW] README.md — "Full authorization" vs "Full instructions" label the same link two different ways — fixed by spec 86.3 (`b5a8adf0`), confirmed this tick
+- category: voice
+- resolution: `b5a8adf0` matched the `prompts/adopt.md` link
+  label between Door 2 and the TL;DR section — both now read
+  "Full instructions" (README.md:79, :141). Flagged as stale,
+  unchecked, by expand pass 50 (`plan/CANDIDATES.md`,
+  2026-12-18); verified against the current file this tick.
+- source: dry-run
 
 ### [x] [MED] / @ desktop (fleet-to-tug) — a fleet card's caption truncates mid-word with no way to read the rest — this commit (closes #208)
 - category: ui-comprehension
@@ -1041,34 +1021,6 @@
   itself works out of the box.
 - source: dry-run
 - issue: #117
-
-### [x] [MED] templates/README.md:261,273 — "replace all eight" undercounts the adjacent 9-row placeholder table — this commit
-- category: instruction-drift
-- resolution: changed both "eight" occurrences in
-  `templates/README.md` (the one-liner intro and the
-  workspace-placeholders note) to "nine", matching the 9-row
-  table above and `playbooks/new-project.md:384`'s own count.
-- source: dry-run
-
-### [x] [HIGH] templates/README.md:373-384 — "Reference implementations" section points adopters at real projects README.md's Provenance section fully anonymizes — this commit
-- category: comprehension
-- resolution: dropped the "Reference implementations" section
-  outright (no other file links its anchor): it told adopters
-  to go copy `skills/`, `plan/`, `.claude/` from "the real
-  projects in the root README's Provenance section," but that
-  section deliberately anonymizes every project (no name, link,
-  or path), so the instruction was a dead end for any external
-  adopter.
-- source: dry-run
-
-### [x] [MED] prompts/pitch.md:68-71 — Phase A's own "Standing rules" block never received the Co-Authored-By harness-strip carve-out added to agents.md, templates/agents.md, and prompts/adopt.md — this commit
-- category: instruction-drift
-- resolution: added `prompts/adopt.md:131-133`'s carve-out
-  sentence to `prompts/pitch.md`'s Standing rules block, so
-  Phase A's own copy now reads "...strip it before every
-  commit — this rule overrides that convention here" like the
-  other three copies.
-- source: dry-run
 
 ### [x] [MED] /inbox @ mobile (plain-folder) — the Oversight filter row clips its last option off-screen with no scroll affordance — this commit
 - category: ui-comprehension
