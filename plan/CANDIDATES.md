@@ -8,8 +8,24 @@
 ## Pending
 
 ### [ ] [score 4.8] heartbeat's cadence check counts a quota-gate-skipped tick as a successful run, so a stuck gate stays invisible
-- proposed: 2026-11-05 (digest)
+- proposed: 2026-11-05 (digest); re-evidenced 2026-12-23 (digest)
 - kind: guard
+- re-evidence:
+  - 2026-12-23 · digest · a fresh, distinct recurrence: night.yml
+    skipped the quota gate on 2026-12-19 and 2026-12-20
+    (`seven_day` utilization 0.86 ≥ the 0.8 `NEXUS_QUOTA_MAX`),
+    both runs concluding `success` with zero digest written,
+    then crashed outright on 2026-12-21 and 2026-12-22
+    (`oauth_not_allowed_for_organization`, already triaged into
+    #212/#213 and spec 91, unrelated cause). `plan/DIGEST.md`
+    went 5 days (2026-12-18 to 2026-12-23) between real passes;
+    heartbeat's own flatline alarm never fired on the two quota
+    skips because, same as the original incident, a
+    `--status success` workflow conclusion hid a `skipped`
+    model step. This is a different triggering gate (quota, not
+    a stale cache) hitting the identical blind spot `cc63b38`
+    never touched — the detection-gap rationale below holds
+    unchanged.
 - source signals: `plan/DIGEST.md` had not been rewritten since
   2026-10-25, 11 days of silence, yet `gh run list --workflow
   night` shows every intervening run (2026-10-26 through

@@ -1,50 +1,94 @@
 # Kit audit
 
-> Last pass: 2026-12-18
-> Pass count: 158
+> Last pass: 2026-12-23
+> Pass count: 159
 > Bias: ui
 
 ## Pending
 
-### [ ] [LOW, 2.8] playbooks/new-project.md:333-335 — the one rename step left as prose breaks the playbook's own bash+PowerShell pairing
-- category: comprehension
-- impact: 4, ease: 7
-- evidence: "Keep `01-bootstrap.md` first and make
-  `02-canonical-sibling.md` your first feature surface (rename
-  it to its real slug and fix its row's link)" is prose-only.
-  Every other mechanical step in this playbook (copy, sed
-  sweep, hook install) pairs the prose with an exact bash *and*
-  PowerShell one-liner, and "fix its row's link" leaves
-  ambiguous whether that means the file rename, the markdown
-  link text, or both.
-- next: `playbooks/new-project.md:333-335` — give the explicit
-  `mv plan/02-canonical-sibling.md plan/02-<slug>.md`
-  (PowerShell twin `Rename-Item`) and the matching line-edit
-  for `plan/README.md`'s roadmap row, matching the surrounding
-  steps' style.
-- source: plan/CRITIQUE.md (Pending)
-
 ### [ ] [MED, 5.6] templates/.github/CLOUD_LOOP.md:583 — the failure table never names the five causes spec 91 shipped, only "Tick hit a real error"
 - category: freshness
 - impact: 7, ease: 8
-- evidence: spec 91 (91.1-91.3, shipped) gives a crashed tick's
-  issue a specific title ("Cloud loop blocked: <cause>") and a
-  dedicated sentence + one action for sign-in refused, sign-in
-  expired, rate limited, tool/network fault and unknown
-  (`templates/scripts/cloud/cause.mjs`'s `CAUSES`); the Cloud
-  loop screen now leads with the same cause too (91.3). The
-  failure-mode table's "Tick failed, issue opened" row still
-  only says "Tick hit a real error | Read the issue body for
-  the run URL; fix root cause; close issue" — an adopter
-  reading this table has no idea the issue already names the
-  cause and the fix for four of the five.
+- evidence: spec 91 (91.1-91.3, now fully shipped 2026-12-23)
+  gives a crashed tick's issue a specific title ("Cloud loop
+  blocked: <cause>") and a dedicated sentence + one action for
+  sign-in refused, sign-in expired, rate limited, tool/network
+  fault and unknown (`templates/scripts/cloud/cause.mjs`'s
+  `CAUSES`); the Cloud loop screen now leads with the same
+  cause too. `templates/.github/CLOUD_LOOP.md:583`'s "Tick
+  failed, issue opened" row still only says "Tick hit a real
+  error | Read the issue body for the run URL; fix root cause;
+  close issue" — confirmed unchanged against the current file
+  this tick.
 - next: `templates/.github/CLOUD_LOOP.md`'s failure table —
   split "Tick failed, issue opened" into the five named causes
   (or point at the issue's own title/body as self-explanatory
   now); same gap in `.github/CLOUD_LOOP.md`'s own operator
   doc. Regenerate `plugin/` (`scripts/build-plugin.mjs`) in the
   same commit.
-- source: spec 91 close (91.3)
+- source: spec 91 close (91.3); carried forward from the
+  2026-12-18 pass, re-verified
+
+### [ ] [A, 4.8] README.md:318,373,403 — three hardcoded `pnpm` mentions contradict the kit's own "stack-agnostic" claim
+- category: doc-drift
+- impact: 6, ease: 8
+- evidence: README.md opens billing nexus as "Stack-agnostic,
+  agent-agnostic," and the templating system resolves a
+  `<PACKAGE_MANAGER>` placeholder to `pnpm`/`npm`/`yarn`
+  (`templates/README.md:281`, `prompts/adopt.md:96`) — but
+  README.md:318 ("`pnpm verify` / `pnpm deploy:check`"), :373
+  and :403 (both "`pnpm deploy:check`") hardcode `pnpm` in
+  prose. Confirmed present at these exact lines this tick.
+- next: replace the three hardcoded `pnpm` mentions with
+  neutral phrasing ("your verify / deploy-check script") or
+  the `<PACKAGE_MANAGER>` token, matching `templates/README.md`
+  and `prompts/adopt.md`.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [MED, 4.2] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them
+- category: ui-comprehension
+- impact: 6, ease: 7
+- evidence: the "Claims by person" rail force-ellipsizes claim
+  titles (`packages/cli/src/styles/nexus.css:1664`, `.cr-claim
+  .t { ... text-overflow: ellipsis; }`) while
+  `packages/cli/src/ui/plan.jsx:165` renders the title span
+  `<span className="t">{t}</span>` with no `title` attribute —
+  confirmed unchanged at these exact lines this tick. Entries
+  read "Season standing…", "Roster import fr…" with no way to
+  see the rest short of cross-referencing the chunk id
+  elsewhere.
+- next: add `title={t}` to the claim title span,
+  `packages/cli/src/ui/plan.jsx:165` (same pattern as the
+  already-shipped `TileEvent` title fix for #208).
+- source: plan/CRITIQUE.md (Pending; walk-sourced)
+
+### [ ] [D, 3.2] templates/README.md:151 — the `plan/support.mjs` Layout-tree bullet is a 100+ word run-on, breaking the tree's scannable format
+- category: voice
+- impact: 4, ease: 8
+- evidence: the `plan/support.mjs` entry in the Layout tree
+  crams Support level, triage routing, `asap_cap`, SLA,
+  `tell`, the `/digest` line and escalation into one unbroken
+  parenthetical, far denser than neighboring tree entries —
+  confirmed unchanged at templates/README.md:151 this tick.
+- next: trim to a one-clause summary and move detail into
+  `customization/support.md`, which already exists to hold it.
+- source: plan/CRITIQUE.md (Pending)
+
+### [ ] [LOW, 2.8] playbooks/new-project.md:352-354 — the one rename step left as prose breaks the playbook's own bash+PowerShell pairing
+- category: comprehension
+- impact: 4, ease: 7
+- evidence: "Keep `01-bootstrap.md` first and make
+  `02-canonical-sibling.md` your first feature surface (rename
+  it to its real slug and fix its row's link)" (now at lines
+  352-354, shifted from 333-335 by unrelated edits) is still
+  prose-only; every other mechanical step in this playbook
+  pairs prose with an exact bash *and* PowerShell one-liner.
+- next: `playbooks/new-project.md:352-354` — give the explicit
+  `mv plan/02-canonical-sibling.md plan/02-<slug>.md`
+  (PowerShell twin `Rename-Item`) and the matching line-edit
+  for `plan/README.md`'s roadmap row.
+- source: plan/CRITIQUE.md (Pending) — carried forward from
+  the 2026-12-18 AUDIT pass, re-verified
 
 ## Done
 
