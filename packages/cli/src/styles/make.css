@@ -1,0 +1,116 @@
+/* Make (screens/Make.jsx) and its box (screens/make/IdeaBox.jsx; the Fleet draws it too). Every value is a nexus.css
+   token or derived from one, so both themes follow. */
+
+/* The box */
+.idea-box { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.idea-field {
+  position: relative; display: flex; align-items: flex-end; gap: 12px; padding: 14px 14px 14px 22px; border-radius: 26px;
+  background: var(--surface-solid); border: 1px solid var(--line-2); box-shadow: 0 0 70px -22px var(--glow);
+  transition: border-color var(--dur-snap) var(--ease-snap), box-shadow var(--dur-settle) var(--ease-settle);
+}
+.idea-field:focus-within { border-color: color-mix(in oklab, var(--focus) 62%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--focus) 13%, transparent), 0 0 90px -16px var(--glow); }
+.idea-field textarea { flex: 1; min-width: 0; max-height: 260px; padding: 7px 0; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: inherit; font-size: 19px; line-height: 29px; }
+.idea-field textarea::placeholder { color: var(--text-3); }
+.idea-field .btn { flex: none; }
+.idea-box.is-busy .idea-field { border-color: color-mix(in oklab, var(--aurora-cyan) 60%, transparent); }
+.idea-err { margin: 0; font-size: 13px; line-height: 20px; color: var(--st-blocked); }
+.idea-box.is-slim { gap: 6px; }
+.idea-box.is-slim .idea-field { align-items: center; padding: 6px 6px 6px 16px; border-radius: 18px; box-shadow: none; }
+.idea-box.is-slim .idea-field textarea { max-height: 140px; padding: 4px 0; font-size: 14px; line-height: 22px; }
+
+/* The question */
+.make-ask { max-width: 780px !important; align-items: center; gap: 20px; text-align: center; }
+.make-ask .t-display-l { margin: 6px 0 0; text-wrap: balance; }
+.make-ask .ob-lede { margin: 0; max-width: 540px; text-wrap: balance; }
+.make-ask .idea-box { margin-top: 10px; }
+.make-ask textarea { text-align: left; }
+.make-sparks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.make-spark { height: 34px; padding: 0 14px; border-radius: var(--r-full); border: 1px solid var(--line); background: color-mix(in oklab, var(--surface-solid) 70%, transparent); color: var(--text-2); font-size: 13px; line-height: 18px; cursor: pointer; transition: color var(--dur-snap), border-color var(--dur-snap); }
+.make-spark:hover { color: var(--text); border-color: color-mix(in oklab, var(--accent) 60%, transparent); }
+.make-spark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.make-note { margin: 4px 0 0; max-width: 520px; font-size: 13px; line-height: 20px; color: var(--text-3); text-wrap: balance; }
+.make-note .ic { display: inline-block; margin-right: 7px; vertical-align: -2px; }
+
+/* The thing: its story on the left, itself on the right */
+.make { position: fixed; inset: 0; display: grid; grid-template-columns: 392px minmax(0, 1fr); background: var(--bg); }
+.make-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
+.make-top { display: flex; align-items: center; padding: 14px 16px 10px 20px; }
+.make-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 14px 20px 24px; overflow-y: auto; scrollbar-width: thin; }
+.make-scroll > * { flex: none; margin: 0; }
+.make-now { display: flex; align-items: center; gap: 10px; min-height: 26px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text); }
+.make-now > span:last-child:not(.orb) { min-width: 0; font-weight: 400; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.make-now { white-space: nowrap; }
+.make-line { font-size: 15px; line-height: 24px; color: var(--text-2); overflow-wrap: anywhere; }
+.make-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.make-does { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.make-does li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 21px; color: var(--text-3); transition: color var(--dur-pull) var(--ease-settle); }
+.make-does li.is-done { color: var(--text); }
+.make-tick { display: grid; place-items: center; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); transition: background var(--dur-pull) var(--ease-settle), box-shadow var(--dur-pull) var(--ease-settle); }
+.is-done > .make-tick { background: var(--st-done); color: var(--on-state); box-shadow: 0 0 18px -2px color-mix(in oklab, var(--st-done) 70%, transparent); }
+.make-tick .ic { stroke-width: 2.6; }
+.make-said { padding: 12px 14px; border-radius: 14px; background: var(--well); font-size: 14px; line-height: 22px; color: var(--text-2); white-space: pre-line; overflow-wrap: anywhere; }
+.make-said.is-error { color: var(--st-blocked); }
+.make-more { border-top: 1px solid var(--line); padding-top: 12px; font-size: 13px; line-height: 20px; color: var(--text-2); }
+.make-more summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: var(--text); list-style: none; }
+.make-more summary::-webkit-details-marker { display: none; }
+.make-more summary::after { content: "+"; margin-left: auto; color: var(--text-3); font-weight: 400; }
+.make-more[open] summary::after { content: "\2212"; }
+.make-more summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
+.make-more .n { font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--text-3); }
+.make-more ul { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; padding: 0 0 0 16px; }
+.make-versions { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
+.make-versions li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 40px; }
+.make-versions .w { display: flex; flex-direction: column; min-width: 0; }
+.make-versions .w b { font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.make-versions .w span { font-size: 12px; line-height: 16px; color: var(--text-3); }
+.make-put { align-self: flex-start; }
+.make-share { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 16px; background: color-mix(in oklab, var(--aurora-cyan) 7%, var(--well)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--aurora-cyan) 30%, transparent); }
+.make-share p { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-2); }
+.make-h2 { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); }
+.make-link { display: flex; align-items: center; gap: 10px; width: 100%; }
+.make-link a { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.make-broke { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: color-mix(in oklab, var(--st-blocked) 9%, var(--well)); font-size: 13px; line-height: 20px; color: var(--text-2); overflow-wrap: anywhere; }
+.make-broke span { min-width: 0; }
+.make-broke .btn { flex: none; }
+.make-grow { padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; line-height: 20px; color: var(--text-3); }
+.make-dock { padding: 12px 14px 14px; border-top: 1px solid var(--line); }
+
+.make-stage { display: grid; min-width: 0; min-height: 0; padding: 18px; background: radial-gradient(120% 90% at 60% 20%, color-mix(in oklab, var(--aurora-violet) 13%, transparent), transparent 62%), radial-gradient(90% 80% at 20% 90%, color-mix(in oklab, var(--aurora-cyan) 9%, transparent), transparent 60%); }
+.make-stage > .err, .make-stage > [role="alert"] { place-self: center; max-width: 520px; }
+.make-frame { display: flex; flex-direction: column; min-width: 0; min-height: 0; width: 100%; height: 100%; justify-self: center; border-radius: 18px; overflow: hidden; background: var(--surface-solid); box-shadow: var(--e-3); animation: make-in var(--dur-pull) var(--ease-settle) both; transition: width var(--dur-settle) var(--ease-settle), box-shadow var(--dur-pull) var(--ease-settle); }
+.make-frame.is-phone { width: 390px; max-width: 100%; }
+.make-bar { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--line); }
+.make-dots { display: inline-flex; gap: 6px; }
+.make-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+.make-name { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.make-view { position: relative; flex: 1; min-height: 0; background: #fff; }
+.make-view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; transition: opacity 420ms var(--ease-settle); }
+.make-view iframe.is-shown { opacity: 1; pointer-events: auto; }
+.make-sweep { position: absolute; left: 0; right: 0; top: 0; height: 2px; overflow: hidden; pointer-events: none; }
+.make-sweep::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--aurora-grad); animation: make-sweep 1.8s var(--ease-breathe) infinite; }
+.make.is-fresh .make-frame { box-shadow: var(--e-3), 0 0 0 2px color-mix(in oklab, var(--aurora-cyan) 70%, transparent), 0 0 120px -10px color-mix(in oklab, var(--aurora-cyan) 60%, transparent); }
+
+.make-dream { place-self: center; display: flex; flex-direction: column; align-items: center; gap: 30px; max-width: 620px; padding: 24px; text-align: center; }
+.make-words { margin: 0; font-family: var(--font-display); font-size: 25px; line-height: 37px; color: var(--text); text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
+
+/* The Fleet's box, above the tiles */
+.fleet-idea { flex: none; max-width: 760px; }
+
+@keyframes make-in { from { transform: translateY(18px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes make-sweep { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+@media (max-width: 900px) {
+  .make { position: static; display: flex; flex-direction: column; min-height: 100dvh; }
+  .make-side { display: contents; }
+  .make-top { order: 0; }
+  .make-stage { order: 1; min-height: 66dvh; padding: 10px; }
+  .make-scroll { order: 2; overflow: visible; padding-bottom: 96px; }
+  .make-dock { order: 3; position: sticky; bottom: 0; z-index: 3; background: var(--bg); }
+  .make-size { display: none; }
+  .make-ask .idea-field { flex-direction: column; align-items: stretch; }
+  .make-words { font-size: 20px; line-height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .make-frame, .make-sweep::after { animation: none; }
+  .make-view iframe, .make-frame, .make-does li, .make-tick { transition: none; }
+}

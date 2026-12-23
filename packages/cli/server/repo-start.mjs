@@ -339,7 +339,7 @@ export async function probe(folder, { run = shRun, git = gitRun, home, platform 
 }
 
 /** Is github.com/O/N free? true | false (taken) | null (gh could not say). */
-async function nameFree(cwd, run, owner, name) {
+export async function nameFree(cwd, run, owner, name) {
   const r = await run('gh', ['api', `repos/${owner}/${name}`], { cwd, timeout: 15000 });
   if (r.ok) return false;
   return /404|Not Found/i.test(`${r.stdout}\n${r.stderr}`) ? true : null;
@@ -365,7 +365,7 @@ async function ensureGitignore(folder, git) {
 }
 
 /** The signed-in account's private noreply address, or null when gh is signed out. */
-function noreplyOf(gh) {
+export function noreplyOf(gh) {
   if (!gh?.login) return null;
   return gh.id ? `${gh.id}+${gh.login}@users.noreply.github.com` : `${gh.login}@users.noreply.github.com`;
 }

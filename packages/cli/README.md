@@ -11,8 +11,36 @@ Run it from your project's root. It starts a local server on
 checks), opens your browser, and drives your own Claude Code login.
 You need no API key.
 
+## Just an idea?
+
+```
+npx @usenexus/cli make "a tide clock for my kitchen"
+```
+
+makes a new folder and opens it with your words in the box. One press
+starts it. (`npx @usenexus/cli` in an empty folder asks the same
+question.)
+
 ## What you get
 
+- **Make** (`/make`): say what you want, press Make it, and watch it
+  become a page you can use. It writes down what it understood
+  (`spec.md`: what it does, what it assumed, what it left out), builds
+  it in the folder, and shows it live in a frame on an origin of its
+  own, away from nexus's token. Ask for changes in the same box; each
+  finished turn is a version (a commit), and going back is one press
+  and undoable. When the page throws an error, the screen says so and
+  offers Fix it. It may write files in that folder and asks before it
+  runs a command, unless you chose another mode in Settings. **Put it
+  online** makes a public page on your GitHub (Pages, through `gh`),
+  only after you say yes to public: one commit of the files, signed
+  with GitHub's private address, without your earlier versions; later
+  versions stay local until you press Update. In a repo that runs
+  nexus the box (also on the Fleet) sends `/plot asap <idea> and do`
+  to a new session; in one that does not, the idea is built in a
+  worktree on its own branch. It makes pages for now: an idea that
+  needs a server gets the part a page can do, and `spec.md` says what
+  is missing.
 - **Onboarding**: seven steps. Welcome; Detect (Claude Code installed
   and signed in, `gh`, the git remote, whether nexus is adopted);
   Shape (owner or contributor checkout, and how `/next` builds: by

@@ -25,6 +25,7 @@ import SessionTile from './fleet/SessionTile.jsx';
 import { norm, FILTERS, counts, summary, trainOf, claimHolders, chunkTitle } from './fleet/model.js';
 import { nextInLine, putAwayToast } from './fleet/alive.js';
 import '../styles/fleet-honest.css';
+import IdeaBox from './make/IdeaBox.jsx';
 import '../styles/tile-bar-fit.css';
 import { act, hhmm } from './fleet/util.js';
 import { useToasts } from './fleet/toasts.js';
@@ -243,6 +244,11 @@ export default function Fleet() {
         </ViewHead>
         {sessions.status === 'error' && !sessions.data ? (
           <Err title="Couldn't read the sessions" body="The tiles come back on their own once the server answers again." detail={sessions.error} actions={<button className="btn btn-s" type="button" onClick={sessions.reload}>Try again</button>} />
+        ) : null}
+        {app?.data?.info?.adopted ? (
+          <div className="fleet-idea">
+            <IdeaBox slim placeholder="What should it do next? Say it, and it is planned and built" cta="Build it" />
+          </div>
         ) : null}
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', margin: '-8px -28px 0', padding: `8px 28px ${24 + dockRoom}px` }}>
           <div className="fleet-grid">

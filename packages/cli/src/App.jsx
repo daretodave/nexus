@@ -27,6 +27,7 @@ const SCREENS = {
   GitPanel: () => import('./screens/GitPanel.jsx'),
   Vault: () => import('./screens/Vault.jsx'),
   Design: () => import('./screens/Design.jsx'),
+  Make: () => import('./screens/Make.jsx'),
 };
 // A screen whose code has arrived renders straight away; until then it is lazy and its route shows ScreenLoading.
 // (lazy alone suspends on every first render, even for code already here, which would flash the loading frame.)
@@ -55,7 +56,8 @@ const Recover = screen(SCREENS.Recover);
 const GitPanel = screen(SCREENS.GitPanel);
 const Vault = screen(SCREENS.Vault);
 const Design = screen(SCREENS.Design);
-const ALL = [Fleet, Cockpit, Onboarding, HeadsDown, Inbox, Grill, Board, CloudLoop, Settings, Recover, GitPanel, Vault, Design];
+const Make = screen(SCREENS.Make);
+const ALL = [Fleet, Cockpit, Onboarding, HeadsDown, Inbox, Grill, Board, CloudLoop, Settings, Recover, GitPanel, Vault, Design, Make];
 
 // A screen's code that is gone from the server (nexus was updated while this tab was open): reload once to get the
 // current version. The flag stops a loop when the reload does not help; it clears once a page has stayed up.
@@ -87,9 +89,13 @@ let sentToOnboarding = false;
 function Home({ app }) {
   const loc = useLocation();
   const [first] = useState(() => !sentToOnboarding);
-  const go = first && app.status === 'ready' && !app.data.prefs?.onboarded && loc.pathname === PATHS.fleet;
+  // An empty folder opens on the one question that matters, and a folder that holds an idea opens on it.
+  const make = app.data?.make;
+  const onboarded = !!app.data?.prefs?.onboarded;
+  const to = make?.made || (!onboarded && make?.kind === 'new') ? PATHS.make : onboarded ? null : PATHS.onboarding();
+  const go = first && app.status === 'ready' && to && loc.pathname === PATHS.fleet;
   useEffect(() => { if (app.status === 'ready') sentToOnboarding = true; }, [app.status]);
-  if (go) return <Navigate to={PATHS.onboarding()} replace />;
+  if (go) return <Navigate to={to} replace />;
   return <Fleet />;
 }
 
@@ -158,6 +164,7 @@ function Shell() {
         <Route path="/git" element={<GitPanel />} />
         <Route path="/vault" element={<Vault />} />
         <Route path="/design" element={<Design />} />
+        <Route path="/make" element={<Make />} />
         <Route path="*" element={<Navigate to={PATHS.fleet} replace />} />
       </Routes>
       </Suspense>

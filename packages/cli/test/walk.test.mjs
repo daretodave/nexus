@@ -33,11 +33,11 @@ function get(port, pathname, token) {
   });
 }
 
-test('the defaults: three scenarios, twelve routes, two viewports, out under .scratch/walk/<iso>', () => {
+test('the defaults: three scenarios, thirteen routes, two viewports, out under .scratch/walk/<iso>', () => {
   const a = parseArgs([], { names: NAMES, now: new Date('2026-10-25T09:08:07.006Z') });
   assert.deepEqual(a.scenarios, ['fleet-to-tug', 'stack', 'grill-me']);
   assert.deepEqual(a.scenarios, [...DEFAULT_SCENARIOS]);
-  assert.equal(a.routes.length, 12);
+  assert.equal(a.routes.length, 13);
   assert.deepEqual(a.routes, [...ROUTES]);
   assert.deepEqual(a.viewports, ['desktop', 'mobile']);
   assert.deepEqual(VIEWPORTS.desktop, { width: 1280, height: 800 });
@@ -215,7 +215,7 @@ test('one PNG per screen, named by scenario, viewport and route; findings counte
   assert.equal(pngName('stack', 'mobile', '/vault?panel=stack'), 'stack--mobile--vault-panel-stack.png');
   const names = new Set();
   for (const s of DEFAULT_SCENARIOS) for (const v of Object.keys(VIEWPORTS)) for (const r of ROUTES) names.add(pngName(s, v, r));
-  assert.equal(names.size, 3 * 2 * 12, 'no two screens share a PNG');
+  assert.equal(names.size, 3 * 2 * 13, 'no two screens share a PNG');
   const clean = { console: [], pageErrors: [], failed: [], overflowPx: 0, unnamed: [], noAlt: [] };
   assert.equal(findingCount(clean), 0);
   assert.equal(findingCount({ ...clean, console: ['a'], failed: ['b', 'c'], overflowPx: 14, noAlt: ['d'] }), 5);

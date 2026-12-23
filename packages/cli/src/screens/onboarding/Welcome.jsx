@@ -3,7 +3,7 @@
 // canonical paste text, the same one the nexus README hands out.
 // ?path=agent opens on the prompt, as WelcomeAgent does.
 import { useCallback, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon, Orb, Kbd, useShell, stepCount, stepAfter } from '../../ui/index.js';
 import { usePrompts } from '../../data/index.js';
 import { PATHS } from '../../routes.js';
@@ -96,7 +96,8 @@ export default function Welcome() {
             <Next to={PATHS.onboarding(stepAfter('welcome'))} size="xl" iconSize={null}>Set up this repo</Next>
             <span className="t-body-s c-3">About 2 minutes. You can skip any step.</span>
           </div>
-          <div style={{ marginTop: 10 }}>
+          <div style={{ marginTop: 10, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link className="ob-link" to={PATHS.make}><Icon name="plus" /><span>Just an idea? <b>Make it now.</b></span></Link>
             <button className={reveal ? 'ob-link is-open' : 'ob-link'} type="button" onClick={() => setReveal(!reveal)} aria-expanded={reveal}>
               <Icon name="chevronRight" />
               <span>Using another agent? <b>Here's the prompt to give it.</b></span>

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // npx @usenexus/cli [--repo <dir>] [--port <n>] [--no-open]
+// npx @usenexus/cli make "<idea>"                  a new folder for an idea, opened on the Make screen (server/idea.mjs)
 // npx @usenexus/cli run "<prompt>" [--cwd <dir>]   one turn headless, JSON out
 // npx @usenexus/cli upgrade [--repo <dir>|<owner/name>] [--write] [--land owner|pr] [--rollback] [--pr]   a v1 repo to v2 or a v2 sync,
 //                                                                     dry run first; a GitHub repo needs no checkout (server/upgrade.mjs)
@@ -40,6 +41,22 @@ if (argv[0] === 'upgrade') {
 // Ctrl+Break there) all stop the same way: every session parked first, then the rest.
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP', ...(process.platform === 'win32' ? ['SIGBREAK'] : [])];
 
+// `nexus make "<idea>"`: a new folder named after the idea, and the Make screen with the words in the box. The press
+// that spends anything stays the person's.
+let openAt = '/';
+if (argv[0] === 'make') {
+  const { ideaFolder } = await import('../server/idea.mjs');
+  const idea = argv[1] && !argv[1].startsWith('-') ? argv[1].trim() : '';
+  if (!idea) {
+    console.error('  npx @usenexus/cli make "<what you want to make>"\n\n  Makes a new folder here and opens your idea in it, ready to start.');
+    process.exit(2);
+  }
+  argv.splice(0, 2, '--repo', ideaFolder(process.cwd(), idea));
+  openAt = `/make?idea=${encodeURIComponent(idea.slice(0, 4000))}`;
+}
+/** A launch link, at the screen this launch is for. */
+const at = (url) => (openAt === '/' ? url : url.replace('/?t=', `${openAt}&t=`));
+
 const flag = (name) => argv.includes(name);
 const opt = (name) => {
   const i = argv.indexOf(name);
@@ -51,6 +68,8 @@ if (flag('--help') || flag('-h')) {
 
   npx @usenexus/cli                 open the GUI for the repo in this folder
   npx @usenexus/cli --repo <dir>    ...for another folder
+  npx @usenexus/cli make "<idea>"   a new folder for an idea, opened ready to
+                                    start: one press makes a first version
   npx @usenexus/cli --no-open       print the URL instead of opening a browser
   npx @usenexus/cli --port <n>      a fixed port (default: the last launch's,
                                     else any free port)
@@ -222,13 +241,13 @@ lock.release();
 console.log(`
   nexus  ·  ${path.basename(repo)}
 
-  ${app.url}
+  ${at(app.url)}
 
   Local only (127.0.0.1). The link carries this launch's token; do not share it.
   Ctrl+C to stop.
 `);
 
-if (!flag('--no-open')) openBrowser(app.url);
+if (!flag('--no-open')) openBrowser(at(app.url));
 
 let closing = false;
 async function shutdown(why = 'stop') {

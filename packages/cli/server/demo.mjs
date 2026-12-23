@@ -203,6 +203,8 @@ export async function startDemo({ scenario, port = 0, token = crypto.randomBytes
         case 'GET /api/server': return send(res, 200, { nexus: true, demo: sc.name, pid: process.pid, repo: repoPath, root: repoPath, home: world.session(sc.home)?.id || null, sessions: world.sessions().length });
         case 'GET /api/state': return send(res, 200, state());
         case 'GET /api/preflight': return send(res, 200, preflight());
+        case 'GET /api/idea': return send(res, 200, { kind: sc.adopted === false ? 'new' : 'plan', name: state().info?.name || '', made: null });
+        case 'POST /api/idea': await body(req); return send(res, 409, { error: 'This is a demo: nothing is built here. Run npx @usenexus/cli in an empty folder to make it for real.' });
         case 'GET /api/prompts': return send(res, 200, { paste: ADOPT_PASTE, adopt: '', pitch: '' });
         case 'POST /api/prefs': { const b = await body(req); prefs = { ...prefs, ...b }; return send(res, 200, prefs); }
         // The improvement dial (spec 59, A4; improve.mjs), held in memory: a change "lands" at once.

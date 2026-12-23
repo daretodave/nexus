@@ -13,6 +13,12 @@ shows the loop, and nothing the visitor did.
 So the first real proof that the loop works comes after the
 largest investment.
 
+`npx @usenexus/cli make "<idea>"` now covers the first ten
+minutes with the visitor's own idea instead of a sample: a box,
+one press, a live page, versions, a link to share. What is left
+here is the part it does not show: a plan, a gate and a chunk
+landing.
+
 ## Design
 
 - `npx @usenexus/cli try` makes a small complete project in a

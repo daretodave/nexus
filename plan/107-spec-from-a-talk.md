@@ -14,6 +14,11 @@ Detect to Plot and expects the thinking to be done.
 The parts of a good interview exist in the GUI: grill mode,
 answer cards, images, saved drafts.
 
+The Make screen writes a short `spec.md` from one sentence and
+lists what it assumed, with no questions asked. What is left
+here is the interview, for an idea that deserves one, and the
+step from that file to starter specs and adoption.
+
 ## Design
 
 - Onboarding offers a door for a repo with no spec: an idea in

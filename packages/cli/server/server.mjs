@@ -19,6 +19,7 @@ import { formNext, formStart } from '../shared/forming.mjs';
 import { putAwayPlan } from '../shared/put-away.mjs';
 import { preflight } from './preflight.mjs';
 import { createRepoStart } from './repo-start.mjs';
+import { createIdea } from './idea.mjs';
 import { createUpgradeView } from './upgrade-view.mjs';
 import { createLoopSecret } from './cloud-secret.mjs';
 import { repoPlace } from './place.mjs';
@@ -183,7 +184,7 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
     prefs = { ...prefs, lastModel: model };
     repoMod.writePrefs(repo, { lastModel: model }).then((p) => { prefs = p; }, () => null);
   };
-  async function host({ id, name = '', cwd, place = {}, listed = false, resume = null, form = null, onResumeLost = null, sent = 0 }) {
+  async function host({ id, name = '', cwd, place = {}, listed = false, resume = null, form = null, onResumeLost = null, sent = 0, mode = null }) {
     let made = null;
     const s = await createSession({
       id, name, cwd, place, listed, resume, form, onResumeLost, sent, repoRoot: repo,
@@ -192,7 +193,7 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
       env: async () => ({ NEXUS_SESSION: id, NEXUS_GH_LOGIN: await login() }),
       // An injected provider object serves the home session only; a factory serves every session (tests).
       provider: typeof injected === 'function' ? injected : sessions.size ? undefined : injected,
-      permissionMode: () => prefs.permissionMode,
+      permissionMode: () => mode?.() || prefs.permissionMode,
       model: () => prefs.model || '',
       effort: () => prefs.effort || '',
       onModel: noteModel,
@@ -327,6 +328,19 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
     repo,
     run: ghRun || (injected ? noGh : undefined),
     onChange: async () => { prefs = await repoMod.writePrefs(repo, prefs); cloudRead.p = null; },
+  });
+  // Make (idea.mjs): one idea in, a thing to use out. Its session writes files here without asking and asks before it
+  // runs a command; a mode picked in Settings wins.
+  const idea = createIdea({
+    repo,
+    info: () => repoMod.repoInfo(repo),
+    initRepo: (b) => repoStart.handle('POST', '/api/repo/init', null, async () => ({ ...b, confirm: true })),
+    open: ({ resume }) => host({ id: newSessionId(), cwd: repo, resume, mode: () => (prefs.permissionMode && prefs.permissionMode !== 'default' ? prefs.permissionMode : 'acceptEdits') }),
+    startSession,
+    origins: () => [...origins],
+    probe: () => repoStart.probe(),
+    ...(ghRun || injected ? { run: ghRun || noGh } : {}),
+    changed: () => reads.forget(),
   });
   // The cloud loop's sign-in (cloud-secret.mjs): the value goes to gh on stdin, never kept, never answered.
   const loopSecret = createLoopSecret({ repo, run: ghRun || (injected ? noGh : undefined) });
@@ -1042,6 +1056,10 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
     };
     try {
       await secrets.refresh().catch(() => null); // a value set in a terminal since the last answer is masked in this one
+      if (url.pathname === '/api/idea' || url.pathname.startsWith('/api/idea/')) {
+        const r = await idea.handle(req.method, url.pathname, () => body(req));
+        if (r) { const { status, ...rest } = r; return send(res, status, rest); }
+      }
       if (url.pathname.startsWith('/api/repo/')) {
         const r = await repoStart.handle(req.method, url.pathname, url, () => body(req));
         if (r) { const { status, ...rest } = r; return send(res, status, rest); }
@@ -1063,7 +1081,7 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
           setTimeout(() => { (onShutdown ? onShutdown() : app.close({ why: 'replace' })).catch?.(() => null); }, 50).unref?.();
           return undefined;
         }
-        case 'GET /api/state': return send(res, 200, { info: await kept('state', () => repoMod.repoInfo(repo)), prefs, commands: repoMod.listCommands(repo), provider: provider.kind, permissionModes: PERMISSION_MODES });
+        case 'GET /api/state': { const info = await kept('state', () => repoMod.repoInfo(repo)); return send(res, 200, { info, make: idea.hint(info), prefs, commands: repoMod.listCommands(repo), provider: provider.kind, permissionModes: PERMISSION_MODES }); }
         // The Upgrade banner (spec 58, A9): the shape, a dry run in flight, the last report; POST runs the dry run.
         case 'GET /api/upgrade': return send(res, 200, { shape: repoMod.kitShape(repo), ...upgradeView.status() });
         case 'POST /api/upgrade/dry': { await body(req); return send(res, 200, await upgradeView.dry()); }
@@ -1368,7 +1386,7 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
       'cache-control': rel === '/index.html' ? 'no-store' : 'public, max-age=31536000, immutable',
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'no-referrer',
-      ...(rel === '/index.html' ? { 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'" } : {}),
+      ...(rel === '/index.html' ? { 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src http://127.0.0.1:*; frame-ancestors 'none'" } : {}),
     });
     fs.createReadStream(file).pipe(res);
   }
@@ -1437,6 +1455,7 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
         clearTimeout(needsTimer);
         clearTimeout(feedTimer);
         feed.close();
+        await idea.close().catch(() => null);
         for (const s of sessions.values()) await s.close().catch(() => null);
         elsewhere.close();
         await new Promise((r) => server.close(r));

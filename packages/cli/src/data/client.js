@@ -70,6 +70,12 @@ export const server = {
   // `session` names a session this server runs (id, Claude Code session id or star); none is the home session.
   send: (text, session, attachments) => api('/api/send', { text, ...(session ? { session } : {}), ...(attachments && attachments.length ? { attachments } : {}) }),
   adopt: () => api('/api/adopt', {}),
+  // Make (server/idea.mjs): POST /api/idea { text } -> { kind: 'new'|'plan'|'change', id?, session? }.
+  makeIdea: (text) => api('/api/idea', { text }),
+  changeIdea: (text) => api('/api/idea/more', { text }),
+  backTo: (n) => api('/api/idea/back', { n }),
+  /** Put it online: a public page on the person's own GitHub, or that page brought up to the newest version. */
+  shareIdea: () => api('/api/idea/share', { confirm: true }),
   interrupt: (session) => api('/api/interrupt', session ? { session } : {}),
   stop: (session) => api('/api/stop', session ? { session } : {}),
   fresh: (session) => api('/api/fresh', session ? { session } : {}),

@@ -22,7 +22,7 @@ const PKG = path.resolve(HERE, '..');
 const ROOT = path.resolve(PKG, '..', '..');
 
 /** The screens a walk opens by default: every route App.jsx draws, the onboarding at its first step. */
-export const ROUTES = Object.freeze(['/', '/inbox', '/inbox/grill', '/board', '/cloud', '/settings', '/recover', '/git', '/vault', '/design', '/heads-down', '/onboarding/welcome']);
+export const ROUTES = Object.freeze(['/', '/inbox', '/inbox/grill', '/board', '/cloud', '/settings', '/recover', '/git', '/vault', '/design', '/heads-down', '/onboarding/welcome', '/make']);
 export const VIEWPORTS = Object.freeze({ desktop: { width: 1280, height: 800 }, mobile: { width: 390, height: 844 } });
 export const DEFAULT_SCENARIOS = Object.freeze(['fleet-to-tug', 'stack', 'grill-me']);
 const CAP = 20; // at most this many lines of one kind per screen

@@ -21,6 +21,8 @@ export const PATHS = {
   git: '/git',
   vault: '/vault',
   design: '/design',
+  /** Make: one idea in, a thing to use out. ?idea= fills the box (npx @usenexus/cli make "..."). */
+  make: '/make',
 };
 
 const LAST = 'nexus-last-session';
