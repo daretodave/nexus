@@ -46,9 +46,6 @@ exceptions and `cli-ci` are what is left.
 
 ## Acceptance
 
-- **A1** A fixture with a grid wider than its hidden-overflow
-  parent is a finding; the same grid in a scrolling parent is
-  not.
 - **A2** A list drawn at 1280 px and missing at 390 px is a
   finding that names the list.
 - **A3** Text cut by an ellipsis is a finding unless it is
@@ -64,13 +61,8 @@ exceptions and `cli-ci` are what is left.
   to fewer routes.
 
 ## Chunks
-Measure: 5 open · 0 closed · next A6
+Measure: 4 open · 1 closed · next A6
 
-- [ ] **92.1** Clipped check covers any content element, not
-  just interactive controls · M · closes A1 · needs —
-  - A fixture with a grid wider than its hidden-overflow
-    parent is a finding; the same grid in a scrolling parent
-    is not.
 - [ ] **92.2** A landmark drawn at one viewport and missing at
   another is a finding that names it · M · closes A2 · needs —
 - [ ] **92.3** Text cut by an ellipsis with no way to read the
@@ -78,11 +70,11 @@ Measure: 5 open · 0 closed · next A6
   - Unless declared (92.4) or its full text is one tap away.
 - [ ] **92.4** A declared-exception attribute suppresses a
   matching finding from any check · S · closes A5 · needs
-  92.1, 92.2, 92.3
+  92.2, 92.3
   - The end of a walk prints every declared exception with
     its reason.
 - [ ] **92.5** `cli-ci` runs the short walk and fails a pull
   request that introduces any of these findings · S · closes
-  A4 · needs 92.1, 92.2, 92.3, 92.4
+  A4 · needs 92.2, 92.3, 92.4
   - One scenario, every route, three widths (390/768/1280); a
     fixture page that must fail it.

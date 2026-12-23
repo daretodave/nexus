@@ -359,3 +359,4 @@ still pending at the move and live on as specs.
 - 2026-12-23 · 91.2 · A crash now names its cause, never guesses · 4606cccf..7fc37cf4
 - 2026-12-23 · 91.3 · The Cloud loop screen leads with the failure's cause · 869be773..6e701c9a
 - 2026-12-23 · 91 · spec complete: a crashed tick now names its own cause and the one fix, in the issue it opens and the Cloud loop screen that leads with it — the lasting artifact is `templates/scripts/cloud/cause.mjs`'s own `CAUSES` table and module docstring (never retries, never switches to paid API use, never prints a raw log), already the durable home for this policy; `templates/.github/CLOUD_LOOP.md`'s failure-mode table still reads generically for a crashed tick, filed as an AUDIT row rather than rewritten here · deleted in (this commit)
+- 2026-12-23 · 92.1 · Clipped check now catches content elements, not just controls · c2568146..c2568146
