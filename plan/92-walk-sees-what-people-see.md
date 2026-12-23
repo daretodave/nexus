@@ -48,8 +48,6 @@ exceptions and `cli-ci` are what is left.
 
 - **A4** `cli-ci` fails a pull request that introduces any of
   these on the short walk.
-- **A5** Every declared exception is printed with its reason at
-  the end of a walk.
 
 ## Open questions
 
@@ -57,14 +55,10 @@ exceptions and `cli-ci` are what is left.
   to fewer routes.
 
 ## Chunks
-Measure: 2 open · 3 closed · next A6
+Measure: 1 open · 4 closed · next A6
 
-- [ ] **92.4** A declared-exception attribute suppresses a
-  matching finding from any check · S · closes A5 · needs —
-  - The end of a walk prints every declared exception with
-    its reason.
 - [ ] **92.5** `cli-ci` runs the short walk and fails a pull
   request that introduces any of these findings · S · closes
-  A4 · needs 92.4
+  A4 · needs —
   - One scenario, every route, three widths (390/768/1280); a
     fixture page that must fail it.

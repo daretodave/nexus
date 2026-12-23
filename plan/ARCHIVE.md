@@ -362,3 +362,4 @@ still pending at the move and live on as specs.
 - 2026-12-23 · 92.1 · Clipped check now catches content elements, not just controls · c2568146..c2568146
 - 2026-12-23 · 92.2 · A landmark missing at a sibling viewport is a finding · c557548b..c557548b
 - 2026-12-23 · 92.3 · An ellipsis clipping text with no escape is a finding · 1b0eb490..605e289a
+- 2026-12-23 · 92.4 · A declared exception now suppresses its matching finding · 12ce6c69..12ce6c69
