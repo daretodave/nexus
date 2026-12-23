@@ -97,6 +97,9 @@ export function useLoop() {
     error,
     next: c?.next || null, // ISO time of the next tick, only from /api/cloud
     schedule: c?.schedule || null, // { label, window, cron }, only from /api/cloud
+    // The last run's cause (91.3, A4), only from /api/cloud -- no fallback: /api/actions and /api/runs carry no
+    // cause of their own, so an older server (or a demo scenario with no /api/cloud stage) just shows none.
+    cause: c?.cause || null,
     runs,
     runsError: runsRes.data && runsRes.data.ok === false ? runsRes.data.error || runsRes.data.note || null : null,
     // For the sign-in walkthrough (TokenGuide): the repo, the place, gh and the person's role on the repo.

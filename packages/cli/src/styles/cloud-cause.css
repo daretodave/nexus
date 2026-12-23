@@ -1,0 +1,7 @@
+/* The Cloud loop screen's cause banner (spec 91.3, A4): above the run list, only while a loop:cause issue is open.
+   Spans both of .cl-wrap's tracks so the run list and the side cards both fall to the row under it. Same alarm
+   language as .err (nexus.css), its own block since it carries a run-when/d chip and an optional quoted line. */
+.cl-cause { grid-column: 1 / -1; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: color-mix(in oklab, var(--st-failed) 7%, var(--surface-solid)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--st-failed) 42%, transparent); }
+.cl-cause-ic { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: color-mix(in oklab, var(--st-failed) 16%, transparent); color: var(--st-failed); }
+.cl-cause-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.cl-cause-body .run-when { color: var(--text-2); }

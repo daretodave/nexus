@@ -10,9 +10,10 @@ import { CronList } from '../ui/code.jsx';
 import { server, useClaims, useInbox } from '../data/index.js';
 import { PATHS } from '../routes.js';
 import { SkelRows } from '../ui/loading.jsx';
-import { useLoop, hhmm, inWords, clock, tonightStart } from './cloud-settings/loop.js';
+import { useLoop, hhmm, inWords, clock, tonightStart, dayWord } from './cloud-settings/loop.js';
 import { Frame, LoopDot, andList } from './cloud-settings/parts.jsx';
 import TokenGuide from './onboarding/TokenGuide.jsx';
+import '../styles/cloud-cause.css';
 
 /** A clock that ticks once a second while `on`. */
 function useNow(on) {
@@ -96,6 +97,27 @@ function RunRow({ u, now }) {
         <span>{u.dur}</span>
         {u.url ? <a className="btn btn-ghost btn-s" href={u.url} target="_blank" rel="noreferrer">Logs<Icon name="external" size={14} /></a> : null}
       </div>
+    </div>
+  );
+}
+
+/** The cause banner (91.3, A4): above the run list, only while a `loop:cause` issue is open -- the loop's own
+ * close-on-success (cause.mjs recover()) means an open one is a true enough proxy for "the last run failed". Leads
+ * with the cause's own sentence, since when, then the one action; the issue link is a nice-to-have, not required. */
+export function CauseBanner({ cause, now }) {
+  if (!cause) return null;
+  return (
+    <div className="cl-cause" role="alert">
+      <span className="cl-cause-ic"><Icon name="warn" size={16} /></span>
+      <div className="cl-cause-body">
+        <div className="t-title-s">{cause.sentence || `Cloud loop blocked: ${cause.name}`}</div>
+        <div className="t-body-s c-2">
+          <span className="run-when">{hhmm(cause.since)}<span className="d">{dayWord(cause.since, now)}</span></span>
+          {cause.action ? <><b> Action: </b>{cause.action}</> : null}
+        </div>
+        {cause.quote ? <p className="err-detail">&quot;{cause.quote}&quot;</p> : null}
+      </div>
+      {cause.url ? <a className="btn btn-ghost btn-s" href={cause.url} target="_blank" rel="noreferrer">{cause.number ? `Issue #${cause.number}` : 'Issue'}<Icon name="external" size={14} /></a> : null}
     </div>
   );
 }
@@ -191,6 +213,7 @@ export default function CloudLoop() {
   } else {
     body = (
       <div className="cl-wrap">
+        <CauseBanner cause={loop.cause} now={now} />
         {rows.length ? (
           <div className="runs" role="list" aria-label="Recent runs">
             {rows.map((u) => <RunRow key={u.id} u={u} now={now} />)}
