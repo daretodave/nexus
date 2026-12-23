@@ -122,18 +122,6 @@
 - conflicts: none.
 
 
-### [ ] [score 6.0] Automated code review is strongest on style and common bugs, weakest on architecture and intent
-- proposed: 2026-12-03 (research)
-- source signals: field (2026-12-03): Surveys of automated code review describe it as strongest at style consistency, common bug patterns, and missing tests, and weakest at architecture, intent matching, and context-dependent judgment, w…
-- rationale: this kit's own review skill already splits by effort level; this pattern suggests the split should also name which defect classes a low-effort pass structurally cannot catch, so a contributor reaching for a quick pass knows what it will miss.
-- proposed scope: whether the code-review skill's own doc states the strong and weak split by defect class next to its effort-level guidance.
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-12-03
-- re-evidence:
-  - 2026-12-06 · field · +0 · Guidance on AI code review in CI converges on scoping it to what it is strong at (style consistency, common bug patterns, security smells, missing tests) while keeping a human accountable for archite…
-
-
 ### [ ] [score 6.0] merge and deploy decisions still read as the autonomy ceiling
 - proposed: 2026-12-06 (research)
 - source signals: field (2026-12-06): A recurring view across mid-2026 guidance is that coding-agent autonomy is reliable for bug reproduction, opening PRs, and responding to review feedback, but merge decisions, production deployment, a…
@@ -339,6 +327,18 @@
 - generator: expand · filed 2026-12-18
 
 ## Promoted
+
+### [promoted 2026-12-23 → spec 116] [score 6.0] Automated code review is strongest on style and common bugs, weakest on architecture and intent
+- proposed: 2026-12-03 (research)
+- source signals: field (2026-12-03): Surveys of automated code review describe it as strongest at style consistency, common bug patterns, and missing tests, and weakest at architecture, intent matching, and context-dependent judgment, w…
+- rationale: this kit's own review skill already splits by effort level; this pattern suggests the split should also name which defect classes a low-effort pass structurally cannot catch, so a contributor reaching for a quick pass knows what it will miss.
+- proposed scope: whether the code-review skill's own doc states the strong and weak split by defect class next to its effort-level guidance.
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-03
+- re-evidence:
+  - 2026-12-06 · field · +0 · Guidance on AI code review in CI converges on scoping it to what it is strong at (style consistency, common bug patterns, security smells, missing tests) while keeping a human accountable for archite…
+- promoted: 2026-12-23, auto (motion-stall react, #210), veto #219
 
 ### [promoted 2026-12-23 → spec 115] [score 6.0] AI review gates earn trust only when tuned to block critical risk and suppress noise
 - proposed: 2026-12-03 (research)

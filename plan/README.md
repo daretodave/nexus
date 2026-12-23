@@ -29,6 +29,7 @@ line goes; each line is a lock that times out, so it carries
 - 113 · auto-promoted, veto until 2026-12-25 (#216) · max_age: 2d · fallback: release
 - 114 · auto-promoted, veto until 2026-12-25 (#217) · max_age: 2d · fallback: release
 - 115 · auto-promoted, veto until 2026-12-25 (#218) · max_age: 2d · fallback: release
+- 116 · auto-promoted, veto until 2026-12-25 (#219) · max_age: 2d · fallback: release
 
 ## Specs
 
@@ -58,10 +59,11 @@ line goes; each line is a lock that times out, so it carries
 | 113 | Owner mode's no-merge-gate tradeoff is stated, not implicit | [113-owner-mode-gate-rationale.md](113-owner-mode-gate-rationale.md) | planned | Not chunked yet. |
 | 114 | A lane's loop shape is named, not implicit | [114-name-the-loop-shape.md](114-name-the-loop-shape.md) | planned | Not chunked yet. |
 | 115 | A new verify leg is designed to block real risk, not add noise | [115-new-leg-blocks-risk-not-noise.md](115-new-leg-blocks-risk-not-noise.md) | planned | Not chunked yet. |
+| 116 | Automated review names its blind spots, not just its effort level | [116-review-names-its-blind-spots.md](116-review-names-its-blind-spots.md) | planned | Not chunked yet. |
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
 are archived; 20 and 32 were the two left blocked when the
-plan moved to chunks on 2026-10-20). The next new spec is 115;
+plan moved to chunks on 2026-10-20). The next new spec is 117;
 99 is the footgun ladder's and is never handed out.
 New specs arrive through `/plot`, `/messy`, or `/oversight`
 promoting a [`CANDIDATES.md`](CANDIDATES.md)
