@@ -352,6 +352,11 @@ export function findingCount(s) {
   return s.console.length + s.pageErrors.length + s.failed.length + (s.overflowPx > 0 ? 1 : 0) + s.unnamed.length + s.noAlt.length + (s.clipped?.length || 0) + (s.vanished?.length || 0) + (s.ellipsis?.length || 0);
 }
 
+/** How many findings a whole walk holds: every screen's findingCount, summed. */
+export function totalFindings(result) {
+  return result.screens.reduce((n, s) => n + findingCount(s), 0);
+}
+
 // In the page: the raw facts the pure rules decide on. Serialised by playwright, so it uses the DOM alone.
 function domFacts() {
   const hiddenOf = (el) => !!el.closest('[aria-hidden="true"],[hidden],[inert]') || !el.getClientRects().length;
@@ -583,7 +588,7 @@ async function main() {
     console.error(`  walk stopped: ${e.message}`);
     process.exit(e.exit || 1);
   }
-  const total = r.screens.reduce((n, s) => n + findingCount(s), 0);
+  const total = totalFindings(r);
   if (a.json) process.stdout.write(`${JSON.stringify(r, null, 2)}\n`);
   say(`  ${r.screens.length} screens in ${(r.ms / 1000).toFixed(1)} s (${r.chrome}); ${total} finding${total === 1 ? '' : 's'}; wrote ${rel(path.join(a.out, 'walk.json'))}`);
   // A5: every declared exception, printed with its reason, so the suppression list cannot grow unseen.
