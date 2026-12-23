@@ -7,6 +7,7 @@ import { Empty, Icon, Orb, QProg, QRow, cx } from '../../ui/index.js';
 import { AnswerField } from '../../ui/answer-field.jsx';
 import { draftFailed, draftSending, draftSent } from '../../data/drafts.js';
 import { startLabel } from '../../data/answers.js';
+import { plainLabel } from '../../../shared/times.mjs';
 
 /**
  * questions: [{ q, chunk, opts, rec, answer, how }] from the ledger.
@@ -55,7 +56,7 @@ export default function QuestionsStart({ name, questions, onAnswer, onDefaults, 
             <div className="tug-opts">
               {(q.opts || []).map((label, i) => (
                 <button key={label} className={cx('tug-opt', i === rec && 'is-rec')} type="button" disabled={busy} onClick={() => answer(label)}>
-                  {label}{i === rec ? <span className="rec">recommended</span> : null}
+                  {i === rec ? plainLabel(label) : label}{i === rec ? <span className="rec">recommended</span> : null}
                 </button>
               ))}
             </div>

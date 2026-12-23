@@ -17,7 +17,7 @@ export default function FleetGit({ git = {}, brMax = 104 }) {
   return (
     <GitStrip
       variant="fleet" brMax={brMax}
-      git={{ ...git, pr: git.pr ? { ...git.pr, num: prNum(git.pr.num) } : null, noPr: git.noPr || 'no PR' }}
+      git={{ ...git, pr: git.pr ? { ...git.pr, num: prNum(git.pr.num) } : null, noPr: typeof git.noPr === 'string' && git.noPr ? git.noPr : 'no PR' }}
       open={open} commits={commits}
       tabIndex={can ? 0 : undefined}
       onMouseEnter={show(true)} onMouseLeave={show(false)} onFocus={show(true)} onBlur={show(false)}

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ROUTES, VIEWPORTS, DEFAULT_SCENARIOS, parseArgs, stagedRoutes, stagedFor, isStaged, classifyResponse, isRealFailure,
   keepConsole, consoleLine, redact, shortUrl, overflowOf, nameOf, unnamedOf, noAltOf, pngName, screenUrl, finalPath,
-  findingCount, stamp, walk,
+  clippedOf, findingCount, stamp, walk,
 } from '../scripts/walk.mjs';
 import { startDemo } from '../server/demo.mjs';
 import { scenarioNames } from '../server/demo/scenarios.mjs';
@@ -195,6 +195,18 @@ test('overflow, names and alt: the rules on the page facts', () => {
     { what: 'img.g', src: '', alt: null },
   ];
   assert.deepEqual(noAltOf(images, TOKEN), ['/a.png?t=<token>', 'img.g']);
+});
+
+test('a control cut off where no scroll reaches it is a finding; one in full view, or hidden on purpose, is not', () => {
+  const rows = [
+    { what: 'button.btn', text: 'Save and resume chunk', seen: 1 },
+    { what: 'button.btn', text: 'Add value', seen: 0.2 },
+    { what: 'a.spec', text: '09 Roster import', seen: 0 },
+    { what: 'a.menu', text: 'Hidden', seen: 0, hidden: true },
+  ];
+  assert.deepEqual(clippedOf(rows), ['button.btn "Add value"', 'a.spec "09 Roster import"']);
+  const clean = { console: [], pageErrors: [], failed: [], overflowPx: 0, unnamed: [], noAlt: [] };
+  assert.equal(findingCount({ ...clean, clipped: clippedOf(rows) }), 2);
 });
 
 test('one PNG per screen, named by scenario, viewport and route; findings counted per screen', () => {

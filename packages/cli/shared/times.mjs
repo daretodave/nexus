@@ -65,6 +65,9 @@ export function countdown(deadline, now, total = ASK_DEFAULT_MS) {
   return { left: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, pct: Math.max(0, Math.min(100, Math.round((ms / total) * 100))) };
 }
 
+/** An option's label without its "(recommended)" mark, for a button that wears a recommended badge. */
+export const plainLabel = (label) => String(label ?? '').replace(REC, '');
+
 /** One question's default: its "(recommended)" option (without the mark), else its first; null with no options. */
 export function askDefault(q) {
   const labels = (q?.options || []).map((o) => String(typeof o === 'string' ? o : o?.label || '')).filter(Boolean);

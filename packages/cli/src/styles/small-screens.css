@@ -1,0 +1,76 @@
+/* Small screens, app glue beside nexus.css. nexus.css sets its phone columns in one block near the top, and the
+   base rules of later sections (.inbox, .pboard, .rec-wrap, .vault-wrap) come after it and win, so two-column
+   screens stayed two columns on a phone and .view clipped the rest. Screens also load their own sheets late. Every
+   rule here starts with `html`, one step more specific, so it holds whatever the order. */
+
+/* The vault's table has nine columns; beside the key cards its name column had 68px at 1280. Stack them sooner. */
+@media (max-width: 1440px) {
+  html .vault-wrap { grid-template-columns: minmax(0, 1fr); overflow-y: auto; align-content: start; }
+  html .vault-wrap > .vt-col { max-height: none; overflow: visible; }
+}
+
+/* A section's name stays on one line beside its longer note */
+html .ibx-gh > .t-caps, html .crail-h > .t-caps { flex: none; white-space: nowrap; }
+
+/* Welcome's loop: a caption takes its own width instead of what is left to the right of its star */
+html .loop-node { width: max-content; }
+html .loop-node .cap { white-space: nowrap; }
+
+/* The current step says what it is on every screen, not only on hover */
+@media (min-width: 761px) {
+  html .stp-hint { display: block; position: absolute; left: 0; right: 0; top: 40px; text-align: center; }
+}
+
+/* The cockpit's bar on a laptop: the git strip gives up its extras before Pause drops to a second row, and in a short
+   window the composer keeps the height its buttons need (fixed at 96px, they hung below the screen). */
+@media (max-width: 1400px) {
+  html .topbar .git .tb-long { display: none; }
+}
+@media (max-height: 820px) {
+  html .dock .composer { height: auto; }
+}
+
+@media (max-width: 760px) {
+  html .app { overflow-x: clip; }
+  html .view-head > *, html .view-acts, html .view-acts > * { min-width: 0; max-width: 100%; }
+  html .view { overflow: visible; padding: 20px 16px 28px; }
+  html .pboard, html .inbox, html .rec-wrap, html .gp-wrap, html .vault-wrap {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; overflow: visible;
+  }
+  html .pboard > .pb-main:first-child, html .ibx-list, html .ibx-panel { max-height: none; overflow: visible; }
+
+  /* A chunk: id, title, size and state on one line, who holds it under the title */
+  html .crow, html .spec-body .crow { grid-template-columns: 16px 40px minmax(0, 1fr) auto auto; row-gap: 2px; padding-block: 6px; }
+  html .crow > .grip { display: none; }
+  html .crow > :nth-child(n + 7) { grid-column: 3 / -1; }
+  html .crow-t .tt { white-space: normal; }
+  html .spec-h { grid-template-columns: 26px minmax(0, 1fr); row-gap: 8px; padding-block: 10px; }
+  html .spec-h > .spec-name { flex-direction: column; gap: 0; }
+  html .spec-h > .pct, html .spec-h > .spec-acts { grid-column: 2; }
+
+  /* A question: its session above it, its action below, each the row's full width */
+  html .ibx-row { grid-template-columns: 10px minmax(0, 1fr); }
+  html .ibx-row > * { grid-column: 2; justify-self: start; max-width: 100%; }
+  html .ibx-row > .urg { grid-column: 1; grid-row: 1; }
+  html .ibx-q { white-space: normal; }
+  html .ibx-gh { flex-wrap: wrap; }
+
+  /* The vault's columns mean something only under their headings: the table scrolls inside its card */
+  html .vt { overflow-x: auto; }
+  html .vt-head, html .vt-row:not(.is-editing) { min-width: 860px; }
+
+  html .set-row { grid-template-columns: minmax(0, 1fr); }
+
+  /* Every setup step is its words, then its panel. Two of these grids set their columns inline, hence !important. */
+  html .ob-grid, html .shape-grid, html .secrets-grid, html .cloud-grid, html .launch, html .plot-grid {
+    grid-template-columns: minmax(0, 1fr) !important; gap: 24px;
+  }
+  html .ob-main > div:has(+ .plot-grid) { flex-direction: column; align-items: flex-start !important; gap: 10px !important; }
+  html .ob-main > div:has(+ .plot-grid) > .ob-lede { text-align: left !important; }
+  html .env-rows { overflow-x: auto; }
+  html .env-head, html .env-row { min-width: 480px; }
+  html .ob-link { height: auto; min-height: 36px; padding: 7px 14px; text-align: left; }
+  html .ob-link .ic { flex: none; }
+  html .loop-node .cap { max-width: 104px; white-space: normal; }
+  html .loop-core { transform: translate(-50%, -50%) scale(.72); }
+}

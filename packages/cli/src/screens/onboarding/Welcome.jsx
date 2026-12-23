@@ -80,7 +80,7 @@ export default function Welcome() {
       </span>
       <span className="ob-count">{stepCount('welcome')}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span className="t-body-s c-3">Press <Kbd>⏎</Kbd> to begin</span>
+        <span className="t-body-s c-3">Press <Kbd>⏎</Kbd> to set up this repo</span>
       </div>
     </>
   );

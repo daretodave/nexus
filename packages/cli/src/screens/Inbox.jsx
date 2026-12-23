@@ -27,7 +27,7 @@ import {
 } from '../ui/index.js';
 import '../styles/oversight.css';
 import '../styles/answer-card.css';
-import { countdown } from '../../shared/times.mjs';
+import { countdown, plainLabel } from '../../shared/times.mjs';
 import { api, server, useCloudLoop, useInbox, useOversight, useSecrets } from '../data/index.js';
 import { useChoices } from '../data/choices.js';
 import { draftFailed, draftSending, draftSent, useDrafts } from '../data/drafts.js';
@@ -99,7 +99,7 @@ function Opts({ x, onPick }) {
     <div className="tug-opts">
       {x.opts.map((o, i) => {
         const rec = i === 0 && x.hasDefault;
-        return <button key={o} className={cx('tug-opt', rec && 'is-rec')} type="button" onClick={() => onPick(o, i)}>{o}{rec ? <span className="rec">recommended</span> : null}</button>;
+        return <button key={o} className={cx('tug-opt', rec && 'is-rec')} type="button" onClick={() => onPick(o, i)}>{rec ? plainLabel(o) : o}{rec ? <span className="rec">recommended</span> : null}</button>;
       })}
     </div>
   );
@@ -634,7 +634,7 @@ function Detail({ x, d, items, done, settle, reopen, ask, effect, loopAt, repo, 
     card = <AnswerCard key={x.id} x={x} entry={entry} onAsk={onAsk} onKeep={(t, imgs, how, ch) => settle(x, t, how, imgs, ch)} repo={repo} foot={x.kind === 'plan' ? foot : null} footNote={note} />;
   }
 
-  const from = x.src === 'durable' ? `${x.raw.file}, line ${x.raw.line}` : x.kind === 'cloud' ? `${repo ? `${repo} cloud loop, run` : 'cloud loop run'} ${x.run}${x.at ? ` at ${x.at}` : ''}` : `${sess ? `${sess}, ` : ''}agent ${x.who}`;
+  const from = x.src === 'durable' ? `${x.raw.file}, line ${x.raw.line}` : x.kind === 'cloud' ? `${repo ? `${repo} cloud loop, run` : 'cloud loop run'} ${x.run}${x.at ? ` at ${x.at}` : ''}` : `${sess ? `${sess}, ` : ''}${x.who === 'agent' ? 'a sub-agent' : `agent ${x.who}`}`;
   return (
     <>
       {card}

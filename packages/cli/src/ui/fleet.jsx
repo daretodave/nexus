@@ -72,8 +72,9 @@ export function TileChunk({ id, title, muted }) {
 }
 
 /** .tile-event: the latest thing that happened. */
-export function TileEvent({ children, flexNone, title }) {
-  return <div className="tile-event" style={flexNone ? { flex: 'none' } : undefined} title={title}>{children}</div>;
+export function TileEvent({ children, flexNone, wrap, title }) {
+  const style = flexNone || wrap ? { ...(flexNone ? { flex: 'none' } : {}), ...(wrap ? { whiteSpace: 'normal' } : {}) } : undefined;
+  return <div className="tile-event" style={style} title={title}>{children}</div>;
 }
 
 /**
@@ -97,7 +98,7 @@ export function GitStrip({ git = {}, open, commits, brMax, long, onToggle, varia
       <span className="ab"><span className="up">↑{git.up ?? 0}</span> <span className={cx('dn', git.behind && 'is-behind')}>↓{git.down ?? 0}</span></span>
       <span aria-label={git.dirtyLabel || clean}><i className={cx('dirty', !git.dirty && 'is-clean')} /></span>
       {git.pr ? <span className={`ci-${git.pr.ci || 'queued'}`}><CiDot state={git.pr.ci} /><span className="pr">{git.pr.num}</span></span> : git.noPr ? <span className={cx('c-3', l)}>{git.noPr}</span> : null}
-      {git.claims != null ? <span className={l} aria-label={`${git.claims} claims`}><Icon name="flag" />{git.claims}</span> : null}
+      {git.claims != null && String(git.claims) !== '' ? <span className={l} aria-label={`${git.claims} claims`}><Icon name="flag" />{git.claims}</span> : null}
       {open && commits ? (
         <div className="git-pop" role="dialog" aria-label={`Recent commits on ${git.branch}`}>
           {commits.map((c) => <Commit key={c.sha} {...c} />)}

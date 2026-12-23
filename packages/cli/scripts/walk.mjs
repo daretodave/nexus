@@ -8,7 +8,7 @@
 // Each screen gets a fresh browser context. The walk waits for load, document.fonts.ready and a settle time,
 // then records the final path, console errors, page errors, failed requests and 5xx, any 4xx on an endpoint the
 // scenario stages (an endpoint the demo does not stage answers 404 by design, and is allow-listed), horizontal
-// overflow, buttons and links with no name, images with no alt, and one PNG.
+// overflow, controls cut off where no scroll reaches them, buttons and links with no name, images with no alt, and one PNG.
 //
 // It writes <out>/walk.json and the PNGs (default out: .scratch/walk/<iso>/ at the repo root, gitignored).
 // Exit 0 with findings in the JSON; 1 when the UI is not built or the demo fails; 2 on a bad flag or no Chrome.
@@ -246,9 +246,25 @@ export function finalPath(u) {
   } catch { return String(u); }
 }
 
+/**
+ * The controls a person cannot reach: cut off by the screen's edge or by an ancestor that hides its overflow, so no
+ * scroll brings them back. The page's own scroll width never shows this (the clipping ancestor swallows it). `seen` is
+ * the share of the control's width left visible; under 0.6 is a finding.
+ */
+export function clippedOf(rows) {
+  const out = [];
+  for (const r of rows || []) {
+    if (r.hidden || !(r.seen < 0.6)) continue;
+    const line = `${r.what} "${nameOf(r).slice(0, 40)}"`;
+    if (!out.includes(line)) out.push(line);
+    if (out.length >= CAP) break;
+  }
+  return out;
+}
+
 /** How many findings one screen holds (the human summary's count; walk.json keeps the lines). */
 export function findingCount(s) {
-  return s.console.length + s.pageErrors.length + s.failed.length + (s.overflowPx > 0 ? 1 : 0) + s.unnamed.length + s.noAlt.length;
+  return s.console.length + s.pageErrors.length + s.failed.length + (s.overflowPx > 0 ? 1 : 0) + s.unnamed.length + s.noAlt.length + (s.clipped?.length || 0);
 }
 
 // In the page: the raw facts the pure rules decide on. Serialised by playwright, so it uses the DOM alone.
@@ -264,9 +280,23 @@ function domFacts() {
     return s;
   };
   const textOf = (ids) => (ids || '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent || '').join(' ');
+  // The share of a control's width that can be seen: what is left after the window and each clipping ancestor. An
+  // ancestor that scrolls sideways can bring it back, so the measure stops there.
+  const seenOf = (el) => {
+    const b = el.getBoundingClientRect();
+    if (b.width < 2 || b.height < 2) return 1; // drawn for assistive tech only
+    let [left, right] = [Math.max(b.left, 0), Math.min(b.right, document.documentElement.clientWidth)];
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const ox = getComputedStyle(p).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && p.clientWidth > 80 && p.scrollWidth > p.clientWidth) return 1;
+      if (ox !== 'visible') { const c = p.getBoundingClientRect(); left = Math.max(left, c.left); right = Math.min(right, c.right); }
+    }
+    return Math.max(0, right - left) / b.width;
+  };
   const controls = [...document.querySelectorAll('button, a[href], [role="button"], [role="link"]')].map((el) => ({
     what: what(el),
     hidden: hiddenOf(el),
+    seen: seenOf(el),
     ariaLabel: el.getAttribute('aria-label') || '',
     labelledBy: textOf(el.getAttribute('aria-labelledby')),
     text: el.innerText || el.textContent || '',
@@ -328,7 +358,8 @@ async function walkScreen(browser, demo, { scenario, route, viewport, a, staged 
     return {
       scenario, route, viewport, path: final,
       console: cap(consoleLines), pageErrors: cap(pageErrors), failed: cap(failed),
-      overflowPx: overflowOf(facts), unnamed: unnamedOf(facts.controls), noAlt: noAltOf(facts.images, token), png,
+      overflowPx: overflowOf(facts), unnamed: unnamedOf(facts.controls), noAlt: noAltOf(facts.images, token),
+      clipped: clippedOf(facts.controls), png,
     };
   } finally {
     open = false;

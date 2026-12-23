@@ -7,6 +7,7 @@ import { Ring } from './feedback.jsx';
 import { cx } from './controls.jsx';
 import { Markdown } from './markdown.jsx';
 import { AnswerField } from './answer-field.jsx';
+import { plainLabel } from '../../shared/times.mjs';
 
 /**
  * .tug. state: pending | answered | expired.
@@ -51,7 +52,7 @@ export function Tug({
       <div className="tug-opts">
         {options.map((o) => (
           <button key={o.label} className={cx('tug-opt', o.rec && 'is-rec', o.chosen && 'is-chosen')} type="button" onClick={() => onPick?.(o.label)}>
-            {o.label}{o.rec && !compact ? <span className="rec">recommended</span> : null}
+            {o.rec && !compact ? plainLabel(o.label) : o.label}{o.rec && !compact ? <span className="rec">recommended</span> : null}
           </button>
         ))}
       </div>
