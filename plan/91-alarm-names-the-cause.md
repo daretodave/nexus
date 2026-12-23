@@ -51,13 +51,6 @@ Rejected).
 
 ## Acceptance
 
-- **A1** A tick refused with
-  `oauth_not_allowed_for_organization` opens an issue whose
-  title names sign-in and whose body holds the action to take.
-- **A2** Two different causes on one day give two issues; the
-  same cause twice gives one, with its count.
-- **A3** The first successful tick closes the issue for the
-  cause it cleared.
 - **A4** The Cloud loop screen shows the cause and the action
   for a loop whose last run failed, with a demo scenario that
   stages it.
@@ -70,26 +63,16 @@ Rejected).
   redundant for this case.
 
 ## Chunks
-Measure: 5 open · 0 closed · next A6
+Measure: 2 open · 3 closed · next A6
 
-- [ ] **91.1** Classify a sign-in failure, open, dedupe and
-  close its issue · M · closes A1, A2, A3 · needs —
-  - One script reads the run's `EXEC_FILE`, no model, and
-    sorts `oauth_not_allowed_for_organization` and an expired-
-    token case into one sentence and one action each, the
-    error's own words quoted, trimmed and secrets-masked.
-    march.yml's crash step calls it: a new cause opens its own
-    issue, a repeat adds a count to the open one, the first
-    good tick closes it. Never retries, never switches to paid
-    API use, never prints the raw log.
 - [ ] **91.2** Classify the remaining causes, and the honest
-  unknown · S · closes A5 · needs 91.1
+  unknown · S · closes A5 · needs —
   - The same script sorts rate-limited and tool/network-fault
     causes the same way; a failure it cannot read says so and
     links the run instead of guessing. night.yml and the
     templates' copies call the one script too.
 - [ ] **91.3** The Cloud loop screen leads with the cause · M ·
-  closes A4 · needs 91.1
+  closes A4 · needs —
   - The screen reads the record 91.1's script writes and shows
     the cause, since when, and the action above the run list,
     for a loop whose last run failed; a demo scenario stages

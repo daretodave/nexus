@@ -355,3 +355,4 @@ still pending at the move and live on as specs.
 - 2026-12-23 · 89 · spec vetoed: Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones (#202) · plan only
 - 2026-12-23 · 90 · spec vetoed: Per-task isolation and a verify step, not agent count, already drive the kit's delegated-build sizing (#204) · plan only
 - 2026-12-23 · 112 · spec vetoed: Onboarding Welcome's mobile CSS needs a (#215) · plan only
+- 2026-12-23 · 91.1 · Sign-in refusals/expiries get their own classified, deduped issue · 02ea5e5f..02ea5e5f
