@@ -24,16 +24,6 @@
   steps' style.
 - source: plan/CRITIQUE.md (Pending)
 
-### [ ] [LOW, 2.7] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
-- category: ui-comprehension
-- impact: 3, ease: 9
-- evidence: the button reads "Set up this repo" while the
-  footer hint reads "Press ⏎ to begin" — different verbs for
-  the same action.
-- next: `packages/cli/src/screens/onboarding/Welcome.jsx` —
-  align the footer hint's wording with the button label.
-- source: plan/CRITIQUE.md (Pending)
-
 ## Done
 
 ### [x] [MED, 5.4] plan/AUDIT.md Pending, plan/CRITIQUE.md Pending — six more rows describe docs already fixed, left unchecked — this commit

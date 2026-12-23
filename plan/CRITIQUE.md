@@ -24,71 +24,6 @@
   kit").
 - source: dry-run
 
-### [ ] [MED] /onboarding/welcome @ desktop (plain-folder) — the stepper's step explanation is mobile-only; desktop gets a hover tooltip instead
-- category: ui-comprehension
-- observation: on mobile the active step renders its caption
-  inline ("1 of 8 · Welcome · What nexus is and how this setup
-  runs · Next: Permissions"); on desktop the stepper shows only
-  the bare jargon labels ("Welcome · Permissions · Detect ·
-  Shape · Secrets · Plot · Cloud loop · Launch") with no visible
-  caption — the only explanation is a `title` hover tooltip, so
-  a first-time desktop user has no way to know what "Shape" or
-  "Plot" mean before clicking in.
-- evidence: `plain-folder--desktop--onboarding-welcome.png`,
-  `cloud-token--desktop--onboarding-welcome.png`,
-  `fleet-to-tug--desktop--onboarding-welcome.png` vs
-  `plain-folder--mobile--onboarding-welcome.png`; walk folder
-  `critique-2026-12-18T00-41-56-028Z`.
-  `packages/cli/src/styles/nexus.css:622-624` sets `.stp-count`,
-  `.stp-next`, `.stp-hint` to `display: none`, switched on only
-  inside the mobile breakpoint at `nexus.css:918-924`;
-  `packages/cli/src/ui/feedback.jsx`'s `Stepper` only surfaces
-  `s.hint` via `title={s.hint}`.
-- suggested fix: in `packages/cli/src/ui/feedback.jsx`, surface
-  `cur.hint` visibly on desktop too, not just via `title` — e.g.
-  drop the `display: none` default on `.stp-hint`
-  (`packages/cli/src/styles/nexus.css:624`) for non-mobile
-  viewports, or add a persistent hint line under the active step
-  label.
-- source: walk
-
-### [ ] [MED] /fleet @ desktop (fleet-to-tug) — the "Linked" session explainer is truncated right where it would define the term
-- category: ui-comprehension
-- observation: the `altair` session card's "Linked" row reads
-  "Linked: what you send reaches its next too…", cut off by an
-  ellipsis exactly where the meaning would land, next to an
-  "Unlink" button a first-time user hasn't met before.
-- evidence: `fleet-to-tug--desktop--fleet.png` (the `altair`
-  card); walk folder `critique-2026-12-18T00-41-56-028Z`. The
-  full intended string is "Linked: what you send reaches its
-  next tool call." (`packages/cli/src/screens/fleet/SessionTile.jsx:224`),
-  wrapped in `TileEvent`, whose `.tile-event` rule forces
-  `white-space: nowrap; overflow: hidden; text-overflow:
-  ellipsis` (`packages/cli/src/styles/nexus.css:1156`); the only
-  full-text fallback is the native `title` hover tooltip.
-- suggested fix: in `packages/cli/src/screens/fleet/SessionTile.jsx`
-  around line 224, don't route this explanatory sentence through
-  the single-line-ellipsis `TileEvent` — let it wrap (a 2-line
-  clamp) or shorten the string so it fits one line without
-  losing "tool call."
-- source: walk
-
-### [ ] [LOW] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action
-- category: ui-comprehension
-- observation: the page offers two routes into the same next
-  step with different verbs — the button reads "Set up this
-  repo" while the footer hint reads "Press ⏎ to begin." A
-  first-time stranger could read these as two different actions
-  (configuring vs. starting something) rather than realizing
-  Enter just triggers the same button.
-- evidence: `plain-folder--desktop--onboarding-welcome.png`,
-  walk folder `critique-2026-11-29T00-14-37-920Z`.
-- suggested fix: `packages/cli/src/screens/onboarding/Welcome.jsx`
-  — align the footer's "Press ⏎ to begin" copy with the
-  button's own label (e.g. "Press ⏎ to set up this repo") so
-  the keyboard hint and the button read as the same action.
-- source: walk
-
 ### [ ] [LOW] README.md:266-281 — "Pick a playbook" table cells are paragraphs, undercutting the table's own scan-first purpose
 - category: comprehension
 - observation: the table is introduced as a quick picker ("the
@@ -189,6 +124,24 @@
 - source: dry-run
 
 ## Done
+
+### [x] [MED] /onboarding/welcome @ desktop (plain-folder) — the stepper's step explanation is mobile-only; desktop gets a hover tooltip instead — fixed by `d0ea726`
+- category: ui-comprehension
+- resolution: the current step's hint now shows under the stepper on every
+  width (`small-screens.css`), not only on hover.
+- source: walk
+
+### [x] [MED] /fleet @ desktop (fleet-to-tug) — the "Linked" session explainer is truncated right where it would define the term — fixed by `d0ea726`
+- category: ui-comprehension
+- resolution: the caption wraps to a second line (`TileEvent wrap`), so
+  "tool call." reads in full.
+- source: walk
+
+### [x] [LOW] /onboarding/welcome @ desktop (plain-folder) — two different verbs for the same primary action — fixed by `d0ea726`
+- category: ui-comprehension
+- resolution: the footer now reads "Press ⏎ to set up this repo", the
+  button's own words.
+- source: walk
 
 ### [x] [LOW] playbooks/new-project.md §3-4 — every copy/sweep one-liner hardcodes the `../nexus/` sibling path, with no submodule variant after the one-time caveat — fixed by `c6de14c6`, confirmed this tick
 - category: instruction-drift

@@ -14,7 +14,14 @@ a desktop the Vault cut secret names to "VERCEL_...".
 
 `overflowOf()` in `packages/cli/scripts/walk.mjs` measures the
 page's own sideways scroll. A panel that hides its overflow
-never scrolls the page, so the walk cannot see it.
+never scrolls the page, so the walk could not see it.
+
+`d0ea726` fixed those screens and gave the walk its first check of
+this kind: `clippedOf()` lists controls cut off where no scroll
+reaches them (28 on the old phone screens, 0 after). It still
+passed seven setup steps squeezed into two columns, since
+nothing there was cut. Text, vanished lists, overlap, declared
+exceptions and `cli-ci` are what is left.
 
 ## Design
 
@@ -31,8 +38,9 @@ never scrolls the page, so the walk cannot see it.
 - Three widths: 390, 768 and 1280.
 - `cli-ci` runs a short walk (one scenario, every route) and
   goes red on a finding. The full walk stays the loop's.
-- **Smallest slice worth shipping:** the clipped-content check
-  on two widths, with a fixture page that must fail it.
+- **Smallest slice worth shipping:** the short walk in `cli-ci`
+  on the check that exists, with a fixture page that must fail
+  it.
 - **What it will not do.** No pixel-diff against stored
   screenshots. No judgement of taste; that stays with critique.
 
