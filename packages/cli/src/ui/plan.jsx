@@ -38,7 +38,7 @@ export function CRow({ id, title, size, state = 'ready', word, claim, free = 'un
       <Grip />
       <Moon state={state} />
       <span className="chunk-id">{id}</span>
-      <span className="crow-t"><span className="tt">{title}</span>{ai ? <AiGlyph /> : null}{plotted ? <PlottedTag>{plotted}</PlottedTag> : null}</span>
+      <span className="crow-t"><span className="tt" title={title}>{title}</span>{ai ? <AiGlyph /> : null}{plotted ? <PlottedTag>{plotted}</PlottedTag> : null}</span>
       <SizeTag size={size} />
       <span className="crow-state">{word ?? CHUNK_WORD[state]}</span>
       {claim ?? <span className="crow-free">{free}</span>}
@@ -162,7 +162,7 @@ export function CrSess({ session, title, state, stateHint, children }) {
 export function CrClaim({ id, t, exp, expKind, gone, hover, acts, pop }) {
   return (
     <div className={cx('cr-claim', gone && 'is-gone', hover && 'is-hover')}>
-      <span className="id">{id}</span><span className="t">{t}</span>
+      <span className="id">{id}</span><span className="t" title={t}>{t}</span>
       <span className={cx('exp', expKind && `is-${expKind}`)}>{exp}</span>
       <div className="cr-acts">{acts}</div>
       {pop || null}

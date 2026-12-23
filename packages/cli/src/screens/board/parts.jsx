@@ -109,7 +109,7 @@ export function BoardRow({ r, on, repo, ownerName, busy, grip = null, pick = nul
       {r.state === 'secret' ? <KeyMoon /> : <Moon state={r.state === 'closed' ? 'settled' : r.state} />}
       <span className="chunk-id">{r.id}</span>
       <span className="crow-t">
-        <span className="tt">{r.t}</span>
+        <span className="tt" title={r.t}>{r.t}</span>
         {r.ai ? <AiGlyph /> : null}
         {r.plotted ? <span className="plotted-tag">{r.plottedLabel}</span> : null}
         {r.needsKey ? <KeyBadge>{r.needs}</KeyBadge> : null}

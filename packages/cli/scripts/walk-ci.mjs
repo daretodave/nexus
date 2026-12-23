@@ -10,7 +10,13 @@
 // starts (not built, the demo failed, no Chrome) propagates walk()'s own exit code (1 or 2) unchanged, never
 // swallowed. Exits 1 with the offending screens named on stderr when the short walk finds anything; prints one
 // clean line and exits 0 otherwise.
-import { walk, parseArgs, totalFindings, findingCount, DEFAULT_SCENARIOS } from './walk.mjs';
+import { walk, parseArgs, totalFindings, findingCount } from './walk.mjs';
+
+// 'stack' (Vault setup), not DEFAULT_SCENARIOS[0] ('fleet-to-tug'): that one's beat script closes a chunk a few
+// script-seconds in, and walk()'s viewport-then-route loop order means desktop's /board capture and mobile's
+// /board capture of the SAME route land many wall-clock seconds apart, so the closing chunk's board section can
+// be present at one and gone at the other — a false A2 finding from the demo's own clock, not a page defect.
+const SCENARIO = 'stack';
 
 /** One screen's findings as short lines, in the same order findingCount() counts them. */
 function linesOf(s) {
@@ -26,7 +32,7 @@ function linesOf(s) {
 
 async function main() {
   const { scenarioNames } = await import('../server/demo/scenarios.mjs');
-  const a = parseArgs(['--scenarios', DEFAULT_SCENARIOS[0], '--routes', 'all'], { names: scenarioNames() });
+  const a = parseArgs(['--scenarios', SCENARIO, '--routes', 'all'], { names: scenarioNames() });
   let r;
   try {
     r = await walk(a);
