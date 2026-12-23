@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ROUTES, VIEWPORTS, DEFAULT_SCENARIOS, parseArgs, stagedRoutes, stagedFor, isStaged, classifyResponse, isRealFailure,
   keepConsole, consoleLine, redact, shortUrl, overflowOf, nameOf, unnamedOf, noAltOf, pngName, screenUrl, finalPath,
-  clippedOf, findingCount, stamp, walk, seenFrom, vanishedOf,
+  clippedOf, findingCount, stamp, walk, seenFrom, vanishedOf, ellipsisOf,
 } from '../scripts/walk.mjs';
 import { startDemo } from '../server/demo.mjs';
 import { scenarioNames } from '../server/demo/scenarios.mjs';
@@ -237,6 +237,35 @@ test('vanishedOf (A2): a landmark drawn at one viewport and missing (absent or h
   assert.equal(vanishedOf([], [...many, ...many]).length, 20, 'no repeats, even when the same row appears twice');
   // One viewport selected: no sibling rows to compare against, never a crash, never a finding.
   assert.deepEqual(vanishedOf(desktop, []), []);
+});
+
+test('ellipsisOf (A3): text cut by a CSS ellipsis/line-clamp with no way to read the rest is a finding, unless the full text is one tap away', () => {
+  const rows = [
+    // Clipped, nothing else names the full text: a finding.
+    { what: 'div.title', text: 'A very long chunk title that the box cuts off with dots', textClipped: true },
+    // Clipped, but a title attribute is the one-tap escape (A3): not a finding.
+    { what: 'div.subtitle', text: 'Also cut off', textClipped: true, title: 'Also cut off, in full' },
+    // Clipped, but aria-label carries the full text: not a finding.
+    { what: 'span.label', text: 'Cut, too', textClipped: true, ariaLabel: 'Cut, too, in full' },
+    // Clipped, but aria-labelledby (resolved) carries the full text: not a finding.
+    { what: 'p.desc', text: 'Also cut', textClipped: true, labelledBy: 'Also cut, in full' },
+    // Not clipped at all (box fits its text): never a finding, even with nothing else naming it.
+    { what: 'div.fine', text: 'Fits fine', textClipped: false },
+    // Hidden from assistive tech: skipped regardless of clipping.
+    { what: 'div.hidden', text: 'Hidden and cut off', textClipped: true, hidden: true },
+  ];
+  assert.deepEqual(ellipsisOf(rows), ['div.title "A very long chunk title that the box cut"']);
+  // Dedup: the same element signature and text collapse to one line.
+  const dup = [
+    { what: 'div.title', text: 'Repeat', textClipped: true },
+    { what: 'div.title', text: 'Repeat', textClipped: true },
+  ];
+  assert.deepEqual(ellipsisOf(dup), ['div.title "Repeat"']);
+  // CAP at 20, same convention as clippedOf/unnamedOf/vanishedOf.
+  const many = Array.from({ length: 40 }, (_, i) => ({ what: `div.d${i}`, text: `Clipped ${i}`, textClipped: true }));
+  assert.equal(ellipsisOf(many).length, 20);
+  const clean = { console: [], pageErrors: [], failed: [], overflowPx: 0, unnamed: [], noAlt: [] };
+  assert.equal(findingCount({ ...clean, ellipsis: ellipsisOf(rows) }), 1);
 });
 
 test('seenFrom (A1): a grid wider than its hidden-overflow parent is clipped; the same grid in a scrolling parent is not', () => {

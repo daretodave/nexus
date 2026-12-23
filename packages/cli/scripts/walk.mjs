@@ -8,9 +8,9 @@
 // Each screen gets a fresh browser context. The walk waits for load, document.fonts.ready and a settle time,
 // then records the final path, console errors, page errors, failed requests and 5xx, any 4xx on an endpoint the
 // scenario stages (an endpoint the demo does not stage answers 404 by design, and is allow-listed), horizontal
-// overflow, controls and content cut off where no scroll reaches them, buttons and links with no name, images with
-// no alt, a named landmark drawn at one viewport and missing (absent or hidden) at another of the same screen, and
-// one PNG.
+// overflow, controls and content cut off where no scroll reaches them, text cut by a CSS ellipsis or line-clamp
+// with no way to read the rest, buttons and links with no name, images with no alt, a named landmark drawn at one
+// viewport and missing (absent or hidden) at another of the same screen, and one PNG.
 //
 // It writes <out>/walk.json and the PNGs (default out: .scratch/walk/<iso>/ at the repo root, gitignored).
 // Exit 0 with findings in the JSON; 1 when the UI is not built or the demo fails; 2 on a bad flag or no Chrome.
@@ -308,9 +308,29 @@ export function vanishedOf(hereRows, thereRows) {
   return out;
 }
 
+/**
+ * Text cut by a CSS ellipsis or line-clamp with no way to read the rest (A3). `textClipped` is a DOM-measured fact
+ * set in domFacts() below (not here — deciding it needs getComputedStyle, scrollWidth/clientWidth and
+ * scrollHeight/clientHeight, which this pure module cannot see without a page). A `title`, `aria-label` or
+ * `aria-labelledby` that carries text is taken as the one-tap escape (A3): present and non-empty is read as "carries
+ * the full text" — the walk does not re-derive the untruncated text to compare it against the attribute's value.
+ * A declared exception attribute (92.4, A5) is a separate, not-yet-built mechanism and plays no part here.
+ */
+export function ellipsisOf(rows) {
+  const out = [];
+  for (const r of rows || []) {
+    if (r.hidden || !r.textClipped) continue;
+    if (r.title || r.ariaLabel || r.labelledBy) continue;
+    const line = `${r.what} "${nameOf(r).slice(0, 40)}"`;
+    if (!out.includes(line)) out.push(line);
+    if (out.length >= CAP) break;
+  }
+  return out;
+}
+
 /** How many findings one screen holds (the human summary's count; walk.json keeps the lines). */
 export function findingCount(s) {
-  return s.console.length + s.pageErrors.length + s.failed.length + (s.overflowPx > 0 ? 1 : 0) + s.unnamed.length + s.noAlt.length + (s.clipped?.length || 0) + (s.vanished?.length || 0);
+  return s.console.length + s.pageErrors.length + s.failed.length + (s.overflowPx > 0 ? 1 : 0) + s.unnamed.length + s.noAlt.length + (s.clipped?.length || 0) + (s.vanished?.length || 0) + (s.ellipsis?.length || 0);
 }
 
 // In the page: the raw facts the pure rules decide on. Serialised by playwright, so it uses the DOM alone.
