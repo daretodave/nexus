@@ -41,6 +41,14 @@ Rejected).
   switches a loop to paid API use. Never prints the raw log into
   a public issue.
 
+## Findings
+
+- [#211](https://github.com/daretodave/nexus/issues/211) the exact `oauth_not_allowed_for_organization` crash spec 91's Why section was written against; still open 2 days after filing
+
+- [#212](https://github.com/daretodave/nexus/issues/212) same `oauth_not_allowed_for_organization` cause as #211, same day, on the night digest instead of march — confirms the cause crosses both workflows, as A4's "march.yml, night.yml and their templates call the one script" already assumes
+
+- [#213](https://github.com/daretodave/nexus/issues/213) night's flatline alarm (55h with no successful tick), the downstream symptom of #211/#212's same `oauth_not_allowed_for_organization` run failing silently instead of naming the cause
+
 ## Acceptance
 
 - **A1** A tick refused with
