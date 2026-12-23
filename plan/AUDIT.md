@@ -24,6 +24,28 @@
   steps' style.
 - source: plan/CRITIQUE.md (Pending)
 
+### [ ] [MED, 5.6] templates/.github/CLOUD_LOOP.md:583 — the failure table never names the five causes spec 91 shipped, only "Tick hit a real error"
+- category: freshness
+- impact: 7, ease: 8
+- evidence: spec 91 (91.1-91.3, shipped) gives a crashed tick's
+  issue a specific title ("Cloud loop blocked: <cause>") and a
+  dedicated sentence + one action for sign-in refused, sign-in
+  expired, rate limited, tool/network fault and unknown
+  (`templates/scripts/cloud/cause.mjs`'s `CAUSES`); the Cloud
+  loop screen now leads with the same cause too (91.3). The
+  failure-mode table's "Tick failed, issue opened" row still
+  only says "Tick hit a real error | Read the issue body for
+  the run URL; fix root cause; close issue" — an adopter
+  reading this table has no idea the issue already names the
+  cause and the fix for four of the five.
+- next: `templates/.github/CLOUD_LOOP.md`'s failure table —
+  split "Tick failed, issue opened" into the five named causes
+  (or point at the issue's own title/body as self-explanatory
+  now); same gap in `.github/CLOUD_LOOP.md`'s own operator
+  doc. Regenerate `plugin/` (`scripts/build-plugin.mjs`) in the
+  same commit.
+- source: spec 91 close (91.3)
+
 ## Done
 
 ### [x] [MED, 5.4] plan/AUDIT.md Pending, plan/CRITIQUE.md Pending — six more rows describe docs already fixed, left unchecked — this commit
