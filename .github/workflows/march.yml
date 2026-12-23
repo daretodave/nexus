@@ -546,14 +546,14 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node templates/scripts/cloud/quota.mjs pause --resets "$RESETS" --run-url "$RUN_URL"
 
-      # Spec 91.1: a sign-in refusal or expiry (oauth_not_allowed_for_
-      # organization, or a revoked/expired token) gets its own issue,
+      # Spec 91: a sign-in refusal or expiry, a rate limit, a tool or
+      # network fault, or the honest unknown each get their own issue,
       # deduped by cause rather than the one fixed-title bucket below
       # -- a repeat bumps a count instead of opening a second issue.
       # No model: cause.mjs reads only the execution file's own
-      # api_error_code and result text. A cause it does not know
-      # (rate-limited, tool/network fault, unknown -- spec 91.2) sets
-      # classified=false and falls through to the generic step below.
+      # api_error_code and result text. Every failure now classifies
+      # (classified=true always, A5) so the generic step below never
+      # fires except as a safety net for a crash before this one ran.
       - name: Classify tick failure
         id: cause
         if: failure() && steps.ceiling.outputs.skip != 'true' && steps.quota.outputs.status != 'rejected'
@@ -588,9 +588,9 @@ jobs:
             echo "An open 'Cloud march tick crashed' issue already exists — skipping dedupe."
           fi
 
-      # Spec 91.1 (A3): the first successful tick closes whatever
-      # sign-in-cause issue the step above opened -- the loop signed
-      # in and ran, so the cause cleared, whichever it was.
+      # Spec 91 (A3): the first successful tick closes whatever cause
+      # issue the step above opened -- the loop ran clean, so the
+      # cause cleared, whichever of the five it was.
       - name: Close cause issue on a good tick
         if: steps.run_march.outcome == 'success'
         env:
