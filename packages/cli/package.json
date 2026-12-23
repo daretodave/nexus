@@ -26,6 +26,7 @@
     "start": "node bin/nexus.mjs",
     "record": "node scripts/record.mjs",
     "walk": "node scripts/walk.mjs",
+    "walk:ci": "node scripts/walk-ci.mjs",
     "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {

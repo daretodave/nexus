@@ -32,5 +32,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm run walk:ci
       - name: package contents
         run: npm pack --dry-run

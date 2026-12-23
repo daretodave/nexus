@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ROUTES, VIEWPORTS, DEFAULT_SCENARIOS, parseArgs, stagedRoutes, stagedFor, isStaged, classifyResponse, isRealFailure,
   keepConsole, consoleLine, redact, shortUrl, overflowOf, nameOf, unnamedOf, noAltOf, pngName, screenUrl, finalPath,
-  clippedOf, findingCount, stamp, walk, seenFrom, vanishedOf, ellipsisOf, declaredOf,
+  clippedOf, findingCount, totalFindings, stamp, walk, seenFrom, vanishedOf, ellipsisOf, declaredOf,
 } from '../scripts/walk.mjs';
 import { startDemo } from '../server/demo.mjs';
 import { scenarioNames } from '../server/demo/scenarios.mjs';
@@ -340,6 +340,24 @@ test('one PNG per screen, named by scenario, viewport and route; findings counte
   // vanished (A2) adds to the same count, and its absence (one-viewport runs never set it) still reads as 0.
   assert.equal(findingCount({ ...clean, vanished: ['Open chunks'] }), 1);
   assert.equal(findingCount({ ...clean, console: ['a'], vanished: ['Open chunks', 'Secrets'] }), 3);
+});
+
+test('totalFindings: a whole walk sums every screen\'s findingCount; this is the fixture walk-ci.mjs must fail on', () => {
+  const clean = { console: [], pageErrors: [], failed: [], overflowPx: 0, unnamed: [], noAlt: [] };
+  // A clean, multi-screen result (every screen quiet) sums to 0: the "clean" path walk-ci.mjs takes.
+  const cleanResult = { screens: [{ ...clean }, { ...clean }, { ...clean }] };
+  assert.equal(totalFindings(cleanResult), 0);
+  // One screen among several carries a finding an existing fixture already covers (an unnamed control, A4's own
+  // check): the fixture page that must fail the short walk, in pure form — no browser needed to prove it red.
+  const dirtyResult = {
+    screens: [
+      { ...clean },
+      { ...clean, unnamed: unnamedOf([{ what: 'button.danger', text: '' }]) },
+      { ...clean },
+    ],
+  };
+  assert.equal(totalFindings(dirtyResult), 1);
+  assert.notEqual(totalFindings(dirtyResult), 0, 'a screen with a finding must not read as clean');
 });
 
 test('with no dist/ the walk stops before anything starts and says to build', async () => {
