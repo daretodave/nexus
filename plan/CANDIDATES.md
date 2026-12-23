@@ -7,195 +7,6 @@
 
 ## Pending
 
-### [promoted 2026-08-23 → phase 22] [score 8.8] Workspace-of-repos as a first-class adoption path
-- proposed: 2026-07-03
-- source signals: two sibling adopters independently converged
-  on the same topology — un-versioned workspace root,
-  org-per-project GitHub layout, `plan/` its own repo, sibling
-  product repos — which the kit only half-documents
-  (`playbooks/polyrepo.md` covers the plan split alone).
-- rationale: two real adoptions converging unprompted is the
-  strongest possible signal; every workspace adopter currently
-  re-improvises the root conventions.
-- proposed scope: `playbooks/workspace.md` (un-versioned-root
-  rule, org-per-project, what lives only at root, decision
-  matrix, ready-when checklist); `templates/workspace/` root
-  family (workspace CLAUDE.md + AGENTS.md mirror, scratch
-  README, repo-claude propagation template); a
-  topology-detection step in the adopt prompt with a
-  confirm-with-user stop; edits to `playbooks/polyrepo.md` +
-  `concepts/architecture.md` so single-repo -> polyrepo ->
-  workspace reads as one ladder.
-- estimated phases: 1-2
-- conflicts: extends polyrepo.md, never replaces it.
-
-### [promoted 2026-08-23 → phase 21] [score 8.6] prompts/ as canonical files + a five-line paste
-- proposed: 2026-07-03
-- source signals: the two ~60-line README paste-prompts are the
-  funnel's biggest wall; prompt fixes today mean "re-paste the
-  new blob".
-- rationale: `prompts/adopt.md` + `prompts/pitch.md` as
-  versioned, gate-linted files turn the paste into five lines
-  that self-clone (or one raw.githubusercontent fetch line),
-  client-agnostic by construction; every other doorway (npx,
-  plugin) later references the same canonical text.
-- proposed scope: `prompts/adopt.md`, `prompts/pitch.md`,
-  `prompts/README.md`; README TL;DR sections shrink ~120
-  lines; a verify leg keeping any README excerpt byte-synced
-  with prompts/; `skills/critique.md` dry-runs the new short
-  paste; agents.md notes prompts/ paths are public API.
-- estimated phases: 1
-- conflicts: pairs with the README conversion pass below —
-  promote together or sequence prompts/ first.
-
-### [promoted 2026-08-23 → phase 19] [score 9.0] Rewrite playbooks/new-project.md's step-4 copy-and-placeholder walkthrough as one verified sequence
-- proposed: 2026-07-06; re-evidenced 2026-07-10, 2026-07-13,
-  2026-07-21, 2026-07-23 (x2), 2026-07-24, 2026-07-26
-- source signals: this is the second critique cycle in a row to
-  land findings in the same step-4/7 block of
-  playbooks/new-project.md. The four findings that originally
-  motivated this candidate (sibling-clone copy paths,
-  `PHASE_CANDIDATES.md` never copied, CLAUDE.md never landed at
-  root, and their combined ordering) are now all fixed
-  individually (see `plan/CRITIQUE.md` Done log) — and critique
-  pass 3 (2026-07-10) immediately found six more in the identical
-  region: `templates/plan/phases/` also never lands in step 4's
-  copy array despite step 5 depending on it (HIGH — literal
-  placeholder tokens ship in phase 1's brief); the placeholder
-  grep scope still misses `./scripts` and `./.env.example` (MED,
-  confirmed unresolved `<PROJECT_LOWER>`/`<REPO_SLUG>` tokens);
-  the blanket `skills/` copy still contradicts the adopt-by-need
-  contract (MED); step 7 redundantly re-copies
-  `deploy-check.mjs` already placed by step 4's bulk copy (LOW);
-  step 6 edits a `package.json` that doesn't exist at that point
-  in the walk (LOW); the pnpm sed caveat has no worked example
-  (MED, see the sibling candidate below). Critique pass 4
-  (2026-07-13) sharpened the adopt-by-need prune finding still
-  further: the "Prune adopt-by-need files" fix only gives worked
-  removal steps for 4 of `templates/README.md`'s ~12 adopt-by-need
-  rows, leaving `skills/digest.md`, `skills/bootstrap.md`,
-  `scripts/refresh-critique-session.mjs`,
-  `scripts/check-secrets-liveness.mjs`, and
-  `scripts/stack-lifecycle.mjs` unconditionally landed with no
-  prompt to remove them for adopters who don't need them —
-  confirmed in a scratch repro. Third cycle in a row landing in
-  this same block. A fresh A-G AUDIT sweep (2026-07-21, not a
-  critique pass) found a fourth instance of the identical
-  grep-scope bug: the same one-liners also omit `./data`, so
-  `templates/data/README.md`'s `<PROJECT>`/`<PROJECT_PKG_PREFIX>`
-  tokens survive the sweep unresolved for GitHub-as-DB adopters —
-  fixed same-commit (`ced0304`), the third distinct scope gap
-  found this way after `./scripts` and `./.env.example`. The bug
-  class now reproduces from both signal A (audit) and signal B
-  (critique), always in the same one-liners. Since pass 4
-  (2026-07-22), four more instances landed in the identical
-  block, two per sub-mechanism the proposed scope already names:
-  the placeholder one-liner broke again twice more — bare
-  `sed -i` misparsed by stock macOS/BSD sed (2026-07-23, commit
-  `70c8b6c`) and an unguarded `./data` grep erroring loudly when
-  the directory is absent (2026-07-23, commit `fe46a28`) — and
-  the "Prune adopt-by-need files" sub-step missed two more of the
-  ~12 adopt-by-need rows exactly as this candidate's proposed
-  scope predicted: the `.claude/` Claude-Code-only bundle
-  (2026-07-24, commit `9d404ce`) and `scripts/bootstrap.mjs`, the
-  1009-line executor behind `/bootstrap` (2026-07-26, commit
-  `0f19039`). Both prune misses are the identical failure this
-  candidate already called out by name ("only gives worked
-  removal steps for 4 of ~12 adopt-by-need rows") — the fix
-  pattern is not finding new bug classes, it is re-confirming the
-  one this candidate proposes to close structurally.
-- rationale: tick-by-tick `/iterate` fixes keep patching this
-  block and it keeps re-breaking on the next fresh-eyes pass —
-  the strongest possible evidence that the block's *structure*
-  (copy array + placeholder sweep + prune, spread loosely across
-  steps 4-7) is the defect, not any single line in it. Signal B's
-  cluster pattern, now sextupled across six re-evidencing dates,
-  and no longer critique-only. Six ticks have each shipped a
-  correct, narrow fix for one row/directory/mechanism at a time
-  — none has shipped the structural rewrite that would stop the
-  next instance before it's found by hand.
-- proposed scope: rewrite playbooks/new-project.md's step 4 (copy)
-  and its placeholder-replace step so paths match the README's
-  recommended sibling-clone layout; add the missing
-  `templates/plan/phases/` copy line (and re-sweep placeholders
-  over it); widen the grep scope to every directory step 4
-  populates (`./scripts`, `./.env.example`, `./data`) once,
-  structurally, instead of patching one omitted directory per
-  sweep; add an explicit
-  adopt-by-need prune sub-step right after the bulk copy that
-  covers all ~12 of `templates/README.md`'s adopt-by-need rows,
-  not just the 6 already worked one at a time (Surface/
-  Structured-data/UGC-gated/`.claude/`/`scripts/bootstrap.mjs`);
-  fold step 7's now-redundant deploy-check.mjs copy
-  into step 4's bulk copy and reword step 7 to "wire the file
-  already present"; clarify step 6 describes the target shape for
-  phase 1's brief to produce, not something to run against an
-  empty repo. Carries all current CRITIQUE rows in this cluster to
-  Done in the same commit (leaves the pnpm/settings.json row to
-  the sibling candidate below, and the two single-instance LOW
-  rows — step 2's bearings.md placeholder mismatch,
-  `<PROJECT_PKG_PREFIX>`'s worked example — as plain `/iterate`
-  ticks; they don't share this cluster's root cause).
-- estimated phases: 1
-- conflicts: none — tightens an existing playbook, no template
-  API change.
-
-### [promoted 2026-08-23 → phase 20] [score 8.5] Cloud march ticks must not dispatch background/async agents
-- proposed: 2026-07-17 (digest); re-evidenced 2026-08-02
-  (expand pass 6)
-- source signals: the 2026-07-17 03:04 UTC cloud tick (run
-  `29551508864`) reached `/iterate`'s audit-refresh step, found
-  `plan/AUDIT.md` >24h stale, and launched an async background
-  subagent to run the A-G sweep instead of running it inline.
-  The log shows it explicitly deciding to "wait for the audit
-  agent to finish," then the GitHub Actions job's own
-  `terminal_reason` flips to `completed` ~4 seconds later — no
-  commit, no verify run, no trace of the subagent's output ever
-  landing. The very next tick (07-17 08:45, run `29567537795`)
-  hit the identical stale-audit branch but ran the sweep inline
-  and shipped cleanly in ~6 minutes (commit `4ca0c36`), proving
-  the sweep itself isn't the bottleneck — the async dispatch
-  pattern is. 1 of 4 ticks in that 26h window was silently lost
-  this way (full pulse in `plan/DIGEST.md` 2026-07-17). Signal E
-  (platform drift), 2026-08-02: Claude Code's own Agent tool
-  description, current as of this pass (confirmed both via the
-  in-session tool schema and `code.claude.com/docs/en/whats-new`
-  Week 27, June 29 - July 3 2026: "subagents run in the
-  background by default so Claude keeps working while they
-  run"), now states "Agents run in the background by default...
-  Pass run_in_background: false to run an agent in the
-  foreground." That changed the failure mode this candidate was
-  written against: the original evidence was one tick explicitly
-  requesting background mode, but the platform default has since
-  flipped, so *any* `Agent(...)` call in a cloud tick that omits
-  `run_in_background` now backgrounds itself — not just calls
-  that opt in.
-- rationale: a GitHub Actions job is a single-shot process —
-  once the step (and the job) exits there is nothing left
-  running to deliver a background agent's completion
-  notification, so dispatching `Agent(..., run_in_background:
-  true)`-style work inside a cloud march tick is a guaranteed
-  no-op, not a performance win. `templates/.github/workflows/march.yml`
-  runs the identical one-shot pattern, so every adopter's cloud
-  loop carries the same latent trap. With backgrounding now the
-  platform default rather than an opt-in, the omission case (no
-  `run_in_background` param at all) is at least as likely to
-  bite an unattended cloud tick as the explicit-`true` case this
-  candidate was originally scored against — raising both
-  likelihood and adopter-facing severity.
-- proposed scope: add an explicit "cloud ticks run
-  synchronously — every Agent call must pass
-  `run_in_background: false` explicitly; the platform default is
-  background as of mid-2026, so omitting the param is itself a
-  background dispatch" line to the cloud-mode prompt block in
-  `.github/workflows/march.yml` and its `templates/` mirror,
-  plus a matching failure-mode entry in `.github/CLOUD_LOOP.md`
-  ("a tick logs launching a background/async audit agent then
-  exits clean with no commit" -> this root cause) and a note on
-  `skills/iterate.md`'s audit-delegation step.
-- estimated phases: 1 (doc/prompt-only, no template API change)
-- conflicts: none.
-
 ### [ ] [score 4.8] heartbeat's cadence check counts a quota-gate-skipped tick as a successful run, so a stuck gate stays invisible
 - proposed: 2026-11-05 (digest)
 - kind: guard
@@ -256,39 +67,6 @@
   (the staleness fix already shipped) and the pending "[score
   7.0] heartbeat's wedged-run canceller" row above (different
   step, different failure shape).
-
-### [ ] [score 5.5] A close's claimed file-and-test per A-ID is never written anywhere the gate can check it
-- proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
-- source signals: concepts/loop-honesty.md's Build row: the
-  builder's "Return" summary — "each A-ID with the file and
-  test that meets it" — is taken at its word, checked only
-  by the same lead's own diff re-read; that summary is prose
-  in a chat reply, never committed anywhere a script could
-  later check it. The Close row's `says:` cell is the one
-  piece of the same claim that is committed, and it is
-  checked for presence only: `scripts/plan/pending.mjs:76`,
-  `if (meta.close && !meta.says) throw ...` — non-empty is
-  the whole rule. Neither cell can be checked today because
-  there is nothing durable to check.
-- rationale: a full truth check needs a second reader (the
-  doc's own stated limit), but a narrower, mechanical check
-  is real once the claim is written down: whether a named
-  file actually exists and was touched by the close's own
-  commit range. 75.2's mirror-not-closed rule is the same
-  shape — matching a textual claim against the diff, not
-  judging intent.
-- proposed scope: an optional `tests:` field on
-  `plan/pending/<id>.md` (`A<n>: <file>#<test name>`, one
-  per closed A-ID), parsed by `scripts/plan/pending.mjs`
-  alongside `says:`; the `chunks` leg
-  (`scripts/plan-check.mjs`) fails loud when a listed file
-  doesn't exist, doesn't contain the named test, or wasn't
-  touched in the close's `commits:` range. `next/land.md` §2
-  gains the one-line instruction to fill it from the
-  builder's own Return summary, so the claim finally has
-  somewhere to live.
-- estimated chunks: 1
-- conflicts: none.
 
 ### [ ] [score 5.5] `spec-close` fired at the chunk commit, not the spec's last chunk — issue #133 stuck open though spec 76 shipped hours ago
 - proposed: 2026-11-25 (digest)
@@ -638,32 +416,39 @@
 
 ## Promoted
 
-### [promoted 2026-12-16 → spec 90] [score 6.0] Fanning a build out to more parallel agents helps less than isolating each one and verifying its own work
-- proposed: 2026-11-30 (research)
-- source signals: field (2026-11-30): A benchmark of asynchronous coding-agent setups found gains came from giving each agent its own isolated workspace plus a verification step, not from simply running more agents side by side.
-- rationale: This kit already offers worktree isolation for agent dispatch and a gate before every commit; independent benchmarking suggests the isolation-plus-verify pair is the lever worth tuning, ahead of raising agent count when sizing a delegated build.
-- proposed scope: whether guidance on sizing a delegated build (a builder, a workflow fan-out) should favor per-task isolation and a verify step over adding more concurrent agents
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-11-30
-- promoted: 2026-12-16, auto (expand pass 48), veto #204
-
-(moves to the build plan via /oversight)
-
-### [promoted 2026-12-16 → spec 89] [score 6.0] Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones
-- proposed: 2026-11-27 (research)
-- source signals: field (2026-11-27): Practitioner guides on running coding agents in a loop converge on the same shape: bound the loop to a small, reversible unit of work with a clear definition of done and a check the loop itself trust…
-- rationale: A second, independent line of field guidance for the same shape this kit already uses (one chunk per tick, a hard gate before every commit) — worth a candidate so the tick-length and single-chunk bound are stated as a deliberate design choice, not just the current default, and checked against drift over very long ticks.
-- proposed scope: whether march's own per-tick scope (one chunk, budget-bounded, gate before commit) should be named explicitly as the drift-bound, and whether a stall or runaway tick needs its own named stop condition beyond the existing budget check
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-11-27
-- re-evidence:
-  - 2026-12-06 · field · +0 · Mid-2026 guidance on running coding agents unattended converges on treating the loop itself as the production unit: a trigger, a topology, a verifier, and explicit stop rules, with prompt phrasing no…
-  - 2026-12-12 · field · +0 · a mid-2026 static-analysis survey found infinite-loop defects across many agent projects, traced to loops that kept calling models or tools with no stopping condition, reinforcing that an explicit st…
-- promoted: 2026-12-16, auto (expand pass 47), veto #202
-
-(moves to the build plan via /oversight)
+### [promoted 2026-12-23 → spec 102] [score 5.5] A close's claimed file-and-test per A-ID is never written anywhere the gate can check it
+- proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
+- source signals: concepts/loop-honesty.md's Build row: the
+  builder's "Return" summary — "each A-ID with the file and
+  test that meets it" — is taken at its word, checked only
+  by the same lead's own diff re-read; that summary is prose
+  in a chat reply, never committed anywhere a script could
+  later check it. The Close row's `says:` cell is the one
+  piece of the same claim that is committed, and it is
+  checked for presence only: `scripts/plan/pending.mjs:76`,
+  `if (meta.close && !meta.says) throw ...` — non-empty is
+  the whole rule. Neither cell can be checked today because
+  there is nothing durable to check.
+- rationale: a full truth check needs a second reader (the
+  doc's own stated limit), but a narrower, mechanical check
+  is real once the claim is written down: whether a named
+  file actually exists and was touched by the close's own
+  commit range. 75.2's mirror-not-closed rule is the same
+  shape — matching a textual claim against the diff, not
+  judging intent.
+- proposed scope: an optional `tests:` field on
+  `plan/pending/<id>.md` (`A<n>: <file>#<test name>`, one
+  per closed A-ID), parsed by `scripts/plan/pending.mjs`
+  alongside `says:`; the `chunks` leg
+  (`scripts/plan-check.mjs`) fails loud when a listed file
+  doesn't exist, doesn't contain the named test, or wasn't
+  touched in the close's `commits:` range. `next/land.md` §2
+  gains the one-line instruction to fill it from the
+  builder's own Return summary, so the claim finally has
+  somewhere to live.
+- estimated chunks: 1
+- conflicts: none.
+- promoted: 2026-12-23, by the owner in /oversight (absorbed by spec 102)
 
 ### [promoted 2026-12-15 → spec 88] [score 7.0] playbooks/new-project.md's step 2-4 copy/prune block keeps drifting after its phase-19 rewrite
 - proposed: 2026-12-11 (expand)
@@ -2479,3 +2264,30 @@
   already shipped to `templates/` but still blocked applying to
   nexus's own workflows per `[user-issue #40]`) rather than
   overlapping it.
+
+### [vetoed 2026-12-23 (#202)] [score 6.0] Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones
+- proposed: 2026-11-27 (research)
+- source signals: field (2026-11-27): Practitioner guides on running coding agents in a loop converge on the same shape: bound the loop to a small, reversible unit of work with a clear definition of done and a check the loop itself trust…
+- rationale: A second, independent line of field guidance for the same shape this kit already uses (one chunk per tick, a hard gate before every commit) — worth a candidate so the tick-length and single-chunk bound are stated as a deliberate design choice, not just the current default, and checked against drift over very long ticks.
+- proposed scope: whether march's own per-tick scope (one chunk, budget-bounded, gate before commit) should be named explicitly as the drift-bound, and whether a stall or runaway tick needs its own named stop condition beyond the existing budget check
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-11-27
+- re-evidence:
+  - 2026-12-06 · field · +0 · Mid-2026 guidance on running coding agents unattended converges on treating the loop itself as the production unit: a trigger, a topology, a verifier, and explicit stop rules, with prompt phrasing no…
+  - 2026-12-12 · field · +0 · a mid-2026 static-analysis survey found infinite-loop defects across many agent projects, traced to loops that kept calling models or tools with no stopping condition, reinforcing that an explicit st…
+- promoted: 2026-12-16, auto (expand pass 47), veto #202
+
+(moves to the build plan via /oversight)
+
+### [vetoed 2026-12-23 (#204)] [score 6.0] Fanning a build out to more parallel agents helps less than isolating each one and verifying its own work
+- proposed: 2026-11-30 (research)
+- source signals: field (2026-11-30): A benchmark of asynchronous coding-agent setups found gains came from giving each agent its own isolated workspace plus a verification step, not from simply running more agents side by side.
+- rationale: This kit already offers worktree isolation for agent dispatch and a gate before every commit; independent benchmarking suggests the isolation-plus-verify pair is the lever worth tuning, ahead of raising agent count when sizing a delegated build.
+- proposed scope: whether guidance on sizing a delegated build (a builder, a workflow fan-out) should favor per-task isolation and a verify step over adding more concurrent agents
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-11-30
+- promoted: 2026-12-16, auto (expand pass 48), veto #204
+
+(moves to the build plan via /oversight)

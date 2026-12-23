@@ -1,0 +1,61 @@
+# 92 — The UI walk sees what a person sees
+
+> The walk that guards the GUI fails on clipped, vanished and
+> overlapping content, so a broken phone screen cannot read as
+> clean.
+
+## Why
+
+On 2026-12-23 the walk finished with 0 findings on
+`cloud-token`, while the pictures from the same session's walks
+showed the opposite. On a 390 px screen the Plan had no chunk
+list at all, Oversight and Vault ran off the right edge, and on
+a desktop the Vault cut secret names to "VERCEL_...".
+
+`overflowOf()` in `packages/cli/scripts/walk.mjs` measures the
+page's own sideways scroll. A panel that hides its overflow
+never scrolls the page, so the walk cannot see it.
+
+## Design
+
+- Per screen, in the page: controls and text lying partly
+  outside every scrollable ancestor; text cut by an ellipsis
+  with no way to read the rest; a landmark present at one
+  viewport and gone at the other; two text boxes that overlap.
+- Each finding names the element, the screen, the viewport and
+  the pixels, and its picture is cropped to the spot with a box
+  drawn on it.
+- Intended cuts are declared in the markup with one attribute
+  that carries a reason. The walk lists them, so the list cannot
+  grow unseen.
+- Three widths: 390, 768 and 1280.
+- `cli-ci` runs a short walk (one scenario, every route) and
+  goes red on a finding. The full walk stays the loop's.
+- **Smallest slice worth shipping:** the clipped-content check
+  on two widths, with a fixture page that must fail it.
+- **What it will not do.** No pixel-diff against stored
+  screenshots. No judgement of taste; that stays with critique.
+
+## Acceptance
+
+- **A1** A fixture with a grid wider than its hidden-overflow
+  parent is a finding; the same grid in a scrolling parent is
+  not.
+- **A2** A list drawn at 1280 px and missing at 390 px is a
+  finding that names the list.
+- **A3** Text cut by an ellipsis is a finding unless it is
+  declared or its full text is one tap away.
+- **A4** `cli-ci` fails a pull request that introduces any of
+  these on the short walk.
+- **A5** Every declared exception is printed with its reason at
+  the end of a walk.
+
+## Open questions
+
+- How long the short walk may take in `cli-ci` before it is cut
+  to fewer routes.
+
+## Chunks
+Measure: 5 open · 0 closed · next A6
+
+Not chunked yet.

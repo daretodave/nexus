@@ -25,20 +25,38 @@ needs are done):
 line goes; each line is a lock that times out, so it carries
 `since:`, `until:` and `max_age:`):
 
-- 89 · auto-promoted, veto until 2026-12-18 (#202) · max_age: 2d · fallback: release
-- 90 · auto-promoted, veto until 2026-12-18 (#204) · max_age: 2d · fallback: release
+- **73.1** · needs the owner at a terminal: `/doctor prompt-audit` is typed by a person, no cloud tick can run it · since: 2026-12-23 · until: the owner runs it on this repo · max_age: 14d
 
 ## Specs
 
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 89 | Short loops with an explicit stop condition and a trustworthy check outperform long autonomous ones | [89-short-loop-stop-condition.md](89-short-loop-stop-condition.md) | planned | Not chunked yet. |
-| 90 | Per-task isolation and a verify step, not agent count, already drive the kit's delegated-build sizing | [90-isolate-verify-over-fanout.md](90-isolate-verify-over-fanout.md) | planned | Not chunked yet. |
+| 91 | When the loop stops, it says why and what to do | [91-alarm-names-the-cause.md](91-alarm-names-the-cause.md) | planned · priority 1 | Not chunked yet. |
+| 92 | The UI walk sees what a person sees | [92-walk-sees-what-people-see.md](92-walk-sees-what-people-see.md) | planned · priority 1 | Not chunked yet. |
+| 93 | Pause all really pauses, and resumes | [93-pause-all-works.md](93-pause-all-works.md) | planned · priority 2 | Not chunked yet. |
+| 94 | A waiting question reaches you | [94-questions-reach-you.md](94-questions-reach-you.md) | planned · priority 2 | Not chunked yet. |
+| 95 | While you were away | [95-while-you-were-away.md](95-while-you-were-away.md) | planned · priority 3 | Not chunked yet. |
+| 96 | Read what an agent changed, where it changed it | [96-read-the-diff.md](96-read-the-diff.md) | planned | Not chunked yet. |
+| 97 | Undo a chunk | [97-undo-a-chunk.md](97-undo-a-chunk.md) | planned | Not chunked yet. |
+| 98 | Answer the loop from your phone | [98-answer-by-phone.md](98-answer-by-phone.md) | planned | Not chunked yet. |
+| 101 | A second reader signs every chunk | [101-second-reader.md](101-second-reader.md) | planned | Not chunked yet. |
+| 102 | Every finished chunk carries its proof | [102-proof-of-done.md](102-proof-of-done.md) | planned | Not chunked yet. |
+| 105 | Your computer takes over when the cloud stops | [105-local-takes-over.md](105-local-takes-over.md) | planned | Not chunked yet. |
+| 103 | Before and after, on every change you can see | [103-before-and-after.md](103-before-and-after.md) | planned | Not chunked yet. |
+| 109 | See tonight before it happens | [109-tonight-forecast.md](109-tonight-forecast.md) | planned | Not chunked yet. |
+| 100 | Every repo in one window | [100-any-repo-one-window.md](100-any-repo-one-window.md) | planned | Not chunked yet. |
+| 104 | Shape a spec into chunks on the board | [104-chunk-in-the-page.md](104-chunk-in-the-page.md) | planned | Not chunked yet. |
+| 107 | Talk your idea into a spec | [107-spec-from-a-talk.md](107-spec-from-a-talk.md) | planned | Not chunked yet. |
+| 106 | Your first chunk in ten minutes | [106-first-chunk-tonight.md](106-first-chunk-tonight.md) | planned | Not chunked yet. |
+| 108 | Jump anywhere, do anything, from the keyboard | [108-jump-anywhere.md](108-jump-anywhere.md) | planned | Not chunked yet. |
+| 110 | Bring another agent | [110-any-agent-builds.md](110-any-agent-builds.md) | planned | Not chunked yet. |
+| 111 | Share a build as a film | [111-share-a-build.md](111-share-a-build.md) | planned | Not chunked yet. |
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
 are archived; 20 and 32 were the two left blocked when the
-plan moved to chunks on 2026-10-20). The next new spec is 91.
+plan moved to chunks on 2026-10-20). The next new spec is 112;
+99 is the footgun ladder's and is never handed out.
 New specs arrive through `/plot`, `/messy`, or `/oversight`
 promoting a [`CANDIDATES.md`](CANDIDATES.md)
 entry. A row whose Status reads `planned · priority N` is
