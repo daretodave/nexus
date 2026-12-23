@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-18
-> Pass count: 55
+> Last pass: 2026-12-23
+> Pass count: 56
 
 ## Pending
 
@@ -122,6 +122,39 @@
   line-edit for `plan/README.md`'s roadmap row, matching the
   style of the surrounding steps.
 - source: dry-run
+
+### [ ] [LOW] README.md:95 — door 2's "detail below" pointer sits three sections ahead of the TL;DR it points to
+- category: ordering
+- observation: door 2 ("Any other agent? Give it this prompt.")
+  says "Full instructions: `prompts/adopt.md`; detail below" —
+  but `## TL;DR — clone + delegate the adoption` (line 236) sits
+  after three unrelated sections (`## How it works`, `## What
+  you get`, `## The intervention spectrum`). A stranger
+  following door 2's own pointer crosses architecture content
+  they didn't ask for before reaching the steps the pointer
+  promised.
+- evidence: README.md:95 (the "detail below" link) vs.
+  README.md:236 (`## TL;DR — clone + delegate the adoption`);
+  `grep -n "^## " README.md` shows the three sections between.
+- suggested fix: move the TL;DR section to sit directly after
+  door 2, or add a one-line forward note at door 2 naming what
+  comes between ("skip ahead" anchor).
+- source: dry-run
+
+### [ ] [LOW] / @ desktop (fleet-to-tug) — Fleet session tiles show unlabeled iconography the onboarding wizard never introduces
+- category: ui-comprehension
+- observation: the post-onboarding Fleet dashboard's session
+  tiles show unlabeled shorthand ("12.4 · owner", "↑2 ↓0", a
+  colored dot, "no PR") with no legend or tooltip, and the
+  onboarding wizard a stranger just walked through never
+  introduces this vocabulary before landing them here.
+- evidence: fleet-to-tug--desktop--fleet.png,
+  fleet-to-tug--mobile--fleet.png, walk-51349641715.
+- suggested fix: add a one-time legend/tooltip on first Fleet
+  view (`packages/cli/src/screens/fleet/SessionTile.jsx`), or
+  fold a line into onboarding's "Launch" step
+  (`packages/cli/src/screens/onboarding/Welcome.jsx`).
+- source: walk
 
 ## Done
 
