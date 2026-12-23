@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ROUTES, VIEWPORTS, DEFAULT_SCENARIOS, parseArgs, stagedRoutes, stagedFor, isStaged, classifyResponse, isRealFailure,
   keepConsole, consoleLine, redact, shortUrl, overflowOf, nameOf, unnamedOf, noAltOf, pngName, screenUrl, finalPath,
-  clippedOf, findingCount, stamp, walk,
+  clippedOf, findingCount, stamp, walk, seenFrom,
 } from '../scripts/walk.mjs';
 import { startDemo } from '../server/demo.mjs';
 import { scenarioNames } from '../server/demo/scenarios.mjs';
@@ -209,6 +209,29 @@ test('a control cut off where no scroll reaches it is a finding; one in full vie
   assert.deepEqual(clippedOf(rows), ['button.btn "Add value"', 'a.spec "09 Roster import"']);
   const clean = { console: [], pageErrors: [], failed: [], overflowPx: 0, unnamed: [], noAlt: [] };
   assert.equal(findingCount({ ...clean, clipped: clippedOf(rows) }), 2);
+});
+
+test('seenFrom (A1): a grid wider than its hidden-overflow parent is clipped; the same grid in a scrolling parent is not', () => {
+  // A grid 600px wide, flush against the left edge of a 1280px viewport.
+  const grid = { left: 0, right: 600, width: 600 };
+  // Its immediate parent hides overflow and is only 300px of client width: the grid cannot be reached by any scroll.
+  const hiddenParent = [{ overflowX: 'hidden', clientWidth: 300, scrollWidth: 600, left: 0, right: 300 }];
+  const seenHidden = seenFrom(grid, hiddenParent, 1280);
+  assert.ok(seenHidden < 0.6, `expected the clipped grid to be a finding, got seen=${seenHidden}`);
+  // Same grid, same parent width, but the parent scrolls sideways: a person can reach the rest, so it is not cut.
+  const scrollingParent = [{ overflowX: 'auto', clientWidth: 300, scrollWidth: 600, left: 0, right: 300 }];
+  assert.equal(seenFrom(grid, scrollingParent, 1280), 1);
+  // A parent that merely clips but is too narrow to count as a real scroll surface (<=80px) still clips.
+  const narrowScrollish = [{ overflowX: 'scroll', clientWidth: 60, scrollWidth: 600, left: 0, right: 60 }];
+  assert.ok(seenFrom(grid, narrowScrollish, 1280) < 0.6);
+  // A grid fully inside a visible-overflow parent and the viewport is not clipped at all.
+  assert.equal(seenFrom(grid, [{ overflowX: 'visible', clientWidth: 1280, scrollWidth: 1280, left: 0, right: 1280 }], 1280), 1);
+  // Feeding content rows (not just controls) through clippedOf shows the same finding path is shared.
+  const rows = [
+    { what: 'div.pb-list', text: 'All chunks', seen: seenHidden },
+    { what: 'ul.panel', text: '', seen: 1 },
+  ];
+  assert.deepEqual(clippedOf(rows), ['div.pb-list "All chunks"']);
 });
 
 test('one PNG per screen, named by scenario, viewport and route; findings counted per screen', () => {

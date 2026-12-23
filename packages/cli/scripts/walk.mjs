@@ -8,7 +8,8 @@
 // Each screen gets a fresh browser context. The walk waits for load, document.fonts.ready and a settle time,
 // then records the final path, console errors, page errors, failed requests and 5xx, any 4xx on an endpoint the
 // scenario stages (an endpoint the demo does not stage answers 404 by design, and is allow-listed), horizontal
-// overflow, controls cut off where no scroll reaches them, buttons and links with no name, images with no alt, and one PNG.
+// overflow, controls and content cut off where no scroll reaches them, buttons and links with no name, images with
+// no alt, and one PNG.
 //
 // It writes <out>/walk.json and the PNGs (default out: .scratch/walk/<iso>/ at the repo root, gitignored).
 // Exit 0 with findings in the JSON; 1 when the UI is not built or the demo fails; 2 on a bad flag or no Chrome.
@@ -247,9 +248,32 @@ export function finalPath(u) {
 }
 
 /**
- * The controls a person cannot reach: cut off by the screen's edge or by an ancestor that hides its overflow, so no
- * scroll brings them back. The page's own scroll width never shows this (the clipping ancestor swallows it). `seen` is
- * the share of the control's width left visible; under 0.6 is a finding.
+ * The share of an element's own width still visible, given its rect and the chain of overflow-clipping ancestors
+ * above it (innermost first). A hidden-overflow ancestor narrows the visible band to its own box; a sideways-
+ * scrolling one (overflow-x auto/scroll, wide enough to matter, and actually scrollable) stops the walk instead,
+ * since a person can scroll there. Pure and DOM-free, so the clipping rule itself can be unit-tested with plain
+ * fixture data (a rect plus a list of `{ overflowX, clientWidth, scrollWidth, left, right }` ancestors) rather than
+ * only inside a real browser.
+ *
+ * `domFacts()` below needs the identical math but cannot call this export: Playwright's `page.evaluate()` serialises
+ * a function to its source text alone and runs it in the page's own JS realm, with no access to this module's scope.
+ * Its nested `seenOf()` therefore mirrors this function inline on purpose; a change here must be mirrored there too.
+ */
+export function seenFrom(rect, ancestors, viewportWidth) {
+  if (rect.width < 2 || rect.height < 2) return 1; // drawn for assistive tech only
+  let [left, right] = [Math.max(rect.left, 0), Math.min(rect.right, viewportWidth)];
+  for (const p of ancestors || []) {
+    if ((p.overflowX === 'auto' || p.overflowX === 'scroll') && p.clientWidth > 80 && p.scrollWidth > p.clientWidth) return 1;
+    if (p.overflowX !== 'visible') { left = Math.max(left, p.left); right = Math.min(right, p.right); }
+  }
+  return Math.max(0, right - left) / rect.width;
+}
+
+/**
+ * The controls and content elements a person cannot reach: cut off by the screen's edge or by an ancestor that hides
+ * its overflow, so no scroll brings them back. The page's own scroll width never shows this (the clipping ancestor
+ * swallows it). `seen` is the share of the element's width left visible; under 0.6 is a finding. Generic over what
+ * kind of row it is fed — a button, a link, or a grid/list/panel wider than its hidden-overflow parent.
  */
 export function clippedOf(rows) {
   const out = [];
@@ -280,8 +304,10 @@ function domFacts() {
     return s;
   };
   const textOf = (ids) => (ids || '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent || '').join(' ');
-  // The share of a control's width that can be seen: what is left after the window and each clipping ancestor. An
-  // ancestor that scrolls sideways can bring it back, so the measure stops there.
+  // The share of an element's width that can be seen: what is left after the window and each clipping ancestor. An
+  // ancestor that scrolls sideways can bring it back, so the measure stops there. Generic over any element — a
+  // control or a content container — which is what lets the same walk below check both. Mirrors the exported
+  // `seenFrom()` (see its doc comment for why this copy has to stay inline rather than calling that export).
   const seenOf = (el) => {
     const b = el.getBoundingClientRect();
     if (b.width < 2 || b.height < 2) return 1; // drawn for assistive tech only
@@ -304,12 +330,22 @@ function domFacts() {
     imgAlt: [...el.querySelectorAll('img[alt]')].map((i) => i.getAttribute('alt')).join(' '),
     svgTitle: [...el.querySelectorAll('svg title')].map((t) => t.textContent).join(' '),
   }));
+  // Content containers (A1): a grid/list/table/region can be clipped by a hidden-overflow ancestor with nothing
+  // interactive inside it to catch it, as `controls` above would. Scoped to elements the app already marks as a
+  // distinct content block (ARIA list/grid/table/region, or the plain list/table tags), not every div and span —
+  // querying the whole tree would flood findings with nothing wrong.
+  const content = [...document.querySelectorAll('[role="list"], [role="grid"], [role="table"], [role="region"], table, ul, ol')].map((el) => ({
+    what: what(el),
+    hidden: hiddenOf(el),
+    seen: seenOf(el),
+    ariaLabel: el.getAttribute('aria-label') || '',
+  }));
   const images = [...document.querySelectorAll('img')].map((el) => ({
     what: what(el), hidden: hiddenOf(el), alt: el.getAttribute('alt'), src: el.currentSrc || el.getAttribute('src') || '',
     ariaHidden: el.getAttribute('aria-hidden') === 'true', role: el.getAttribute('role') || '',
   }));
   const doc = document.documentElement;
-  return { controls, images, scrollWidth: Math.max(doc.scrollWidth, document.body ? document.body.scrollWidth : 0), clientWidth: doc.clientWidth };
+  return { controls, content, images, scrollWidth: Math.max(doc.scrollWidth, document.body ? document.body.scrollWidth : 0), clientWidth: doc.clientWidth };
 }
 
 /** Open one screen in a fresh context and write down what it shows. */
@@ -359,7 +395,9 @@ async function walkScreen(browser, demo, { scenario, route, viewport, a, staged 
       scenario, route, viewport, path: final,
       console: cap(consoleLines), pageErrors: cap(pageErrors), failed: cap(failed),
       overflowPx: overflowOf(facts), unnamed: unnamedOf(facts.controls), noAlt: noAltOf(facts.images, token),
-      clipped: clippedOf(facts.controls), png,
+      // One call, one CAP: a screen busy with clipped content doesn't get a separate budget of findings for
+      // controls and another for content, it shares the same 20-line cap and dedup.
+      clipped: clippedOf([...facts.controls, ...facts.content]), png,
     };
   } finally {
     open = false;
