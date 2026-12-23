@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
 > Last pass: 2026-12-23
-> Pass count: 57
+> Pass count: 58
 
 ## Pending
 
@@ -222,6 +222,60 @@
   (`packages/cli/src/screens/CloudLoop.jsx`), or remove the
   redundant one.
 - source: walk
+
+### [ ] [MED] prompts/adopt.md:31-33 — the greenfield/brownfield test leads with an unquantified "low" commit count instead of its own stronger criterion
+- category: instruction-drift
+- observation: the routing test reads "greenfield
+  (new-project.md) if `git log --oneline | wc -l` is low and
+  the tree has no app code yet" — "low" is never quantified
+  anywhere in the repo (no threshold in playbooks, prompts, or
+  README). The second clause, "no app code yet," is the
+  actual discriminator and matches how README's own picker
+  table states the same choice ("A `spec.md` and an empty (or
+  near-empty) repo" vs "An existing repo with code, history,
+  conventions"), but it's written as a secondary clause after
+  the vague commit-count check, so a delegated agent hits the
+  unquantified test first and has nothing to compare it against.
+- evidence: prompts/adopt.md:31-33 vs README.md:368-369's
+  "empty (or near-empty) repo" / "existing repo with code,
+  history, conventions" phrasing for the same fork.
+- suggested fix: lead with the app-code test in adopt.md's
+  wording (matching README's phrasing) and drop the commit-count
+  clause, or give it a concrete number if it's meant to stay.
+- source: dry-run
+
+### [ ] [MED] playbooks/new-project.md:216-220 — `.owner` is created in §2, two sections before §3 adds it to `.gitignore`
+- category: ordering
+- observation: §2 "Remote + mode" has the adopter run `touch
+  .owner` at line 220, with only a parenthetical note at line
+  216 that ".owner and .nexus/ go in .gitignore (step 3 writes
+  it)" — the gitignore entry itself isn't written until §3
+  "Git plumbing" (lines 294-335). Between those two steps,
+  `.owner` sits untracked and ungitignored; a stray `git add
+  -A`/`git add .` in that window would stage the file
+  `agents.md`'s own hard rule says must never be committed.
+- evidence: playbooks/new-project.md:216 ("step 3 writes it"),
+  :220 (`touch .owner`), :294-335 (the `.gitignore` write).
+- suggested fix: write the `.owner`/`.nexus/` `.gitignore`
+  entry inline in §2 at the point `.owner` is created, instead
+  of deferring it to §3.
+- source: dry-run
+
+### [ ] [LOW] prompts/adopt.md:41-46 — reading-list item 4a forward-references a condition defined later in the same document
+- category: ordering
+- observation: numbered list item "4a" tells the reader to act
+  on "the topology check under 'Then:' below (in this same
+  prompt)" — a condition defined further down the document than
+  the list item that depends on it. The "(in this same prompt)"
+  aside flags the jump but doesn't remove it: a first-time reader
+  following the list top-to-bottom must jump ahead to find the
+  check, then back to resume the list.
+- evidence: prompts/adopt.md:41-46.
+- suggested fix: move the topology-check definition above the
+  numbered reading list, or fold 4a's instruction into the
+  "Then:" section itself rather than numbering it as a separate
+  reading-order step.
+- source: dry-run
 
 ## Done
 
