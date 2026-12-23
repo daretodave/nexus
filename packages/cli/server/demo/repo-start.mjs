@@ -8,6 +8,7 @@
 import { guideFor, manualFor, OWNER_RE, NAME_RE } from '../repo-start.mjs';
 import { checkToken, SECRET_NAME } from '../../shared/oauth-token.mjs';
 import { cronNext, describeCrons, scheduleRequest } from '../cloud.mjs';
+import { tonightStart } from '../../shared/times.mjs';
 
 const PERSON = { name: 'Ada Park', email: 'ada@example.com' };
 const LOGIN = 'ada-park';
@@ -16,10 +17,12 @@ const FOLDER = 'lantern';
 const TAKEN = new Set(['ada-park/lantern-old', 'lantern-labs/lantern']);
 const NIGHT = '30 1-6 * * *';
 
-/** Where each scenario starts. */
+/** Where each scenario starts. `cause: true` (91.3, A4) stages one open `loop:cause` issue (cloudNow() below) so
+ * the Cloud loop screen's banner has something to show -- the only scenario that needs it. */
 const STARTS = {
   'plain-folder': { step: 'none', remote: null, workflow: false, secret: false },
   'cloud-token': { step: 'github', remote: { owner: LOGIN, name: FOLDER }, workflow: true, secret: false },
+  'cloud-blocked': { step: 'github', remote: { owner: LOGIN, name: FOLDER }, workflow: true, secret: true, cause: true },
 };
 
 const sleep = (clock, ms) => (clock.kind === 'manual' ? Promise.resolve() : new Promise((r) => setTimeout(r, ms / (clock.speed || 1))));
@@ -149,6 +152,38 @@ export function createRepoStage(name, { clock }) {
     };
   }
 
+  /** The one open cause issue this stage stages (91.3, A4): cause.mjs's own "sign-in expired" sentence and action,
+   * a believable quote, and a "since" a few hours ago in script time -- only for a scenario whose STARTS entry
+   * carries `cause: true`. */
+  function causeFixture() {
+    if (!st.cause) return null;
+    return {
+      key: 'sign-in-expired', name: 'sign-in expired',
+      sentence: 'Claude Code\'s sign-in token no longer works: it has expired or been revoked.',
+      action: 'Mint a fresh token (`claude setup-token`) and set it as the `CLAUDE_CODE_OAUTH_TOKEN` repo secret.',
+      quote: 'authentication_error: Access token has expired',
+      since: new Date(clock.now() - 3 * 3600000).toISOString(),
+      count: 2, number: 1, url: null,
+    };
+  }
+
+  /** GET /api/cloud in gh.cloudLoop()'s own shape. Same place gating as the other cloud routes: not on GitHub yet
+   * answers like repoPlace() would (409), no workflow answers 404 -- the live shapes the screens already draw an
+   * empty state for. */
+  function cloudNow() {
+    if (st.step !== 'github') return answer(409, { error: 'This folder is not on GitHub yet: put it there first (Cloud setup, step 0).', place: place() });
+    if (!st.workflow) return answer(404, { error: 'no loop workflow in this repo' });
+    return answer(200, {
+      ok: true,
+      live: true,
+      workflow: { id: 1, name: 'march', path: '.github/workflows/march.yml', enabled: true, state: 'active' },
+      paused: false,
+      running: false,
+      tonight: { since: tonightStart(new Date(clock.now())).toISOString(), prs: 0 },
+      cause: causeFixture(),
+    });
+  }
+
   /** A fake run: queued, then running, then green, over about 6 s of wall time from its start. */
   function runRows() {
     const now = clock.now();
@@ -179,6 +214,7 @@ export function createRepoStage(name, { clock }) {
     switch (route) {
       case 'GET /api/actions': return answer(200, actions());
       case 'GET /api/runs': return answer(200, st.step === 'github' ? { ok: true, runs: runRows() } : { ok: false, runs: [], place: place(), note: actions().note });
+      case 'GET /api/cloud': return cloudNow();
       case 'POST /api/cloud/secret': {
         const b = await readBody();
         if (st.step !== 'github') return answer(409, { error: 'This folder is not on GitHub yet: put it there first (Cloud setup, step 0).', place: place() });

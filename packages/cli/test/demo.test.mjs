@@ -59,7 +59,7 @@ const play = (name) => {
 };
 
 test('every scenario is well formed: fictional, steps with one known action, beats the reducer takes', () => {
-  assert.deepEqual(scenarioNames(), ['fleet-to-tug', 'bug-to-archive', 'fall-and-resume', 'heads-down', 'alive-home', 'grill-me', 'plain-folder', 'cloud-token', 'stack', 'change-feed', 'after-restart', 'moving-values']);
+  assert.deepEqual(scenarioNames(), ['fleet-to-tug', 'bug-to-archive', 'fall-and-resume', 'heads-down', 'alive-home', 'grill-me', 'plain-folder', 'cloud-token', 'cloud-blocked', 'stack', 'change-feed', 'after-restart', 'moving-values']);
   for (const name of scenarioNames()) {
     const sc = SCENARIOS[name];
     assert.equal(sc.name, name);
@@ -400,6 +400,26 @@ test('cloud token: the loop is there and its sign-in is not; the paste is checke
     for (const p of ['/api/actions', '/api/runs', '/api/repo/start', '/api/state', '/api/preflight', '/api/demo']) assert.ok(!(await raw(p)).includes(SECRET_VALUE), `${p} never carries the token`);
     assert.equal((await post('/api/cloud/run', {})).status, 200);
     assert.equal(JSON.parse(await raw('/api/runs')).runs[0].status, 'queued');
+  } finally {
+    await app.close();
+  }
+});
+
+test('cloud blocked (91.3, A4): GET /api/cloud stages the open cause issue the Cloud loop screen leads with', async () => {
+  const clock = manualClock();
+  const app = await startDemo({ scenario: 'cloud-blocked', clock, dist: NO_DIST, hub: { flushMs: 5, pingMs: 60000 } });
+  const h = { 'x-nexus-token': app.token, 'content-type': 'application/json', origin: `http://127.0.0.1:${app.port}` };
+  const get = async (p) => JSON.parse((await req(app.port, { pathname: p, headers: h })).data);
+  try {
+    assert.match(app.url, /\/cloud\?t=/, 'the link opens on the Cloud loop screen');
+    const a = await get('/api/actions');
+    assert.deepEqual([a.place, a.steps.find((x) => x.id === 'secret').ok], ['github', true], 'already on GitHub, with its secret set');
+    const c = await get('/api/cloud');
+    assert.deepEqual([c.ok, c.paused, c.running], [true, false, false]);
+    assert.equal(c.cause.name, 'sign-in expired');
+    assert.match(c.cause.sentence, /sign-in token no longer works/);
+    assert.match(c.cause.action, /claude setup-token/);
+    assert.ok(Date.parse(c.cause.since) < clock.now(), 'since is in the past');
   } finally {
     await app.close();
   }

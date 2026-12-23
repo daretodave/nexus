@@ -111,7 +111,9 @@ test('the allow-list follows the real demo: unstaged endpoints answer "not stage
         assert.ok(!/not staged in this demo/.test(r.data), `${scenario}: ${route} is staged but answered ${r.status} ${r.data}`);
       }
       // Endpoints the page calls that the demo does not stage: 404 "not staged", and allowed by the rule.
-      const unstaged = ['/api/cloud', '/api/git', '/api/design', '/api/recover', ...(hasStage ? [] : ['/api/actions', '/api/runs'])];
+      // /api/cloud joined /api/actions and /api/runs here (91.3): a scenario with a repo-start stage now answers
+      // it too (repo-start.mjs's own GET /api/cloud case), place-gated the same way those two already are.
+      const unstaged = ['/api/git', '/api/design', '/api/recover', ...(hasStage ? [] : ['/api/actions', '/api/runs', '/api/cloud'])];
       for (const pathname of unstaged) {
         const r = await get(app.port, pathname, TOKEN);
         assert.equal(r.status, 404, `${scenario}: ${pathname}`);

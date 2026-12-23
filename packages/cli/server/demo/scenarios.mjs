@@ -15,6 +15,8 @@
 //                   Grill me; deneb plotted spec 11 and waits, sirius holds one live question (Grill me's banner)
 //   plain-folder    a folder with no git: Detect makes it a repo a click per step, a confirm before GitHub
 //   cloud-token     a GitHub repo with the loop and no sign-in: the setup-token walkthrough, then the paste
+//   cloud-blocked   the loop's last run failed: the Cloud loop screen leads with the cause, since when and the
+//                   one action, above the run list (spec 91.3, A4)
 //   stack           Set up a stack in the Vault: Cloudflare, Supabase and Vercel, card by card, to a live domain
 //   change-feed     the change feed on the top bar: vega pushes the home background change, it goes "not deployed
 //                   yet" -> Deploying -> Deployed; then the owner pushes from a terminal and that one starts deploying
@@ -557,6 +559,26 @@ export const cloudToken = {
   ],
 };
 
+export const cloudBlocked = {
+  name: 'cloud-blocked',
+  title: 'Cloud blocked',
+  summary: 'The loop\'s last run failed: the Cloud loop screen leads with the cause, since when, and the one action, above the run list.',
+  home: 'lyra',
+  open: '/cloud',
+  fixtures: (ctx) => ({
+    repo: { name: LANTERN, branch: 'main', lastCommit: '9d4c1e0 first commit', owner: 'ada-park' },
+    owner: true,
+    sessions: [idleSession(ctx, 'lyra', 'Sign-in expired three hours ago. The Cloud loop screen leads with it.')],
+    plan: emptyPlan(),
+    claims: [],
+    durable: [],
+  }),
+  script: [
+    ...idle('lyra', 5000),
+    ...at(5000, 'lyra', { row: { event: { text: 'waiting for you' } } }),
+  ],
+};
+
 // The stack hand-off: one quiet session while the owner walks Set up a stack in the Vault. The demo stack
 // (server/demo/stack.mjs) answers the cards; the clicks below are the recorder's. The Supabase values are typed one
 // by one (a recorder has no clipboard, so paste-many is shown in the UI tests instead). Demo-safe values:
@@ -755,6 +777,7 @@ export const SCENARIOS = Object.freeze({
   [grillMe.name]: grillMe,
   [plainFolder.name]: plainFolder,
   [cloudToken.name]: cloudToken,
+  [cloudBlocked.name]: cloudBlocked,
   [stackHandoff.name]: stackHandoff,
   [changeFeed.name]: changeFeed,
   [afterRestart.name]: afterRestart,
