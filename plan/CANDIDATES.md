@@ -1475,57 +1475,6 @@
 - generator: research · filed 2026-11-13
 - promoted: 2026-11-21, /oversight (the owner's pick)
 
-### [promoted 2026-12-23 → spec 112] [score 6.5] Onboarding Welcome's mobile CSS keeps trading one visibility bug for another as single-property overrides stack
-- proposed: 2026-12-08 (expand, dispatched from iterate — no
-  finding scored >=3.0 this tick)
-- filed score: 6.0
-- kind: product
-- source signals: F (product telemetry) + A — this is the third
-  distinct round of a fix-creates-regression cycle on the same
-  file and the same mobile breakpoint. Round 1 (2026-11-18,
-  rejected as "no spec needed"): `da4d724` added `.stp-count`
-  to collapse the mobile stepper to a bare count, which spec 80
-  then had to re-open as its own "every step name hidden"
-  finding. Round 2 (spec 80, promoted 2026-11-29, shipped,
-  walk-confirmed "0 findings" 2026-12-02 per `plan/ARCHIVE.md`):
-  fixed the footer trust-line clip, the stepper's now-missing
-  step names, and the desktop step hint together. Round 3
-  (today): `5957c30` added `.ob-visual { order: -1; }` under
-  `@media (max-width: 760px)` to fix #170 (the loop diagram
-  never scrolled into view) by rendering the diagram before the
-  copy — which buried the CTA below the fold instead (#182,
-  fixed this tick in `f51d23d` by dropping the override and
-  relying on document order instead). Three rounds, three
-  different single-property CSS patches, three different
-  elements buried on the same screen's same breakpoint.
-- rationale: each round fixes the named symptom correctly and
-  narrowly, same shape agents.md already calls out for
-  playbooks/new-project.md's step-4 block — the fix pattern
-  keeps finding a new bug class every time, never the
-  interaction contract between this screen's mobile rules that
-  keeps producing one. Adopter-facing (the first screen a
-  stranger meets, on the viewport most strangers meet it on)
-  and cheap to scope (CSS/JSX only, no template API surface,
-  bounded to one file pair).
-- proposed scope: document the ordering/visibility contract
-  between `packages/cli/src/screens/onboarding/Welcome.jsx`'s
-  elements and `packages/cli/src/styles/nexus.css`'s
-  `@media (max-width: 760px)` Welcome rules (which element must
-  stay inside the first viewport, which may scroll, and why) as
-  a comment at the top of that CSS block, mirrored in
-  `design/handoff/nexus.css`; add the route to the walk's own
-  regression set so a future single-property patch to this
-  block fails the walk before it ships, instead of surfacing as
-  the next AUDIT/CRITIQUE row.
-- estimated chunks: 1
-- conflicts: none — distinct from spec 80 (already shipped,
-  2026-12-02) and the 2026-11-18 rejected row (both earlier
-  rounds of the same recurring pattern, not duplicates of this
-  one).
-- re-evidence:
-  - 2026-12-12 · F 2403243 · independent, +0.5 · two fresh LOW ui-comprehension rows on /onboarding/welcome (inert 'other agent' toggle, two verbs for one action) land in AUDIT.md Pending this tick, the same screen this row already tracks for shedding one finding per patch
-- promoted: 2026-12-23, auto (motion-stall react, #210), veto #215
-
 ## Rejected
 
 (kept for the record, with reasons)
@@ -2295,3 +2244,54 @@
 - promoted: 2026-12-16, auto (expand pass 48), veto #204
 
 (moves to the build plan via /oversight)
+
+### [vetoed 2026-12-23 (#215)] [score 6.5] Onboarding Welcome's mobile CSS keeps trading one visibility bug for another as single-property overrides stack
+- proposed: 2026-12-08 (expand, dispatched from iterate — no
+  finding scored >=3.0 this tick)
+- filed score: 6.0
+- kind: product
+- source signals: F (product telemetry) + A — this is the third
+  distinct round of a fix-creates-regression cycle on the same
+  file and the same mobile breakpoint. Round 1 (2026-11-18,
+  rejected as "no spec needed"): `da4d724` added `.stp-count`
+  to collapse the mobile stepper to a bare count, which spec 80
+  then had to re-open as its own "every step name hidden"
+  finding. Round 2 (spec 80, promoted 2026-11-29, shipped,
+  walk-confirmed "0 findings" 2026-12-02 per `plan/ARCHIVE.md`):
+  fixed the footer trust-line clip, the stepper's now-missing
+  step names, and the desktop step hint together. Round 3
+  (today): `5957c30` added `.ob-visual { order: -1; }` under
+  `@media (max-width: 760px)` to fix #170 (the loop diagram
+  never scrolled into view) by rendering the diagram before the
+  copy — which buried the CTA below the fold instead (#182,
+  fixed this tick in `f51d23d` by dropping the override and
+  relying on document order instead). Three rounds, three
+  different single-property CSS patches, three different
+  elements buried on the same screen's same breakpoint.
+- rationale: each round fixes the named symptom correctly and
+  narrowly, same shape agents.md already calls out for
+  playbooks/new-project.md's step-4 block — the fix pattern
+  keeps finding a new bug class every time, never the
+  interaction contract between this screen's mobile rules that
+  keeps producing one. Adopter-facing (the first screen a
+  stranger meets, on the viewport most strangers meet it on)
+  and cheap to scope (CSS/JSX only, no template API surface,
+  bounded to one file pair).
+- proposed scope: document the ordering/visibility contract
+  between `packages/cli/src/screens/onboarding/Welcome.jsx`'s
+  elements and `packages/cli/src/styles/nexus.css`'s
+  `@media (max-width: 760px)` Welcome rules (which element must
+  stay inside the first viewport, which may scroll, and why) as
+  a comment at the top of that CSS block, mirrored in
+  `design/handoff/nexus.css`; add the route to the walk's own
+  regression set so a future single-property patch to this
+  block fails the walk before it ships, instead of surfacing as
+  the next AUDIT/CRITIQUE row.
+- estimated chunks: 1
+- conflicts: none — distinct from spec 80 (already shipped,
+  2026-12-02) and the 2026-11-18 rejected row (both earlier
+  rounds of the same recurring pattern, not duplicates of this
+  one).
+- re-evidence:
+  - 2026-12-12 · F 2403243 · independent, +0.5 · two fresh LOW ui-comprehension rows on /onboarding/welcome (inert 'other agent' toggle, two verbs for one action) land in AUDIT.md Pending this tick, the same screen this row already tracks for shedding one finding per patch
+- promoted: 2026-12-23, auto (motion-stall react, #210), veto #215

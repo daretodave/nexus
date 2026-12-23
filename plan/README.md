@@ -26,7 +26,6 @@ line goes; each line is a lock that times out, so it carries
 `since:`, `until:` and `max_age:`):
 
 - **73.1** · needs the owner at a terminal: `/doctor prompt-audit` is typed by a person, no cloud tick can run it · since: 2026-12-23 · until: the owner runs it on this repo · max_age: 14d
-- 112 · auto-promoted, veto until 2026-12-25 (#215) · max_age: 2d · fallback: release
 - 113 · auto-promoted, veto until 2026-12-25 (#216) · max_age: 2d · fallback: release
 - 114 · auto-promoted, veto until 2026-12-25 (#217) · max_age: 2d · fallback: release
 
@@ -55,7 +54,6 @@ line goes; each line is a lock that times out, so it carries
 | 108 | Jump anywhere, do anything, from the keyboard | [108-jump-anywhere.md](108-jump-anywhere.md) | planned | Not chunked yet. |
 | 110 | Bring another agent | [110-any-agent-builds.md](110-any-agent-builds.md) | planned | Not chunked yet. |
 | 111 | Share a build as a film | [111-share-a-build.md](111-share-a-build.md) | planned | Not chunked yet. |
-| 112 | Onboarding Welcome's mobile CSS gets a stated ordering/visibility contract | [112-onboarding-mobile-contract.md](112-onboarding-mobile-contract.md) | planned | Not chunked yet. |
 | 113 | Owner mode's no-merge-gate tradeoff is stated, not implicit | [113-owner-mode-gate-rationale.md](113-owner-mode-gate-rationale.md) | planned | Not chunked yet. |
 | 114 | A lane's loop shape is named, not implicit | [114-name-the-loop-shape.md](114-name-the-loop-shape.md) | planned | Not chunked yet. |
 
