@@ -72,4 +72,25 @@ Rejected).
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **91.1** Classify a sign-in failure, open, dedupe and
+  close its issue · M · closes A1, A2, A3 · needs —
+  - One script reads the run's `EXEC_FILE`, no model, and
+    sorts `oauth_not_allowed_for_organization` and an expired-
+    token case into one sentence and one action each, the
+    error's own words quoted, trimmed and secrets-masked.
+    march.yml's crash step calls it: a new cause opens its own
+    issue, a repeat adds a count to the open one, the first
+    good tick closes it. Never retries, never switches to paid
+    API use, never prints the raw log.
+- [ ] **91.2** Classify the remaining causes, and the honest
+  unknown · S · closes A5 · needs 91.1
+  - The same script sorts rate-limited and tool/network-fault
+    causes the same way; a failure it cannot read says so and
+    links the run instead of guessing. night.yml and the
+    templates' copies call the one script too.
+- [ ] **91.3** The Cloud loop screen leads with the cause · M ·
+  closes A4 · needs 91.1
+  - The screen reads the record 91.1's script writes and shows
+    the cause, since when, and the action above the run list,
+    for a loop whose last run failed; a demo scenario stages
+    that state for review.
