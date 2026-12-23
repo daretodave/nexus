@@ -36,7 +36,7 @@ line goes; each line is a lock that times out, so it carries
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 92 | The UI walk sees what a person sees | [92-walk-sees-what-people-see.md](92-walk-sees-what-people-see.md) | planned · priority 1 | Not chunked yet. |
+| 92 | The UI walk sees what a person sees | [92-walk-sees-what-people-see.md](92-walk-sees-what-people-see.md) | planned · priority 1 | 0 of 5 chunks |
 | 93 | Pause all really pauses, and resumes | [93-pause-all-works.md](93-pause-all-works.md) | planned · priority 2 | Not chunked yet. |
 | 94 | A waiting question reaches you | [94-questions-reach-you.md](94-questions-reach-you.md) | planned · priority 2 | Not chunked yet. |
 | 95 | While you were away | [95-while-you-were-away.md](95-while-you-were-away.md) | planned · priority 3 | Not chunked yet. |

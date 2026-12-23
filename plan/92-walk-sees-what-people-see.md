@@ -66,4 +66,23 @@ exceptions and `cli-ci` are what is left.
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **92.1** Clipped check covers any content element, not
+  just interactive controls · M · closes A1 · needs —
+  - A fixture with a grid wider than its hidden-overflow
+    parent is a finding; the same grid in a scrolling parent
+    is not.
+- [ ] **92.2** A landmark drawn at one viewport and missing at
+  another is a finding that names it · M · closes A2 · needs —
+- [ ] **92.3** Text cut by an ellipsis with no way to read the
+  rest is a finding · M · closes A3 · needs —
+  - Unless declared (92.4) or its full text is one tap away.
+- [ ] **92.4** A declared-exception attribute suppresses a
+  matching finding from any check · S · closes A5 · needs
+  92.1, 92.2, 92.3
+  - The end of a walk prints every declared exception with
+    its reason.
+- [ ] **92.5** `cli-ci` runs the short walk and fails a pull
+  request that introduces any of these findings · S · closes
+  A4 · needs 92.1, 92.2, 92.3, 92.4
+  - One scenario, every route, three widths (390/768/1280); a
+    fixture page that must fail it.
