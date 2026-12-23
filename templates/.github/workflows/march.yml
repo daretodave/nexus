@@ -480,11 +480,31 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/cloud/quota.mjs pause --resets "$RESETS" --run-url "$RUN_URL"
 
+      # Spec 91: a sign-in refusal or expiry, a rate limit, a tool or
+      # network fault, or the honest unknown each get their own
+      # issue, deduped by cause instead of sharing the one
+      # fixed-title bucket below. No model: cause.mjs reads only the
+      # execution file's own api_error_code and result text. Every
+      # failure classifies (classified=true always, A5), so the
+      # generic step below never fires except as a safety net for a
+      # crash before this one ran.
+      - name: Classify tick failure
+        id: cause
+        if: failure() && steps.ceiling.outputs.skip != 'true' && steps.quota.outputs.status != 'rejected'
+        env:
+          # GITHUB_TOKEN, not ACTIONS_PAT -- see the generic step's
+          # matching comment just below: the alarm must not share the
+          # failure mode of the thing it's watching for.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXEC_FILE: ${{ steps.run_march.outputs.execution_file }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/cloud/cause.mjs alarm "$EXEC_FILE" --run-url "$RUN_URL"
+
       - name: Open cloud-failed issue if action crashed
         # Safety net for the case where Claude Code itself crashed
         # (auth error, runner OOM, etc.) before the agent could open
         # the issue per its brief. Only fires on genuine non-zero exit.
-        if: failure() && steps.ceiling.outputs.skip != 'true' && steps.quota.outputs.status != 'rejected'
+        if: failure() && steps.ceiling.outputs.skip != 'true' && steps.quota.outputs.status != 'rejected' && steps.cause.outputs.classified != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -505,6 +525,16 @@ jobs:
           else
             echo "An open 'Cloud march tick crashed' issue already exists — skipping dedupe."
           fi
+
+      # Spec 91 (A3): the first successful tick closes whatever cause
+      # issue the step above opened -- the loop ran clean, so the
+      # cause cleared, whichever of the five it was.
+      - name: Close cause issue on a good tick
+        if: steps.run_march.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/cloud/cause.mjs recover --run-url "$RUN_URL"
 
       # Self-chaining (scripts/cloud/chain.mjs): a tick that landed a
       # commit (or was lost to background work: one retry) while work
@@ -620,16 +650,19 @@ jobs:
     if: needs.pick.outputs.id != ''
     runs-on: ubuntu-latest
     timeout-minutes: 300
-    # Read-only, and the agent's step gets no token at all: a
+    # Read-only, plus issues:write for cause.mjs's own gh calls below
+    # (spec 91); the agent's step itself still gets no token at all: a
     # prompt-injected tick has nothing to push or comment with.
     permissions:
       contents: read
+      issues: write
     outputs:
       commits: ${{ steps.bundle.outputs.commits }}
       quota: ${{ steps.quota.outputs.quota }}
       quota_status: ${{ steps.quota.outputs.status }}
       quota_resets: ${{ steps.quota.outputs.resets }}
       lost: ${{ steps.lost.outputs.lost }}
+      classified: ${{ steps.cause.outputs.classified }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -641,7 +674,9 @@ jobs:
 
       # The quota reader is copied out before the agent runs, so the
       # cache the next tick trusts is never written by a script this
-      # tick edited.
+      # tick edited. cause.mjs gets its own nested copy (it imports
+      # secrets-scan.mjs via '../secrets-scan.mjs', so its copy needs
+      # a sibling directory one level up, not the flat layout above).
       - name: The tick's branch
         env:
           BRANCH: nexus/${{ github.run_id }}
@@ -650,6 +685,9 @@ jobs:
           cp scripts/cloud/quota.mjs "$RUNNER_TEMP/quota.mjs"
           cp scripts/cloud/lost.mjs "$RUNNER_TEMP/lost.mjs"
           cp scripts/cloud/idle.mjs "$RUNNER_TEMP/idle.mjs"
+          mkdir -p "$RUNNER_TEMP/cause/cloud"
+          cp scripts/secrets-scan.mjs "$RUNNER_TEMP/cause/secrets-scan.mjs"
+          cp scripts/cloud/quota.mjs scripts/cloud/lost.mjs scripts/cloud/cause.mjs "$RUNNER_TEMP/cause/cloud/"
 
       # The Claude Code CLI, not the action: the action fetches a
       # token of its own, and this step must hold none. Pin the
@@ -769,6 +807,30 @@ jobs:
           node "$RUNNER_TEMP/idle.mjs" noop --landed false --quota-status "$QUOTA_STATUS" --resets "$RESETS"
           --lost "$LOST" --model "$MODEL" "$RUNNER_TEMP/claude.jsonl"
 
+      # Spec 91: a build that committed nothing names the cause (a
+      # sign-in refusal or expiry, a rate limit, a tool or network
+      # fault, or the honest unknown), deduped by cause, instead of
+      # leaving the release job's generic fallback to name only
+      # "a job crashed". No model: cause.mjs reads only claude.jsonl's
+      # own api_error_code and result text. classified=true always
+      # (A5), so the generic step gates on it via needs.build.outputs.
+      - name: Classify tick failure
+        id: cause
+        if: always() && (steps.bundle.outputs.commits == '' || steps.bundle.outputs.commits == '0') && steps.quota.outputs.status != 'rejected'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node "$RUNNER_TEMP/cause/cloud/cause.mjs" alarm "$RUNNER_TEMP/claude.jsonl" --run-url "$RUN_URL"
+
+      # Spec 91 (A3): a tick that committed ran the model clean, so
+      # whatever cause issue a previous tick opened just cleared.
+      - name: Close cause issue on a good tick
+        if: steps.bundle.outputs.commits != '' && steps.bundle.outputs.commits != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node "$RUNNER_TEMP/cause/cloud/cause.mjs" recover --run-url "$RUN_URL"
+
       - name: Hand the commits to the land job
         if: steps.bundle.outputs.commits != '0'
         uses: actions/upload-artifact@v4
@@ -870,7 +932,11 @@ jobs:
         run: node scripts/cloud/idle.mjs noop --land-failed true
 
       - name: Open cloud-failed issue if a job crashed
-        if: (needs.build.result == 'failure' || needs.land.result == 'failure') && needs.build.outputs.quota_status != 'rejected'
+        # Spec 91: build's own "Classify tick failure" step (above,
+        # in that job) already names the cause and files its own
+        # issue whenever build committed nothing; this stays only
+        # as the fallback for a crash classified=true never reached.
+        if: (needs.build.result == 'failure' || needs.land.result == 'failure') && needs.build.outputs.quota_status != 'rejected' && needs.build.outputs.classified != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

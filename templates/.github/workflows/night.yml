@@ -129,8 +129,25 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/cloud/quota.mjs pause --resets "$RESETS" --run-url "$RUN_URL"
 
-      - name: Open night-failed issue if action crashed
+      # Spec 91: a sign-in refusal or expiry, a rate limit, a tool or
+      # network fault, or the honest unknown each get their own
+      # issue, deduped by cause instead of sharing the one
+      # fixed-title bucket below. No model: cause.mjs reads only the
+      # execution file's own api_error_code and result text. Every
+      # failure classifies (classified=true always, A5), so the
+      # generic step below never fires except as a safety net for a
+      # crash before this one ran.
+      - name: Classify tick failure
+        id: cause
         if: failure() && steps.quota.outputs.status != 'rejected'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXEC_FILE: ${{ steps.run_digest.outputs.execution_file }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/cloud/cause.mjs alarm "$EXEC_FILE" --run-url "$RUN_URL"
+
+      - name: Open night-failed issue if action crashed
+        if: failure() && steps.quota.outputs.status != 'rejected' && steps.cause.outputs.classified != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -143,6 +160,16 @@ jobs:
               --title "Night digest crashed: $(date -u +%Y-%m-%dT%H:%M:%SZ)" \
               --body "Failed step: $failed_step. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           fi
+
+      # Spec 91 (A3): the first successful tick closes whatever cause
+      # issue the step above opened -- the loop ran clean, so the
+      # cause cleared, whichever of the five it was.
+      - name: Close cause issue on a good tick
+        if: steps.run_digest.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/cloud/cause.mjs recover --run-url "$RUN_URL"
 
   # Pull-request mode: the digest is written with no token, then
   # landed as a pull request by a job that never runs the agent.
