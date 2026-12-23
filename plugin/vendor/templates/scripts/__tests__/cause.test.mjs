@@ -1,15 +1,16 @@
-// cloud/cause.mjs: a sign-in refusal or expiry gets its own classified, cause-deduped issue instead of sharing the
-// generic "Cloud march tick crashed" bucket. The REFUSED fixture is the exact shape run 50830853158 (issue #211)
-// carried: `api_error_code: oauth_not_allowed_for_organization`, result text "Your organization has disabled Claude
-// subscription access for Claude Code...". node:test, gh stubbed, zero network.
+// cloud/cause.mjs: a sign-in refusal or expiry, a rate limit, a tool/network fault, or the honest unknown each gets
+// its own classified, cause-deduped issue instead of sharing the generic "Cloud march tick crashed" bucket. The
+// REFUSED fixture is the exact shape run 50830853158 (issue #211) carried: `api_error_code:
+// oauth_not_allowed_for_organization`, result text "Your organization has disabled Claude subscription access for
+// Claude Code...". node:test, gh stubbed, zero network.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
-  apiErrors, CAUSE_LABEL, CAUSES, classify, envSecrets, findCauseIssue, findCauseIssues, issueBody, issueTitle, main,
-  maskSecrets, OPENED_LABEL, parseSeen, quoteOf, TITLE_PREFIX,
+  apiErrors, bareFaultResults, CAUSE_LABEL, CAUSES, classify, envSecrets, findCauseIssue, findCauseIssues, issueBody,
+  issueTitle, main, maskSecrets, OPENED_LABEL, parseSeen, quoteOf, rateLimitSignals, TITLE_PREFIX,
 } from '../cloud/cause.mjs';
 
 const REFUSED_TEXT = 'Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access';
@@ -41,8 +42,25 @@ const EXPIRED = [
   },
 ];
 
-// A crash with no api_error_code at all -- the generic bucket's job, not this script's.
-const UNCLASSIFIED = [{ type: 'result', subtype: 'error_during_execution', is_error: true, result: 'ECONNRESET' }];
+// A transient network fault: no api_error_code at all, and the result text names a familiar network error.
+const TOOL_NETWORK_FAULT = [{ type: 'result', subtype: 'error_during_execution', is_error: true, result: 'ECONNRESET' }];
+
+// A rate limit: the quota-style rate_limit_event (quota.mjs's own shape), then a 429 on the crashed result.
+const RATE_TEXT = 'This request would exceed the rate limit for your organization. Please retry after some time.';
+const RATE_LIMITED = [
+  {
+    type: 'rate_limit_event',
+    rate_limit_info: { status: 'rejected', rateLimitType: 'five_hour', resetsAt: 1792105200 },
+  },
+  {
+    type: 'result', subtype: 'error_during_execution', is_error: true, result: RATE_TEXT,
+    api_error_status: 429, api_error: 'rate_limit_error',
+  },
+];
+
+// Parses fine, but matches none of the four named causes -- the honest unknown still quotes what the run left.
+const UNKNOWN_TEXT = 'Something went sideways nobody has seen before.';
+const UNKNOWN_PARSED = [{ type: 'result', subtype: 'error_during_execution', is_error: true, api_error_code: 'a_new_code_this_script_does_not_know', result: UNKNOWN_TEXT }];
 
 const RUN = 'https://github.com/o/r/actions/runs/1';
 
@@ -60,14 +78,58 @@ describe('classify', () => {
     assert.equal(c.quote, EXPIRED_TEXT);
   });
 
-  it('classifies nothing when the run carries no api_error_code -- the generic bucket is the fallback', () => {
-    assert.equal(classify(UNCLASSIFIED), null);
-    assert.equal(classify([]), null);
+  it('names rate-limited for a 429 / rate_limit_info signal, the quota.mjs shape read only to detect it', () => {
+    const c = classify(RATE_LIMITED);
+    assert.equal(c.key, 'rate-limited');
+    assert.equal(c.quote, RATE_TEXT);
+  });
+
+  it('names tool-network-fault for a bare is_error result with no api_error_code, naming a familiar network error', () => {
+    const c = classify(TOOL_NETWORK_FAULT);
+    assert.equal(c.key, 'tool-network-fault');
+    assert.equal(c.quote, 'ECONNRESET');
+  });
+
+  it('names tool-network-fault for any is_error result with no api_error_code, even with no recognizable network text', () => {
+    const c = classify([{ type: 'result', subtype: 'error_during_execution', is_error: true, result: 'runner died with no further detail' }]);
+    assert.equal(c.key, 'tool-network-fault');
+  });
+
+  it('never returns null: an api_error_code this script does not recognize still names the honest unknown (A5)', () => {
+    const c = classify(UNKNOWN_PARSED);
+    assert.equal(c.key, 'unknown');
+    assert.equal(c.code, 'a_new_code_this_script_does_not_know');
+    assert.equal(c.quote, UNKNOWN_TEXT);
+  });
+
+  it('never returns null: no messages at all (an unreadable or empty execution file) still names the honest unknown, with nothing to quote (A5)', () => {
+    const c = classify([]);
+    assert.equal(c.key, 'unknown');
+    assert.equal(c.quote, '');
   });
 
   it('reads only the LAST api_error_code in document order', () => {
     const two = [...EXPIRED, ...REFUSED];
     assert.equal(classify(two).key, 'sign-in-refused');
+  });
+
+  it('a sign-in cause wins over a rate-limit or bare-fault signal also present in the same run', () => {
+    assert.equal(classify([...RATE_LIMITED, ...REFUSED]).key, 'sign-in-refused');
+  });
+});
+
+describe('rateLimitSignals and bareFaultResults', () => {
+  it('finds a rate_limit_info object however deep, and a 429 status even with no rate_limit_info at all', () => {
+    assert.equal(rateLimitSignals(RATE_LIMITED).length, 2);
+    assert.equal(rateLimitSignals([{ a: { api_error_params: { rate_limit_info: { status: 'rejected' } } } }]).length, 1);
+    assert.equal(rateLimitSignals([{ api_error_status: 429 }]).length, 1);
+    assert.equal(rateLimitSignals(REFUSED).length, 0);
+  });
+
+  it('finds a result marked is_error with no api_error_code, and ignores one that carries a code', () => {
+    assert.equal(bareFaultResults(TOOL_NETWORK_FAULT).length, 1);
+    assert.equal(bareFaultResults(UNKNOWN_PARSED).length, 0);
+    assert.equal(bareFaultResults(REFUSED).length, 0);
   });
 });
 
@@ -255,14 +317,60 @@ describe('cause.mjs alarm (A1, A2)', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  it('classifies nothing (and files no issue) for a crash this slice does not know -- the generic bucket stays the fallback', async () => {
+  it('A5: rate-limited and tool-network-fault each open their own issue, classified=true, same as a sign-in cause', async () => {
     const dir = tmp();
     const gh = fakeGh();
     const env = { GITHUB_OUTPUT: path.join(dir, 'out') };
-    const code = await main(['alarm', writeExec(dir, UNCLASSIFIED), '--run-url', RUN], { env, run: gh.run, now: new Date() });
+    const code = await main(['alarm', writeExec(dir, RATE_LIMITED), '--run-url', RUN], { env, run: gh.run, now: new Date() });
     assert.equal(code, 0);
-    assert.equal(gh.state.created.length, 0);
-    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^classified=false$/m);
+    assert.equal(gh.state.created.length, 1);
+    assert.equal(gh.state.issues[0].title, 'Cloud loop blocked: rate limited');
+    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^classified=true$/m);
+    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^key=rate-limited$/m);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('A5: a tool or network fault (the shape the generic bucket used to catch) now gets its own issue, classified=true', async () => {
+    const dir = tmp();
+    const gh = fakeGh();
+    const env = { GITHUB_OUTPUT: path.join(dir, 'out') };
+    const code = await main(['alarm', writeExec(dir, TOOL_NETWORK_FAULT), '--run-url', RUN], { env, run: gh.run, now: new Date() });
+    assert.equal(code, 0);
+    assert.equal(gh.state.created.length, 1);
+    assert.equal(gh.state.issues[0].title, 'Cloud loop blocked: tool or network fault');
+    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^classified=true$/m);
+    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^key=tool-network-fault$/m);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('A5: a cause this script cannot read says so honestly instead of guessing -- an unreadable (missing) execution file', async () => {
+    const dir = tmp();
+    const gh = fakeGh();
+    const env = { GITHUB_OUTPUT: path.join(dir, 'out') };
+    const code = await main(['alarm', path.join(dir, 'missing.json'), '--run-url', RUN], { env, run: gh.run, now: new Date() });
+    assert.equal(code, 0);
+    assert.equal(gh.state.created.length, 1);
+    assert.equal(gh.state.issues[0].title, 'Cloud loop blocked: unknown');
+    assert.match(gh.state.issues[0].body, new RegExp(CAUSES.unknown.sentence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.doesNotMatch(gh.state.issues[0].body, /> "/, 'nothing to quote for an unreadable run');
+    assert.match(gh.state.issues[0].body, new RegExp(`Run: ${RUN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^classified=true$/m);
+    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^key=unknown$/m);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('A5: a cause this script cannot read says so honestly instead of guessing -- the run parses but matches nothing known', async () => {
+    const dir = tmp();
+    const gh = fakeGh();
+    const env = { GITHUB_OUTPUT: path.join(dir, 'out') };
+    const code = await main(['alarm', writeExec(dir, UNKNOWN_PARSED), '--run-url', RUN], { env, run: gh.run, now: new Date() });
+    assert.equal(code, 0);
+    assert.equal(gh.state.created.length, 1);
+    assert.equal(gh.state.issues[0].title, 'Cloud loop blocked: unknown');
+    assert.ok(gh.state.issues[0].body.includes(`"${UNKNOWN_TEXT}"`), 'the unmatched run still quotes what it left, the same as a named cause');
+    assert.match(gh.state.issues[0].body, new RegExp(`Run: ${RUN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^classified=true$/m);
+    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^key=unknown$/m);
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
@@ -283,12 +391,11 @@ describe('cause.mjs alarm (A1, A2)', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  it('never fails: a missing execution file classifies nothing', async () => {
+  it('never fails: a missing execution file still exits clean (classified=true, the unknown cause -- see the A5 test above)', async () => {
     const dir = tmp();
     const gh = fakeGh();
     const env = { GITHUB_OUTPUT: path.join(dir, 'out') };
     assert.equal(await main(['alarm', path.join(dir, 'missing.json'), '--run-url', RUN], { env, run: gh.run, now: new Date() }), 0);
-    assert.match(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), /^classified=false$/m);
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });

@@ -9,6 +9,23 @@
 > it touched. Surfaced at upgrade time — see
 > `playbooks/upgrade.md`.
 
+- templates/scripts/cloud/cause.mjs: classify() now also names
+  rate-limited (a 429, a rate-limit-named api_error_code, or a
+  rate_limit_info/rate_limit_event signal — quota.mjs's own
+  shape, read only to detect it, never to repeat its pause
+  logic) and tool-network-fault (ECONNRESET and the like, or any
+  bare is_error result with no api_error_code at all). A failure
+  that matches none of the four named causes, or whose execution
+  file cannot even be read, now names the honest `unknown` cause
+  instead of leaving `classified=false` for the generic bucket to
+  guess at (spec 91's A5): it never guesses, it says so and links
+  the run (2026-12-23, 91.2).
+- templates/scripts/__tests__/cause.test.mjs: fixtures and cases
+  for the two new causes and both `unknown` paths (an unreadable
+  execution file, and one that parses but matches nothing known),
+  plus main()-level coverage that `classified` reads `true` for
+  all five causes now that the generic crash step gates on it
+  (2026-12-23, 91.2).
 - templates/scripts/cloud/cause.mjs: new file. march.yml's crash
   step named only the failed step, never why (#211/#212's
   `oauth_not_allowed_for_organization` sat unread for two days);

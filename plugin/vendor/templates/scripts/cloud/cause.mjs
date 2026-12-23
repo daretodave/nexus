@@ -3,25 +3,30 @@
 // issue if action crashed" step) names only the step that failed, never why -- it cannot ask the model, since the
 // model is what broke. This script reads the run's own execution file instead (no model, no network beyond gh) and
 // sorts a failure into a cause it knows: sign-in refused (an organization with Claude subscription access turned
-// off, `api_error_code: oauth_not_allowed_for_organization`) or sign-in expired (a revoked or rotated token, a 401
-// or an authentication_error). Each cause gets its own issue, deduped by cause rather than one shared fixed title,
-// with one sentence, one action, and the error's own words quoted, trimmed and secrets-masked. A repeat of the same
-// cause bumps a count on the open issue instead of opening a second one; the first successful tick closes it. A
-// cause this slice does not know is left alone -- the generic "Cloud march tick crashed" bucket is still its
-// fallback (spec 91.2 teaches rate-limited, tool/network-fault and the honest unknown).
+// off, `api_error_code: oauth_not_allowed_for_organization`), sign-in expired (a revoked or rotated token, a 401 or
+// an authentication_error), rate-limited (a 429, a rate-limit-named api_error_code, or a rate_limit_info/
+// rate_limit_event signal -- quota.mjs's own shape, read here only to detect it, never to re-run its pause logic),
+// or tool-network-fault (a transient network error -- ECONNRESET and the like -- or a bare is_error result with no
+// api_error_code at all, meaning the fault never reached the API layer). A failure that matches none of those, or
+// whose execution file cannot even be read, still gets an honest answer: the `unknown` cause, which never guesses --
+// it names what it has (a quote when the run left one) and points at the run itself (spec 91's A5). Each cause gets
+// its own issue, deduped by cause rather than one shared fixed title, with one sentence, one action, and the
+// error's own words quoted, trimmed and secrets-masked. A repeat of the same cause bumps a count on the open issue
+// instead of opening a second one; the first successful tick closes it.
 //
 //   node templates/scripts/cloud/cause.mjs alarm [<execution file>] --run-url <url>
 //       Classifies the run's messages (claude-code-action's execution_file, a JSON array, or a CLI run's
-//       stream-json lines; default $RUNNER_TEMP/claude-execution-output.json). A sign-in cause opens its own issue,
-//       or bumps the count on one already open for that cause; sets `classified` (true|false) and `key` on
-//       $GITHUB_OUTPUT so the generic crash step can skip once this one already filed. No cause found -> does
-//       nothing (the generic bucket is the fallback) and classified=false. Never fails the job.
+//       stream-json lines; default $RUNNER_TEMP/claude-execution-output.json). Every failure classifies as one of
+//       the five causes above -- opens its own issue, or bumps the count on one already open for that cause --
+//       and sets `classified` (always 'true') and `key` on $GITHUB_OUTPUT, so the generic crash step never fires
+//       (it stays only as a safety net for a crash before this step could even run). Never fails the job.
 //   node templates/scripts/cloud/cause.mjs recover --run-url <url>
 //       A successful tick's close: every open issue this script opened closes, with a comment naming the run that
 //       cleared it. Never fails the job.
 //
 // What this never does (spec 91's own words): never retries anything on its own, never switches the loop to paid
 // API use, never prints the raw log into a public issue -- only the error's own quoted words, trimmed and masked.
+// It never guesses a cause either (A5): the run's own messages decide, or the `unknown` cause says so plainly.
 //
 // Environment: GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, RUNNER_TEMP, GH_TOKEN (for gh), plus whichever of GH_TOKEN,
 // ACTIONS_PAT, CLAUDE_CODE_OAUTH_TOKEN, GITHUB_TOKEN, ANTHROPIC_API_KEY and NEXUS_APP_PRIVATE_KEY are set (read only
@@ -39,8 +44,14 @@ import { isSecretShaped, maskText } from '../secrets-scan.mjs';
  * access for Claude Code turned off. */
 export const SIGN_IN_REFUSED = 'oauth_not_allowed_for_organization';
 
-/** One sentence and one action per cause this slice knows (templates/.github/CLOUD_LOOP.md's own failure table
- * names both: "OAuth token expired" and the organization-disabled case). */
+/** A transient tool or network fault's own words: no api_error_code reaches this, only a lower-layer error (a
+ * refused or reset connection, a DNS lookup, a timeout) -- quota.mjs never parses these, they are a different
+ * concern entirely. */
+const NETWORK_RE = /ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|ENETUNREACH|EAI_AGAIN|EPIPE|socket hang up|network (?:error|timeout)|fetch failed/i;
+
+/** One sentence and one action per cause this script knows (templates/.github/CLOUD_LOOP.md's own failure table
+ * names the two sign-in rows; rate-limited and tool-network-fault are spec 91.2's own, and `unknown` is the honest
+ * answer A5 requires when the other four do not fit, or the execution file could not even be read). */
 export const CAUSES = Object.freeze({
   'sign-in-refused': {
     name: 'sign-in refused',
@@ -51,6 +62,21 @@ export const CAUSES = Object.freeze({
     name: 'sign-in expired',
     sentence: 'Claude Code\'s sign-in token no longer works: it has expired or been revoked.',
     action: 'Mint a fresh token (`claude setup-token`) and set it as the `CLAUDE_CODE_OAUTH_TOKEN` repo secret.',
+  },
+  'rate-limited': {
+    name: 'rate limited',
+    sentence: 'The run hit a rate limit (a 429, or the subscription\'s own usage limit) before it could finish.',
+    action: 'No action needed -- the loop never retries within a tick, but the next scheduled or chained tick runs on its regular cadence and tries again on its own.',
+  },
+  'tool-network-fault': {
+    name: 'tool or network fault',
+    sentence: 'A tool call or network request failed transiently (a reset or refused connection, a timeout, a DNS lookup) -- not a sign-in or rate-limit problem.',
+    action: 'Usually nothing: a one-off runner or network blip. If it repeats, check the runner\'s outbound network and whatever host the failing tool call reached.',
+  },
+  unknown: {
+    name: 'unknown',
+    sentence: 'The cause could not be identified from this run\'s own messages.',
+    action: 'Read the run log directly -- the Run link in this issue\'s own body points at it.',
   },
 });
 
@@ -78,6 +104,25 @@ export function apiErrors(messages) {
   return deepFind(messages, (o) => typeof o.api_error_code === 'string' && o.api_error_code !== '');
 }
 
+/** Every object anywhere in a run's messages that signals a rate limit, in document order: a 429 status, an
+ * api_error_code or api_error naming rate-limiting, or a rate_limit_info/rate_limit_event object -- the same shape
+ * quota.mjs parses, read here only to detect it, never to repeat quota.mjs's own pause/reset logic (a different
+ * concern: that one paces the loop, this one just names the cause of this one crashed tick). */
+export function rateLimitSignals(messages) {
+  return deepFind(messages, (o) =>
+    o.api_error_status === 429 ||
+    /rate.?limit/i.test(String(o.api_error_code ?? o.api_error ?? '')) ||
+    o.type === 'rate_limit_event' ||
+    (o.rate_limit_info !== null && typeof o.rate_limit_info === 'object'));
+}
+
+/** Every object anywhere in a run's messages that is a bare tool/network fault: a `result` message marked is_error
+ * with no api_error_code at all -- the fault never reached the API layer, so there is nothing for sign-in or
+ * rate-limit detection to read. */
+export function bareFaultResults(messages) {
+  return deepFind(messages, (o) => o.type === 'result' && o.is_error === true && !o.api_error_code);
+}
+
 /** The error's own words, as one trimmed line (no raw log, ever): whitespace collapsed, capped at MAX_QUOTE. */
 export function quoteOf(text) {
   const t = String(text ?? '').replace(/\s+/g, ' ').trim();
@@ -85,23 +130,36 @@ export function quoteOf(text) {
 }
 
 /**
- * The run's cause: { key, code, quote } (key is a CAUSES entry), or null when this slice knows no match for it
- * (the generic crash bucket is the fallback for those). No model: only the execution file's last api_error_code and
- * the run's own result text decide.
+ * The run's cause: { key, code, quote } (key is a CAUSES entry). Never null (A5): a failure that matches none of
+ * the four named causes still comes back as `unknown`, carrying whatever quote the run left (none, when the
+ * execution file could not be read at all -- an empty `messages` reads the same as a parsed-but-silent run, and
+ * both are honestly `unknown` rather than a guess). No model: only the execution file's own api_error_code, status
+ * and result text decide.
  */
 export function classify(messages) {
   const errs = apiErrors(messages);
-  const err = errs[errs.length - 1];
-  if (!err) return null;
-  const code = err.api_error_code;
+  const err = errs[errs.length - 1] ?? null;
   const quote = quoteOf(resultText(messages));
-  if (code === SIGN_IN_REFUSED) return { key: 'sign-in-refused', code, quote };
-  const status = err.api_error_status ?? null;
-  const type = String(err.api_error_type ?? '');
-  if (status === 401 || /authentication/i.test(type) || /expired|revoked/i.test(code)) {
-    return { key: 'sign-in-expired', code, quote };
+  if (err) {
+    const code = err.api_error_code;
+    if (code === SIGN_IN_REFUSED) return { key: 'sign-in-refused', code, quote };
+    const status = err.api_error_status ?? null;
+    const type = String(err.api_error_type ?? '');
+    if (status === 401 || /authentication/i.test(type) || /expired|revoked/i.test(code)) {
+      return { key: 'sign-in-expired', code, quote };
+    }
   }
-  return null;
+  const limits = rateLimitSignals(messages);
+  if (limits.length) {
+    const sig = limits[limits.length - 1];
+    const code = sig.api_error_code || sig.api_error || 'rate_limit';
+    return { key: 'rate-limited', code, quote };
+  }
+  const netMatch = NETWORK_RE.exec(quote);
+  if (netMatch || bareFaultResults(messages).length) {
+    return { key: 'tool-network-fault', code: netMatch ? netMatch[0] : 'no_api_error_code', quote };
+  }
+  return { key: 'unknown', code: err?.api_error_code ?? '', quote };
 }
 
 // ---- masking -------------------------------------------------------------------------------------------------
@@ -221,11 +279,6 @@ function alarmCmd(f, { env, run, now }) {
     messages = [];
   }
   const cause = classify(messages);
-  if (!cause) {
-    console.log('cause: unclassified (the generic crash bucket is the fallback)');
-    emit(env, { classified: 'false', key: '' }, '');
-    return 0;
-  }
   const title = issueTitle(cause);
   const runUrl = f['run-url'] || '';
   const whenNow = now.toISOString().replace(/\.000Z$/, 'Z');
