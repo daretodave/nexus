@@ -9,6 +9,9 @@
 > it touched. Surfaced at upgrade time — see
 > `playbooks/upgrade.md`.
 
+- templates/scripts/bootstrap.mjs: LOOP_FILES installs
+  scripts/cloud/cause.mjs too, now that march.yml and night.yml
+  both call it directly (2026-12-23, 91.2).
 - templates/scripts/cloud/cause.mjs: classify() now also names
   rate-limited (a 429, a rate-limit-named api_error_code, or a
   rate_limit_info/rate_limit_event signal — quota.mjs's own

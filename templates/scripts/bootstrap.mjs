@@ -53,14 +53,16 @@ export const PR_MODE_FILES = [
 // Files the march.yml and night.yml jobs run, whatever the mode: the quota governor, the lost-to-background mark
 // march runs after the model (it reads the output through the governor's parser), the idle probe with its
 // no-op reason (it reads through both), the chain step that dispatches the next tick (it reads through the
-// governor and the probe), the cadence step that turns NEXUS_CADENCE into the ceiling, chain depth and backoff, and
-// the improvement dial's resolver the cadence step and the nudge read an unset variable's value from.
+// governor and the probe), the cadence step that turns NEXUS_CADENCE into the ceiling, chain depth and backoff, the
+// classifier that names a crashed tick's cause instead of guessing (spec 91), and the improvement dial's resolver
+// the cadence step and the nudge read an unset variable's value from.
 export const LOOP_FILES = [
   'scripts/cloud/quota.mjs',
   'scripts/cloud/lost.mjs',
   'scripts/cloud/idle.mjs',
   'scripts/cloud/chain.mjs',
   'scripts/cloud/cadence.mjs',
+  'scripts/cloud/cause.mjs',
   'scripts/plan/improve.mjs',
 ]
 // The cadence presets (scripts/cloud/cadence.mjs PRESETS, which owns the table; a test holds the two lists equal).
