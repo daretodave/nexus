@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
 > Last pass: 2026-12-23
-> Pass count: 56
+> Pass count: 57
 
 ## Pending
 
@@ -154,6 +154,73 @@
   view (`packages/cli/src/screens/fleet/SessionTile.jsx`), or
   fold a line into onboarding's "Launch" step
   (`packages/cli/src/screens/onboarding/Welcome.jsx`).
+- source: walk
+
+### [ ] [LOW] README.md:110-121 — door 2's prompt card doesn't disclose the spec.md prerequisite until later
+- category: comprehension
+- observation: door 2 ("Any other agent? Give it this
+  prompt.") hands the reader a paste-ready prompt pointing at
+  `prompts/adopt.md`, with only a terse "Pitch, no spec?
+  [Start here]" pointer — the actual prerequisite ("Use this
+  if you already have a `spec.md`") isn't stated until the
+  TL;DR detail section 150+ lines later (README.md:279) and in
+  `prompts/adopt.md`'s own header. A reader who stops at the
+  door card (not the delegated agent, which does read
+  adopt.md's header) could paste the prompt without registering
+  the gate.
+- evidence: README.md:110-121 (door 2 card) vs. README.md:279
+  ("Use this if you already have a `spec.md`.") and
+  prompts/adopt.md:10-11.
+- suggested fix: add a short parenthetical to the door 2 card
+  itself, e.g. "(needs an existing `spec.md` — see the pitch
+  link above if you don't have one yet)".
+- source: dry-run
+
+### [ ] [MED] README.md:318,373,403 — three hardcoded `pnpm` mentions contradict the kit's own "stack-agnostic" claim
+- category: instruction-drift
+- observation: the README opens by billing nexus as
+  "Stack-agnostic, agent-agnostic," and the templating system
+  itself resolves a `<PACKAGE_MANAGER>` placeholder to `pnpm`,
+  `npm` or `yarn` (`templates/README.md:281`,
+  `prompts/adopt.md:96`) — but the README's own prose hardcodes
+  `pnpm` three times when describing what an adopter runs.
+- evidence: README.md:318 ("`pnpm verify` / `pnpm
+  deploy:check`"), :373 ("`pnpm deploy:check`"), :403 ("`pnpm
+  deploy:check`"); contrast `templates/README.md:281`'s
+  placeholder table.
+- suggested fix: replace the three hardcoded `pnpm` mentions
+  with neutral phrasing ("your verify / deploy-check script")
+  or the `<PACKAGE_MANAGER>` token, matching how
+  `templates/README.md` and `prompts/adopt.md` already handle
+  it.
+- source: dry-run
+
+### [ ] [MED] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them
+- category: ui-comprehension
+- observation: the "Claims by person" rail force-ellipsizes
+  claim titles (`packages/cli/src/styles/nexus.css:1664`)
+  while `packages/cli/src/ui/plan.jsx:165` renders the title
+  span with no `title` attribute, so entries read "Season
+  standing…", "Roster import fr…", "Fixture clash det…" with no
+  way to see the rest short of cross-referencing the numeric
+  chunk id in the main list.
+- evidence: fleet-to-tug--desktop--board.png, walk-51363695263.
+- suggested fix: add `title={t}` to the claim title span,
+  `packages/cli/src/ui/plan.jsx:165`.
+- source: walk
+
+### [ ] [LOW] /cloud @ desktop (cloud-token) — two differently-labeled buttons do the same thing
+- category: ui-comprehension
+- observation: `packages/cli/src/screens/CloudLoop.jsx:51`
+  ("Set up sign-in") and `:247` ("Set it up") both toggle the
+  same sign-in walkthrough state, with nothing on screen
+  indicating they're the same action, alongside a third dim
+  "sign-in needed" status text in the title bar.
+- evidence: cloud-token--desktop--cloud.png,
+  cloud-token--mobile--cloud.png, walk-51363695263.
+- suggested fix: pick one label for both CTAs
+  (`packages/cli/src/screens/CloudLoop.jsx`), or remove the
+  redundant one.
 - source: walk
 
 ## Done
