@@ -17,6 +17,8 @@ You need no API key.
 npx @usenexus/cli make "a tide clock for my kitchen"
 ```
 
+![Make in seven seconds, cut from a real two-minute run: a sentence about a birthday page is typed and Make it is pressed; the screen writes down what it will do, a cake appears in a live preview and grows candles, five promises tick to built; then the candles are blown out one by one and confetti falls](https://raw.githubusercontent.com/daretodave/nexus/main/assets/gifs/make.gif)
+
 makes a new folder and opens it with your words in the box. One press
 starts it. (`npx @usenexus/cli` in an empty folder asks the same
 question.)

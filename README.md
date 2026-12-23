@@ -23,6 +23,7 @@ npx @usenexus/cli     # at your project's root: adopts nexus if new, then opens 
 [![Built for Claude Code](https://img.shields.io/badge/built%20for-Claude%20Code-d97757?style=flat-square&labelColor=080A1B)](https://claude.com/claude-code)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-61DD9D?style=flat-square&labelColor=080A1B)](./CONTRIBUTING.md)
 
+**[Just an idea?](#just-an-idea)** ·
 **[Three doors in](#three-doors-in)** ·
 **[How it works](#how-it-works)** ·
 **[What you get](#what-you-get)** ·
@@ -34,7 +35,47 @@ The loop above, [still](./assets/gifs/readme-hero.png). This kit
 ships itself — see [`nexus runs on nexus`](#nexus-runs-on-nexus)
 below for the full case.
 
+## Just an idea?
+
+No spec, no repo, no setup. Say it, and press one button:
+
+```bash
+npx @usenexus/cli make "a birthday page with candles I can blow out"
+```
+
+![Make in seven seconds, cut from a real two-minute run: a sentence about a birthday page is typed and Make it is pressed; the screen writes down what it will do, a cake appears in a live preview and grows candles, five promises tick to built; then the candles are blown out one by one and confetti falls](./assets/gifs/make.gif)
+
+A real run, cut down from two minutes
+([still](./assets/gifs/make.png)). It opens in your browser with
+your words in the box; nothing starts until you press **Make it**.
+
+- **You watch it appear.** It writes down what it understood,
+  what it assumed and what it left out, then builds the page in
+  a live preview beside that list.
+- **You change it by asking.** Every finished round is a
+  version, and going back is one press.
+- **It owns up.** When the page throws an error, the screen says
+  so and offers **Fix it**.
+- **You can send it to someone.** **Put it online** makes a
+  public GitHub page and hands you the link. It asks first, and
+  your email and earlier versions stay out of it.
+
+You need [Claude Code](https://claude.com/claude-code), signed
+in; it runs on your own plan. Putting a page online also needs
+`gh`, signed in to GitHub. It may write files in the
+new folder and asks before it runs a command. It makes web pages
+for now: when an idea needs a server or accounts, it builds the
+part a page can do and lists the rest under "Not yet".
+
+Outgrown a page? **Turn it into a project** on the same screen
+starts the setup below. Already have a repo on nexus? The same
+box sits on the Fleet, and plans and builds the idea as a chunk.
+
 ## Is this for you?
+
+The rest of this page is for a project you mean to keep
+building.
+
 
 **Use nexus when:** you have a **definite product** in some
 form of `spec.md`; you're willing to invest **2–3 hours of
@@ -46,8 +87,8 @@ an agent deciding-and-shipping without per-commit review
 **Skip it — or use a playbook instead of the TL;DR fast path
 below — when:** the product is exploratory and needs human
 input per decision; the repo has security-critical paths
-needing per-commit review; you have no spec yet (write a
-one-pager first — see [pre-spec](#tldr--i-have-a-pitch-no-spec-yet)
+needing per-commit review; you have no spec yet ([start from
+the idea](#just-an-idea), or write a one-pager first — see [pre-spec](#tldr--i-have-a-pitch-no-spec-yet)
 if you only have a pitch); the repo is in active
 multi-developer flux; or you're skeptical of unattended
 adoption and want to read the methodology first.
@@ -435,7 +476,7 @@ nexus/
 ├── package.json                       # the kit's own verify gate wiring
 ├── nexus.secrets.json                 # secrets by name, never a value
 ├── assets/                            # generated SVG diagrams; never hand-edited
-│   └── gifs/readme-hero.gif           # + fleet-to-tug.gif, .png posters: the loop, the GUI demo
+│   └── gifs/readme-hero.gif           # + make.gif, fleet-to-tug.gif, .png posters: the loop, Make, the GUI
 ├── scripts/                           # verify.mjs's legs, one dir each
 │   ├── verify.mjs                     # the gate: every leg (agents.md rule 3)
 │   ├── diagrams.mjs                   # + gifs.mjs, cadence-twins.mjs, pulse.mjs: diagrams + health
