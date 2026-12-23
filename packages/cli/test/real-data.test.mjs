@@ -220,3 +220,62 @@ test('no loop workflow is not served; a gh that cannot list PRs leaves the count
   assert.equal(down.status, 502);
 });
 
+// ---- the cloud loop's cause (91.3, A4) --------------------------------------------------
+
+const { causeFrom, pickCause } = await import('../server/gh.mjs');
+
+const CAUSE_BODY = [
+  'The run hit a rate limit (a 429, or the subscription\'s own usage limit) before it could finish.',
+  '**Action:** No action needed -- the loop never retries within a tick, but the next scheduled or chained tick runs on its regular cadence and tries again on its own.',
+  '> "429 Too Many Requests"',
+  'Seen 3 times. First 2026-12-21T10:00:00Z, last 2026-12-21T14:00:00Z. Run: https://github.com/x/y/actions/runs/123',
+].join('\n\n');
+
+test('causeFrom reads a real cause issue\'s title and body (cause.mjs\'s own issueTitle/issueBody shape)', () => {
+  const c = causeFrom({ number: 42, title: 'Cloud loop blocked: rate limited', body: CAUSE_BODY, url: 'https://github.com/x/y/issues/42' });
+  assert.deepEqual(c, {
+    key: 'rate-limited', name: 'rate limited',
+    sentence: 'The run hit a rate limit (a 429, or the subscription\'s own usage limit) before it could finish.',
+    action: 'No action needed -- the loop never retries within a tick, but the next scheduled or chained tick runs on its regular cadence and tries again on its own.',
+    quote: '429 Too Many Requests', since: '2026-12-21T10:00:00Z', count: 3, number: 42, url: 'https://github.com/x/y/issues/42',
+  });
+  // No quote line (cause.mjs omits it when the run left no quote): quote reads null, everything else still parses.
+  const noQuote = causeFrom({ number: 7, title: 'Cloud loop blocked: unknown', body: CAUSE_BODY.replace('> "429 Too Many Requests"\n\n', ''), url: null });
+  assert.deepEqual([noQuote.quote, noQuote.name, noQuote.count], [null, 'unknown', 3]);
+  // Not this script's issue at all (wrong title, or a title that matches but no "Seen ..." line): null, not a guess.
+  assert.equal(causeFrom({ title: 'Something else entirely', body: CAUSE_BODY }), null);
+  assert.equal(causeFrom({ title: 'Cloud loop blocked: rate limited', body: 'no seen line here' }), null);
+  assert.equal(causeFrom(null), null);
+});
+
+test('pickCause takes the most recently updated open cause issue, and null when none parse or none are open', () => {
+  const older = { number: 1, title: 'Cloud loop blocked: sign-in expired', body: CAUSE_BODY.replace('rate limit', 'sign-in'), updatedAt: '2026-12-21T12:00:00Z' };
+  const newer = { number: 2, title: 'Cloud loop blocked: rate limited', body: CAUSE_BODY, updatedAt: '2026-12-21T15:00:00Z' };
+  assert.equal(pickCause([older, newer]).number, 2);
+  assert.equal(pickCause([newer, older]).number, 2);
+  assert.equal(pickCause([]), null);
+  assert.equal(pickCause(null), null);
+  assert.equal(pickCause([{ title: 'not a cause issue', body: '', updatedAt: '2026-12-21T12:00:00Z' }]), null);
+});
+
+test('cloudLoop surfaces the open cause issue, reads null with none open, and never fails the endpoint when gh cannot say', async () => {
+  const withCause = await cloudLoop('.', {
+    run: fakeGh({
+      'workflow list': WORKFLOWS,
+      'run list --workflow 9': [],
+      'pr list': [],
+      'issue list --state open --label loop:cause': [{ number: 9, title: 'Cloud loop blocked: rate limited', body: CAUSE_BODY, url: 'https://github.com/x/y/issues/9', updatedAt: '2026-12-21T15:00:00Z' }],
+    }),
+    since: SINCE,
+  });
+  assert.equal(withCause.ok, true);
+  assert.deepEqual(withCause.cause, { key: 'rate-limited', name: 'rate limited', sentence: causeFrom({ title: 'Cloud loop blocked: rate limited', body: CAUSE_BODY }).sentence, action: causeFrom({ title: 'Cloud loop blocked: rate limited', body: CAUSE_BODY }).action, quote: '429 Too Many Requests', since: '2026-12-21T10:00:00Z', count: 3, number: 9, url: 'https://github.com/x/y/issues/9' });
+
+  const none = await cloudLoop('.', { run: fakeGh({ 'workflow list': WORKFLOWS, 'run list --workflow 9': [], 'pr list': [], 'issue list --state open --label loop:cause': [] }), since: SINCE });
+  assert.equal(none.cause, null);
+
+  const ghFails = await cloudLoop('.', { run: fakeGh({ 'workflow list': WORKFLOWS, 'run list --workflow 9': [], 'pr list': [] }), since: SINCE });
+  assert.equal(ghFails.ok, true);
+  assert.equal(ghFails.cause, null);
+});
+

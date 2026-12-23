@@ -261,11 +261,66 @@ export function runBeats(runs, seen) {
 /** After a loop run completes, how long a PR it opened may take to show its creation time. */
 const PR_SLACK_MS = 2 * 60 * 1000;
 
+// ---- the cause issue (91.3, A4) ---------------------------------------------------------------------------------
+// The loop's own crash alarm (templates/scripts/cloud/cause.mjs) opens, bumps and closes an issue per distinct
+// cause: labeled CAUSE_LABEL, titled `${CAUSE_TITLE_PREFIX} <cause name>`, with a body of one sentence, one
+// "**Action:**" line, an optional quoted-and-masked line, and a trailing "Seen N time(s). First X, last Y. Run: Z"
+// line (issueBody() there). gh.mjs manages arbitrary repos, not just nexus's own, so it matches that convention by
+// talking to `gh` directly rather than importing the template cause.mjs ships into adopter repos.
+export const CAUSE_LABEL = 'loop:cause';
+export const CAUSE_TITLE_PREFIX = 'Cloud loop blocked:';
+const CAUSE_SEEN_RE = /^Seen (\d+) times?\. First (\S+), last \S+\. Run: (\S+)$/m;
+
+/**
+ * The cause an open `loop:cause` issue carries, parsed from its own title+body shape (cause.mjs's own issueTitle()/
+ * issueBody()): { key, name, sentence, action, quote, since, count, number, url }, or null when the issue does not
+ * match that shape at all (a title with the right prefix but no parseable "Seen ..." line, say). `quote` is null
+ * when the body carried none (cause.mjs omits the line entirely then).
+ */
+export function causeFrom(issue) {
+  const title = String(issue?.title || '');
+  if (!title.startsWith(CAUSE_TITLE_PREFIX)) return null;
+  const name = title.slice(CAUSE_TITLE_PREFIX.length).trim();
+  const body = String(issue?.body || '');
+  const seen = CAUSE_SEEN_RE.exec(body);
+  if (!name || !seen) return null;
+  const parts = body.split('\n\n');
+  const action = (parts.find((p) => /^\*\*Action:\*\*/.test(p.trim())) || '').replace(/^\s*\*\*Action:\*\*\s*/, '').trim() || null;
+  const quotePart = parts.find((p) => /^>\s*"/.test(p.trim()));
+  const quote = quotePart ? quotePart.trim().replace(/^>\s*"/, '').replace(/"\s*$/, '') : null;
+  return {
+    key: name.toLowerCase().replace(/\s+/g, '-'),
+    name,
+    sentence: (parts[0] || '').trim(),
+    action,
+    quote,
+    since: seen[2],
+    count: Number(seen[1]),
+    number: issue.number ?? null,
+    url: issue.url || null,
+  };
+}
+
+/** The open cause issue to show, when there is one: the most recently updated (gh does not enforce "at most one",
+ * even though the loop's own close-on-success keeps it that way in practice). Null for no open issue, a gh failure,
+ * or a body/title this script did not write. */
+export function pickCause(issues) {
+  if (!Array.isArray(issues) || !issues.length) return null;
+  const sorted = [...issues].sort((a, b) => (Date.parse(b.updatedAt || 0) || 0) - (Date.parse(a.updatedAt || 0) || 0));
+  for (const i of sorted) {
+    const c = causeFrom(i);
+    if (c) return c;
+  }
+  return null;
+}
+
 /**
  * GET /api/cloud, as far as gh can say it today (41.7): the loop workflow (LOOP_FILE), whether it is paused (disabled)
- * or running a pass, and tonight's PRs opened by the loop since `since` (ms). A PR counts as the loop's when it was
- * created while one of the loop's runs was going (from its start to its end, plus PR_SLACK_MS): the loop pushes on the
- * owner's token, so the PR's author cannot tell it apart. `prs` is null when gh could not list the runs or the PRs.
+ * or running a pass, tonight's PRs opened by the loop since `since` (ms), and (91.3) the cause of the last failed
+ * run, when a `loop:cause` issue for it is still open. A PR counts as the loop's when it was created while one of
+ * the loop's runs was going (from its start to its end, plus PR_SLACK_MS): the loop pushes on the owner's token, so
+ * the PR's author cannot tell it apart. `prs` is null when gh could not list the runs or the PRs. `cause` is null
+ * whenever gh could not say, or there is simply nothing open -- not a failure, just nothing to show.
  * No loop workflow: { ok: false, status: 404 } (the screens draw their empty state); gh failing: status 502.
  */
 export async function cloudLoop(repo, { run = shRun, now = Date.now(), since = 0, where = null } = {}) {
@@ -274,9 +329,10 @@ export async function cloudLoop(repo, { run = shRun, now = Date.now(), since = 0
   if (!wl.ok) return { ok: false, status: 502, error: (wl.stderr || 'gh could not list workflows').trim().slice(0, 300) };
   const loop = (json(wl.stdout) || []).find((w) => LOOP_FILE.test(w.path || ''));
   if (!loop || !ID.test(String(loop.id))) return { ok: false, status: 404, error: 'no loop workflow in this repo' };
-  const [runs, prs] = await Promise.all([
+  const [runs, prs, causeIssues] = await Promise.all([
     run('gh', ['run', 'list', '--workflow', String(loop.id), '-L', '50', '--json', 'databaseId,status,createdAt,updatedAt'], { cwd: repo }),
     run('gh', ['pr', 'list', '--state', 'all', '-L', '100', '--json', 'number,createdAt'], { cwd: repo }),
+    run('gh', ['issue', 'list', '--state', 'open', '--label', CAUSE_LABEL, '--json', 'number,title,body,url,updatedAt', '-L', '5'], { cwd: repo }),
   ]);
   const runList = runs.ok ? json(runs.stdout) : null;
   const prList = prs.ok ? json(prs.stdout) : null;
@@ -293,5 +349,6 @@ export async function cloudLoop(repo, { run = shRun, now = Date.now(), since = 0
     paused: loop.state !== 'active',
     running: Array.isArray(runList) && runList.some((r) => r.status && r.status !== 'completed'),
     tonight: { since: new Date(since).toISOString(), prs: opened },
+    cause: pickCause(causeIssues.ok ? json(causeIssues.stdout) : null),
   };
 }
