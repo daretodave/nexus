@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ROUTES, VIEWPORTS, DEFAULT_SCENARIOS, parseArgs, stagedRoutes, stagedFor, isStaged, classifyResponse, isRealFailure,
   keepConsole, consoleLine, redact, shortUrl, overflowOf, nameOf, unnamedOf, noAltOf, pngName, screenUrl, finalPath,
-  clippedOf, findingCount, stamp, walk, seenFrom, vanishedOf, ellipsisOf,
+  clippedOf, findingCount, stamp, walk, seenFrom, vanishedOf, ellipsisOf, declaredOf,
 } from '../scripts/walk.mjs';
 import { startDemo } from '../server/demo.mjs';
 import { scenarioNames } from '../server/demo/scenarios.mjs';
@@ -183,6 +183,8 @@ test('overflow, names and alt: the rules on the page facts', () => {
     { what: 'button.ghost', hidden: true, text: '' },
     { what: 'a.wordmark', ariaLabel: 'nexus, the fleet' },
     { what: 'button.x', svgTitle: '' },
+    // A declared exception (92.4, A5) suppresses an unnamed-control finding too.
+    { what: 'button.icon2', text: '', exception: 'icon-only by design' },
   ];
   assert.deepEqual(unnamedOf(controls), ['button.icon', 'button.x']);
   assert.equal(unnamedOf(Array.from({ length: 40 }, (_, i) => ({ what: `button.b${i}` }))).length, 20);
@@ -195,6 +197,8 @@ test('overflow, names and alt: the rules on the page facts', () => {
     { what: 'img.e', src: '/e.png', alt: null, role: 'presentation' },
     { what: 'img.f', src: '/f.png', alt: null, hidden: true },
     { what: 'img.g', src: '', alt: null },
+    // A declared exception (92.4, A5) suppresses a no-alt finding too.
+    { what: 'img.h', src: '/h.png', alt: null, exception: 'decorative sprite, alt pending redesign' },
   ];
   assert.deepEqual(noAltOf(images, TOKEN), ['/a.png?t=<token>', 'img.g']);
 });
@@ -205,6 +209,8 @@ test('a control cut off where no scroll reaches it is a finding; one in full vie
     { what: 'button.btn', text: 'Add value', seen: 0.2 },
     { what: 'a.spec', text: '09 Roster import', seen: 0 },
     { what: 'a.menu', text: 'Hidden', seen: 0, hidden: true },
+    // A declared exception (92.4, A5) suppresses a clipped finding too.
+    { what: 'a.legend', text: 'Legend', seen: 0, exception: 'legend clipped under 480px by design' },
   ];
   assert.deepEqual(clippedOf(rows), ['button.btn "Add value"', 'a.spec "09 Roster import"']);
   const clean = { console: [], pageErrors: [], failed: [], overflowPx: 0, unnamed: [], noAlt: [] };
@@ -237,6 +243,9 @@ test('vanishedOf (A2): a landmark drawn at one viewport and missing (absent or h
   assert.equal(vanishedOf([], [...many, ...many]).length, 20, 'no repeats, even when the same row appears twice');
   // One viewport selected: no sibling rows to compare against, never a crash, never a finding.
   assert.deepEqual(vanishedOf(desktop, []), []);
+  // A declared exception (92.4, A5) on the element that vanishes suppresses the finding.
+  const desktopDeclared = [{ what: 'ul.chunks', ariaLabel: 'Open chunks', hidden: false, exception: 'list hidden on mobile by design' }];
+  assert.deepEqual(vanishedOf([], desktopDeclared), []);
 });
 
 test('ellipsisOf (A3): text cut by a CSS ellipsis/line-clamp with no way to read the rest is a finding, unless the full text is one tap away', () => {
@@ -253,6 +262,8 @@ test('ellipsisOf (A3): text cut by a CSS ellipsis/line-clamp with no way to read
     { what: 'div.fine', text: 'Fits fine', textClipped: false },
     // Hidden from assistive tech: skipped regardless of clipping.
     { what: 'div.hidden', text: 'Hidden and cut off', textClipped: true, hidden: true },
+    // A declared exception (92.4, A5) suppresses an ellipsis finding too, with no escape attribute needed.
+    { what: 'div.declared', text: 'Clipped on purpose', textClipped: true, exception: 'label clipped by design' },
   ];
   assert.deepEqual(ellipsisOf(rows), ['div.title "A very long chunk title that the box cut"']);
   // Dedup: the same element signature and text collapse to one line.
@@ -266,6 +277,31 @@ test('ellipsisOf (A3): text cut by a CSS ellipsis/line-clamp with no way to read
   assert.equal(ellipsisOf(many).length, 20);
   const clean = { console: [], pageErrors: [], failed: [], overflowPx: 0, unnamed: [], noAlt: [] };
   assert.equal(findingCount({ ...clean, ellipsis: ellipsisOf(rows) }), 1);
+});
+
+test('declaredOf (A5): every element carrying data-walk-ok is named with its reason, deduped, at most CAP', () => {
+  const rows = [
+    { what: 'div.legend', exception: 'legend clipped under 480px by design' },
+    { what: 'img.sprite', exception: 'decorative sprite, alt pending redesign' },
+    // Same element and reason seen twice (e.g. two checks fed the same row): collapses to one line.
+    { what: 'div.legend', exception: 'legend clipped under 480px by design' },
+    // No declared exception: never listed.
+    { what: 'button.plain' },
+    { what: 'button.plain2', exception: '' },
+  ];
+  assert.deepEqual(declaredOf(rows), [
+    { what: 'div.legend', reason: 'legend clipped under 480px by design' },
+    { what: 'img.sprite', reason: 'decorative sprite, alt pending redesign' },
+  ]);
+  // Same `what`, a different reason: kept as its own line (a different cut needs its own reason on record).
+  const twoReasons = [
+    { what: 'div.legend', exception: 'clipped under 480px' },
+    { what: 'div.legend', exception: 'clipped under 768px too, redesign pending' },
+  ];
+  assert.equal(declaredOf(twoReasons).length, 2);
+  // CAP at 20, same convention as every other finding list.
+  const many = Array.from({ length: 40 }, (_, i) => ({ what: `div.d${i}`, exception: `reason ${i}` }));
+  assert.equal(declaredOf(many).length, 20);
 });
 
 test('seenFrom (A1): a grid wider than its hidden-overflow parent is clipped; the same grid in a scrolling parent is not', () => {

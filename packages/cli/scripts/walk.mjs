@@ -1,6 +1,10 @@
 // The walk (spec 56 A2): demo scenarios, each screen opened in headless Chrome at two viewports, with what the
 // page says and does written down. It observes and never asserts: findings land in walk.json, the run exits 0.
 //
+// An element carrying `data-walk-ok="<reason>"` declares its own cut intended: the one-name/one-text checks
+// (unnamed, no-alt, clipped, vanished, ellipsis) never flag it, and the walk prints every declared exception with
+// its reason at the end (92.4, A5) so the suppression list cannot grow unseen.
+//
 //   npm run walk -- [--scenarios fleet-to-tug,stack,grill-me|all] [--routes /,/inbox,...|all]
 //                   [--viewports desktop,mobile] [--reduced-motion] [--out <dir>] [--settle 1200]
 //                   [--chrome <path>] [--json]
@@ -207,7 +211,7 @@ export function nameOf(row) {
 export function unnamedOf(rows) {
   const out = [];
   for (const r of rows || []) {
-    if (r.hidden || nameOf(r)) continue;
+    if (r.hidden || r.exception || nameOf(r)) continue;
     if (!out.includes(r.what)) out.push(r.what);
     if (out.length >= CAP) break;
   }
@@ -218,7 +222,7 @@ export function unnamedOf(rows) {
 export function noAltOf(rows, token) {
   const out = [];
   for (const r of rows || []) {
-    if (r.hidden || r.alt != null || r.ariaHidden || r.role === 'presentation' || r.role === 'none') continue;
+    if (r.hidden || r.exception || r.alt != null || r.ariaHidden || r.role === 'presentation' || r.role === 'none') continue;
     const line = r.src ? shortUrl(r.src, token) : r.what;
     if (!out.includes(line)) out.push(line);
     if (out.length >= CAP) break;
@@ -279,7 +283,7 @@ export function seenFrom(rect, ancestors, viewportWidth) {
 export function clippedOf(rows) {
   const out = [];
   for (const r of rows || []) {
-    if (r.hidden || !(r.seen < 0.6)) continue;
+    if (r.hidden || r.exception || !(r.seen < 0.6)) continue;
     const line = `${r.what} "${nameOf(r).slice(0, 40)}"`;
     if (!out.includes(line)) out.push(line);
     if (out.length >= CAP) break;
@@ -299,7 +303,7 @@ export function vanishedOf(hereRows, thereRows) {
   for (const r of hereRows || []) if (!r.hidden) visibleHere.add(nameOf(r) || r.what);
   const out = [];
   for (const r of thereRows || []) {
-    if (r.hidden) continue;
+    if (r.hidden || r.exception) continue;
     const name = nameOf(r) || r.what;
     if (visibleHere.has(name)) continue;
     if (!out.includes(name)) out.push(name);
@@ -314,15 +318,30 @@ export function vanishedOf(hereRows, thereRows) {
  * scrollHeight/clientHeight, which this pure module cannot see without a page). A `title`, `aria-label` or
  * `aria-labelledby` that carries text is taken as the one-tap escape (A3): present and non-empty is read as "carries
  * the full text" — the walk does not re-derive the untruncated text to compare it against the attribute's value.
- * A declared exception attribute (92.4, A5) is a separate, not-yet-built mechanism and plays no part here.
+ * A declared exception (`data-walk-ok`, 92.4, A5) suppresses this the same way as every other check.
  */
 export function ellipsisOf(rows) {
   const out = [];
   for (const r of rows || []) {
-    if (r.hidden || !r.textClipped) continue;
+    if (r.hidden || r.exception || !r.textClipped) continue;
     if (r.title || r.ariaLabel || r.labelledBy) continue;
     const line = `${r.what} "${nameOf(r).slice(0, 40)}"`;
     if (!out.includes(line)) out.push(line);
+    if (out.length >= CAP) break;
+  }
+  return out;
+}
+
+/**
+ * Every element declaring its own cut intended (92.4, A5): `data-walk-ok="<reason>"` directly on the element a
+ * check would otherwise flag. Named (`what`) and paired with its reason, deduped, at most CAP — the same convention
+ * as every other finding list, so the declared-exception list is itself reviewable rather than growing unseen.
+ */
+export function declaredOf(rows) {
+  const out = [];
+  for (const r of rows || []) {
+    if (!r.exception) continue;
+    if (!out.some((d) => d.what === r.what && d.reason === r.exception)) out.push({ what: r.what, reason: r.exception });
     if (out.length >= CAP) break;
   }
   return out;
@@ -346,6 +365,9 @@ function domFacts() {
     return s;
   };
   const textOf = (ids) => (ids || '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent || '').join(' ');
+  // The declared-exception reason (92.4, A5): the element's own `data-walk-ok` attribute, never an ancestor's — a
+  // reason declared where the cut actually is, not inherited, so the printed list names exactly what it covers.
+  const exceptionOf = (el) => el.getAttribute('data-walk-ok') || '';
   // The share of an element's width that can be seen: what is left after the window and each clipping ancestor. An
   // ancestor that scrolls sideways can bring it back, so the measure stops there. Generic over any element — a
   // control or a content container — which is what lets the same walk below check both. Mirrors the exported
@@ -365,6 +387,7 @@ function domFacts() {
     what: what(el),
     hidden: hiddenOf(el),
     seen: seenOf(el),
+    exception: exceptionOf(el),
     ariaLabel: el.getAttribute('aria-label') || '',
     labelledBy: textOf(el.getAttribute('aria-labelledby')),
     text: el.innerText || el.textContent || '',
@@ -380,11 +403,12 @@ function domFacts() {
     what: what(el),
     hidden: hiddenOf(el),
     seen: seenOf(el),
+    exception: exceptionOf(el),
     ariaLabel: el.getAttribute('aria-label') || '',
   }));
   const images = [...document.querySelectorAll('img')].map((el) => ({
     what: what(el), hidden: hiddenOf(el), alt: el.getAttribute('alt'), src: el.currentSrc || el.getAttribute('src') || '',
-    ariaHidden: el.getAttribute('aria-hidden') === 'true', role: el.getAttribute('role') || '',
+    ariaHidden: el.getAttribute('aria-hidden') === 'true', role: el.getAttribute('role') || '', exception: exceptionOf(el),
   }));
   // Text cut by a CSS ellipsis or line-clamp (A3): any element whose own computed style requests truncation
   // (text-overflow: ellipsis with overflow not visible, or -webkit-line-clamp) and whose box actually cuts text
@@ -399,7 +423,7 @@ function domFacts() {
     const singleLine = cs.textOverflow === 'ellipsis' && cs.overflow !== 'visible';
     const textClipped = (!!clamp && el.scrollHeight > el.clientHeight + 1) || (!!singleLine && el.scrollWidth > el.clientWidth + 1);
     return {
-      what: what(el), hidden: hiddenOf(el), textClipped,
+      what: what(el), hidden: hiddenOf(el), textClipped, exception: exceptionOf(el),
       ariaLabel: el.getAttribute('aria-label') || '',
       labelledBy: textOf(el.getAttribute('aria-labelledby')),
       title: el.getAttribute('title') || '',
@@ -462,6 +486,9 @@ async function walkScreen(browser, demo, { scenario, route, viewport, a, staged 
       clipped: clippedOf([...facts.controls, ...facts.content]),
       // Text cut by an ellipsis or line-clamp with no one-tap escape (A3): its own CAP and dedup, same convention.
       ellipsis: ellipsisOf(facts.ellipsis), png,
+      // Every declared exception this screen drew (92.4, A5), across every kind of row: walk()'s own post-pass
+      // folds these into one run-wide, deduped list before the final print.
+      declared: declaredOf([...facts.controls, ...facts.content, ...facts.images, ...facts.ellipsis]),
       // Scratch: this screen's raw content facts, kept only long enough for walk()'s post-pass to cross-reference
       // the sibling viewport of the same route (A2). Deleted before walk.json is written — never part of the schema.
       _content: facts.content,
@@ -520,10 +547,17 @@ export async function walk(a, log = () => {}) {
         await demo.close().catch(() => {});
       }
     }
+    // The run-wide declared-exception list (92.4, A5): every screen's own list, deduped once more across screens
+    // (the same markup draws on every scenario/viewport it appears in) so the printed list names each cut once.
+    const exceptions = [];
+    for (const d of screens.flatMap((s) => s.declared || [])) {
+      if (!exceptions.some((e) => e.what === d.what && e.reason === d.reason)) exceptions.push(d);
+      if (exceptions.length >= CAP) break;
+    }
     const result = {
       started, ms: Date.now() - t0, chrome: browser.version(),
       scenarios: a.scenarios, routes: a.routes, viewports: a.viewports, reducedMotion: a.reducedMotion,
-      screens,
+      screens, exceptions,
     };
     fs.writeFileSync(path.join(a.out, 'walk.json'), `${JSON.stringify(result, null, 2)}\n`);
     return result;
@@ -552,6 +586,8 @@ async function main() {
   const total = r.screens.reduce((n, s) => n + findingCount(s), 0);
   if (a.json) process.stdout.write(`${JSON.stringify(r, null, 2)}\n`);
   say(`  ${r.screens.length} screens in ${(r.ms / 1000).toFixed(1)} s (${r.chrome}); ${total} finding${total === 1 ? '' : 's'}; wrote ${rel(path.join(a.out, 'walk.json'))}`);
+  // A5: every declared exception, printed with its reason, so the suppression list cannot grow unseen.
+  for (const e of r.exceptions) say(`  exception  ${e.what} — ${e.reason}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main();
