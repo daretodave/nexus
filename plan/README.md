@@ -28,6 +28,7 @@ line goes; each line is a lock that times out, so it carries
 - **73.1** · needs the owner at a terminal: `/doctor prompt-audit` is typed by a person, no cloud tick can run it · since: 2026-12-23 · until: the owner runs it on this repo · max_age: 14d
 - 113 · auto-promoted, veto until 2026-12-25 (#216) · max_age: 2d · fallback: release
 - 114 · auto-promoted, veto until 2026-12-25 (#217) · max_age: 2d · fallback: release
+- 115 · auto-promoted, veto until 2026-12-25 (#218) · max_age: 2d · fallback: release
 
 ## Specs
 
@@ -56,6 +57,7 @@ line goes; each line is a lock that times out, so it carries
 | 111 | Share a build as a film | [111-share-a-build.md](111-share-a-build.md) | planned | Not chunked yet. |
 | 113 | Owner mode's no-merge-gate tradeoff is stated, not implicit | [113-owner-mode-gate-rationale.md](113-owner-mode-gate-rationale.md) | planned | Not chunked yet. |
 | 114 | A lane's loop shape is named, not implicit | [114-name-the-loop-shape.md](114-name-the-loop-shape.md) | planned | Not chunked yet. |
+| 115 | A new verify leg is designed to block real risk, not add noise | [115-new-leg-blocks-risk-not-noise.md](115-new-leg-blocks-risk-not-noise.md) | planned | Not chunked yet. |
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
 are archived; 20 and 32 were the two left blocked when the

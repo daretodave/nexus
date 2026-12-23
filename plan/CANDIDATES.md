@@ -122,15 +122,6 @@
 - conflicts: none.
 
 
-### [ ] [score 6.0] AI review gates earn trust only when tuned to block critical risk and suppress noise
-- proposed: 2026-12-03 (research)
-- source signals: field (2026-12-03): Guidance for AI code review inside a CI pipeline converges on keeping a gate tight: block only the critical-risk class of finding and keep everyday noise low, because a noisy gate teaches people to r…
-- rationale: this kit's own verify gate already blocks on every leg with no severity tiering; the same guidance suggests a future noisy leg risks teaching contributors to treat a red gate as routine rather than a real stop, the opposite of what a hard gate is for.
-- proposed scope: whether the verify gate's own docs should name noise-avoidance as a design constraint on any new leg, not just correctness.
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-12-03
-
 ### [ ] [score 6.0] Automated code review is strongest on style and common bugs, weakest on architecture and intent
 - proposed: 2026-12-03 (research)
 - source signals: field (2026-12-03): Surveys of automated code review describe it as strongest at style consistency, common bug patterns, and missing tests, and weakest at architecture, intent matching, and context-dependent judgment, w…
@@ -348,6 +339,16 @@
 - generator: expand · filed 2026-12-18
 
 ## Promoted
+
+### [promoted 2026-12-23 → spec 115] [score 6.0] AI review gates earn trust only when tuned to block critical risk and suppress noise
+- proposed: 2026-12-03 (research)
+- source signals: field (2026-12-03): Guidance for AI code review inside a CI pipeline converges on keeping a gate tight: block only the critical-risk class of finding and keep everyday noise low, because a noisy gate teaches people to r…
+- rationale: this kit's own verify gate already blocks on every leg with no severity tiering; the same guidance suggests a future noisy leg risks teaching contributors to treat a red gate as routine rather than a real stop, the opposite of what a hard gate is for.
+- proposed scope: whether the verify gate's own docs should name noise-avoidance as a design constraint on any new leg, not just correctness.
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-03
+- promoted: 2026-12-23, auto (motion-stall react, #210), veto #218
 
 ### [promoted 2026-12-23 → spec 114] [score 6.0] Coding-agent loops are named by shape: turn, goal, time, or proactive
 - proposed: 2026-12-03 (research)
