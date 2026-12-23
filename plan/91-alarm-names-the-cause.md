@@ -54,8 +54,6 @@ Rejected).
 - **A4** The Cloud loop screen shows the cause and the action
   for a loop whose last run failed, with a demo scenario that
   stages it.
-- **A5** A failure the script cannot read says so and links the
-  run; it never guesses a cause.
 
 ## Open questions
 
@@ -63,14 +61,8 @@ Rejected).
   redundant for this case.
 
 ## Chunks
-Measure: 2 open · 3 closed · next A6
+Measure: 1 open · 4 closed · next A6
 
-- [ ] **91.2** Classify the remaining causes, and the honest
-  unknown · S · closes A5 · needs —
-  - The same script sorts rate-limited and tool/network-fault
-    causes the same way; a failure it cannot read says so and
-    links the run instead of guessing. night.yml and the
-    templates' copies call the one script too.
 - [ ] **91.3** The Cloud loop screen leads with the cause · M ·
   closes A4 · needs —
   - The screen reads the record 91.1's script writes and shows
