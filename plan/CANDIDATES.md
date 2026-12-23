@@ -121,14 +121,6 @@
 - estimated chunks: 1
 - conflicts: none.
 
-### [ ] [score 6.0] Headless review and build agents in CI are steered toward read-only checkouts and an explicit file…
-- proposed: 2026-11-30 (research)
-- source signals: field (2026-11-30): Guidance for running LLM agents inside a CI pipeline recommends a read-only checkout and an explicit allowlist of files or paths the agent may touch, and warns against letting the agent merge or depl…
-- rationale: This kit's cloud tick already pushes straight to main in owner mode with no human merge gate; outside guidance treats that gate as a safety-critical default, worth checking whether the kit's own docs state the owner-mode tradeoff as a deliberate, justified departure rather than leaving it implicit.
-- proposed scope: agents.md rule 1 / .github/CLOUD_LOOP.md — whether the no-human-merge-gate stance in owner mode needs an explicit stated rationale alongside the existing push-policy guard
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-11-30
 
 ### [ ] [score 6.0] Coding-agent loops are named by shape: turn, goal, time, or proactive
 - proposed: 2026-12-03 (research)
@@ -365,6 +357,16 @@
 - generator: expand · filed 2026-12-18
 
 ## Promoted
+
+### [promoted 2026-12-23 → spec 113] [score 6.0] Headless review and build agents in CI are steered toward read-only checkouts and an explicit file…
+- proposed: 2026-11-30 (research)
+- source signals: field (2026-11-30): Guidance for running LLM agents inside a CI pipeline recommends a read-only checkout and an explicit allowlist of files or paths the agent may touch, and warns against letting the agent merge or depl…
+- rationale: This kit's cloud tick already pushes straight to main in owner mode with no human merge gate; outside guidance treats that gate as a safety-critical default, worth checking whether the kit's own docs state the owner-mode tradeoff as a deliberate, justified departure rather than leaving it implicit.
+- proposed scope: agents.md rule 1 / .github/CLOUD_LOOP.md — whether the no-human-merge-gate stance in owner mode needs an explicit stated rationale alongside the existing push-policy guard
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-11-30
+- promoted: 2026-12-23, auto (motion-stall react, #210), veto #216
 
 ### [promoted 2026-12-23 → spec 102] [score 5.5] A close's claimed file-and-test per A-ID is never written anywhere the gate can check it
 - proposed: 2026-11-25 (spec 75.3, loop-honesty audit)
