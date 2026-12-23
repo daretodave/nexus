@@ -546,8 +546,28 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node templates/scripts/cloud/quota.mjs pause --resets "$RESETS" --run-url "$RUN_URL"
 
-      - name: Open cloud-failed issue if action crashed
+      # Spec 91.1: a sign-in refusal or expiry (oauth_not_allowed_for_
+      # organization, or a revoked/expired token) gets its own issue,
+      # deduped by cause rather than the one fixed-title bucket below
+      # -- a repeat bumps a count instead of opening a second issue.
+      # No model: cause.mjs reads only the execution file's own
+      # api_error_code and result text. A cause it does not know
+      # (rate-limited, tool/network fault, unknown -- spec 91.2) sets
+      # classified=false and falls through to the generic step below.
+      - name: Classify tick failure
+        id: cause
         if: failure() && steps.ceiling.outputs.skip != 'true' && steps.quota.outputs.status != 'rejected'
+        env:
+          # GITHUB_TOKEN, not ACTIONS_PAT -- see the generic step's
+          # matching comment just below: the alarm must not share the
+          # failure mode of the thing it's watching for.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXEC_FILE: ${{ steps.run_march.outputs.execution_file }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node templates/scripts/cloud/cause.mjs alarm "$EXEC_FILE" --run-url "$RUN_URL"
+
+      - name: Open cloud-failed issue if action crashed
+        if: failure() && steps.ceiling.outputs.skip != 'true' && steps.quota.outputs.status != 'rejected' && steps.cause.outputs.classified != 'true'
         env:
           # GITHUB_TOKEN, not ACTIONS_PAT: an alarm that shares the
           # PAT's failure mode goes silent exactly when the PAT dies
@@ -567,6 +587,16 @@ jobs:
           else
             echo "An open 'Cloud march tick crashed' issue already exists — skipping dedupe."
           fi
+
+      # Spec 91.1 (A3): the first successful tick closes whatever
+      # sign-in-cause issue the step above opened -- the loop signed
+      # in and ran, so the cause cleared, whichever it was.
+      - name: Close cause issue on a good tick
+        if: steps.run_march.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node templates/scripts/cloud/cause.mjs recover --run-url "$RUN_URL"
 
       # Self-chaining (templates/scripts/cloud/chain.mjs, spec 55): a
       # tick that landed a commit (or was lost to background work: one

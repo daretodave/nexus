@@ -9,6 +9,20 @@
 > it touched. Surfaced at upgrade time — see
 > `playbooks/upgrade.md`.
 
+- templates/scripts/cloud/cause.mjs: new file. march.yml's crash
+  step named only the failed step, never why (#211/#212's
+  `oauth_not_allowed_for_organization` sat unread for two days);
+  this reads the run's execution file with no model, classifies
+  a sign-in refusal or expiry, and opens, bumps or closes one
+  issue per cause instead of sharing the generic "Cloud march
+  tick crashed" bucket — the error's own words quoted, trimmed
+  and secrets-masked, never the raw log (2026-12-23, 91.1).
+- templates/scripts/__tests__/cause.test.mjs: new file, cause.mjs's
+  suite: classify against the real shape run 50830853158 carried,
+  the issue body's Seen-count line round-tripped, secrets masking,
+  gh stubbed for open/bump/close (2026-12-23, 91.1).
+- templates/README.md: two tree rows for the new cloud/cause.mjs
+  and its test (2026-12-23, 91.1).
 - templates/scripts/__tests__/refill.test.mjs: the snapshot
   helper keys files by `/` on every platform, so the settle
   dry-run test finds `plan/AUDIT.md` on Windows too; it failed
