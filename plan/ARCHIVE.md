@@ -363,3 +363,5 @@ still pending at the move and live on as specs.
 - 2026-12-23 · 92.2 · A landmark missing at a sibling viewport is a finding · c557548b..c557548b
 - 2026-12-23 · 92.3 · An ellipsis clipping text with no escape is a finding · 1b0eb490..605e289a
 - 2026-12-23 · 92.4 · A declared exception now suppresses its matching finding · 12ce6c69..12ce6c69
+- 2026-12-23 · 92.5 · cli-ci now fails red on any new walk finding · 83440333..22dadd3a
+- 2026-12-23 · 92 · spec complete: a clipped, vanished-landmark, unescaped-ellipsis or declared-exception finding now fails a pull request through `cli-ci`'s own short walk (`packages/cli/scripts/walk-ci.mjs`), on a scenario with no board-mutating beats so the gate stays deterministic — the overlap check the Design section named alongside the other three was never given an A-ID or a chunk across 92.1-92.5 and the "three widths (390/768/1280)" line stayed two; both are real, left for `/expand` as an AUDIT row rather than built speculatively here · deleted in (this commit)

@@ -195,20 +195,6 @@
   it.
 - source: dry-run
 
-### [ ] [MED] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them
-- category: ui-comprehension
-- observation: the "Claims by person" rail force-ellipsizes
-  claim titles (`packages/cli/src/styles/nexus.css:1664`)
-  while `packages/cli/src/ui/plan.jsx:165` renders the title
-  span with no `title` attribute, so entries read "Season
-  standing…", "Roster import fr…", "Fixture clash det…" with no
-  way to see the rest short of cross-referencing the numeric
-  chunk id in the main list.
-- evidence: fleet-to-tug--desktop--board.png, walk-51363695263.
-- suggested fix: add `title={t}` to the claim title span,
-  `packages/cli/src/ui/plan.jsx:165`.
-- source: walk
-
 ### [ ] [LOW] /cloud @ desktop (cloud-token) — two differently-labeled buttons do the same thing
 - category: ui-comprehension
 - observation: `packages/cli/src/screens/CloudLoop.jsx:51`
@@ -278,6 +264,15 @@
 - source: dry-run
 
 ## Done
+
+### [x] [MED] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them — fixed by `a18df6c2`
+- category: ui-comprehension
+- resolution: `title={t}` on the claims rail's title span
+  (`packages/cli/src/ui/plan.jsx:165`), found live by 92.5's
+  own walk-ci smoke test; the board's main-list chunk-title
+  span (`packages/cli/src/screens/board/parts.jsx:112`) had
+  the identical gap and got the same fix.
+- source: walk
 
 ### [x] [MED] /onboarding/welcome @ desktop (plain-folder) — the stepper's step explanation is mobile-only; desktop gets a hover tooltip instead — fixed by `d0ea726`
 - category: ui-comprehension

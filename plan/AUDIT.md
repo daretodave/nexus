@@ -45,23 +45,6 @@
   and `prompts/adopt.md`.
 - source: plan/CRITIQUE.md (Pending)
 
-### [ ] [MED, 4.2] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them
-- category: ui-comprehension
-- impact: 6, ease: 7
-- evidence: the "Claims by person" rail force-ellipsizes claim
-  titles (`packages/cli/src/styles/nexus.css:1664`, `.cr-claim
-  .t { ... text-overflow: ellipsis; }`) while
-  `packages/cli/src/ui/plan.jsx:165` renders the title span
-  `<span className="t">{t}</span>` with no `title` attribute —
-  confirmed unchanged at these exact lines this tick. Entries
-  read "Season standing…", "Roster import fr…" with no way to
-  see the rest short of cross-referencing the chunk id
-  elsewhere.
-- next: add `title={t}` to the claim title span,
-  `packages/cli/src/ui/plan.jsx:165` (same pattern as the
-  already-shipped `TileEvent` title fix for #208).
-- source: plan/CRITIQUE.md (Pending; walk-sourced)
-
 ### [ ] [D, 3.2] templates/README.md:151 — the `plan/support.mjs` Layout-tree bullet is a 100+ word run-on, breaking the tree's scannable format
 - category: voice
 - impact: 4, ease: 8
@@ -90,7 +73,48 @@
 - source: plan/CRITIQUE.md (Pending) — carried forward from
   the 2026-12-18 AUDIT pass, re-verified
 
+### [ ] [LOW, 1.8] packages/cli/scripts/walk.mjs — the walk never checks two overlapping text boxes, though spec 92's Design named it among "what is left"
+- category: coverage
+- impact: 3, ease: 6
+- evidence: `plan/92-walk-sees-what-people-see.md`'s Design
+  listed four checks to build — clipped, a vanished landmark,
+  an unescaped ellipsis, two text boxes overlapping — and its
+  Why section counted "overlap" among what the first chunk
+  left undone; 92.1-92.5 shipped A1 (clipped), A2 (vanished),
+  A3 (ellipsis), A5 (declared exceptions) and A4 (`cli-ci`),
+  but no A-ID or chunk was ever written for the overlap check
+  before the spec closed complete on 2026-12-23.
+- next: a candidate (or a direct `/plot`) for an `overlapOf()`
+  in `packages/cli/scripts/walk.mjs`, parallel to `clippedOf`/
+  `ellipsisOf`: two elements' rects intersecting with neither
+  hidden and no `data-walk-ok` (92.4) declaring it meant. Not
+  urgent — no real overlapping-content bug has been seen; the
+  original Why section inferred the risk from "seven setup
+  steps squeezed into two columns," never from a finding.
+- source: spec 92 close (92.5)
+
 ## Done
+
+### [x] [MED, 4.2] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them — this commit
+- category: ui-comprehension
+- impact: 6, ease: 7
+- evidence: the "Claims by person" rail force-ellipsizes claim
+  titles (`packages/cli/src/styles/nexus.css:1664`, `.cr-claim
+  .t { ... text-overflow: ellipsis; }`) while
+  `packages/cli/src/ui/plan.jsx:165` renders the title span
+  `<span className="t">{t}</span>` with no `title` attribute —
+  confirmed unchanged at these exact lines this tick. Entries
+  read "Season standing…", "Roster import fr…" with no way to
+  see the rest short of cross-referencing the chunk id
+  elsewhere.
+- next: add `title={t}` to the claim title span,
+  `packages/cli/src/ui/plan.jsx:165` (same pattern as the
+  already-shipped `TileEvent` title fix for #208).
+- source: plan/CRITIQUE.md (Pending; walk-sourced); fixed as
+  92.5's own walk-ci smoke test caught this live on `/board`,
+  the same line the row already named. `packages/cli/src/screens/board/parts.jsx:112`'s
+  sibling chunk-title span (`.tt`, the board's main list, not
+  the claims rail) had the identical gap and got the same fix.
 
 ### [x] [MED, 5.4] plan/AUDIT.md Pending, plan/CRITIQUE.md Pending — six more rows describe docs already fixed, left unchecked — this commit
 - category: queue-hygiene
