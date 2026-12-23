@@ -49,7 +49,7 @@ const snapshot = (root) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const abs = path.join(dir, e.name);
       if (e.isDirectory()) walk(abs);
-      else out[path.relative(root, abs)] = fs.readFileSync(abs, 'utf8');
+      else out[path.relative(root, abs).split(path.sep).join('/')] = fs.readFileSync(abs, 'utf8');
     }
   };
   walk(root);

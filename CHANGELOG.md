@@ -9,6 +9,10 @@
 > it touched. Surfaced at upgrade time — see
 > `playbooks/upgrade.md`.
 
+- templates/scripts/__tests__/refill.test.mjs: the snapshot
+  helper keys files by `/` on every platform, so the settle
+  dry-run test finds `plan/AUDIT.md` on Windows too; it failed
+  there, and turned the gate red (2026-12-23, this commit).
 - templates/scripts/__tests__/ui-walk-knobs.test.mjs: a new
   file, split out of improve-readers.test.mjs's UI-walk
   assertions, so the improvement dial's coverage of the UI
