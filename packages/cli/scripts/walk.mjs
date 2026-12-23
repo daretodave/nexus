@@ -386,8 +386,28 @@ function domFacts() {
     what: what(el), hidden: hiddenOf(el), alt: el.getAttribute('alt'), src: el.currentSrc || el.getAttribute('src') || '',
     ariaHidden: el.getAttribute('aria-hidden') === 'true', role: el.getAttribute('role') || '',
   }));
+  // Text cut by a CSS ellipsis or line-clamp (A3): any element whose own computed style requests truncation
+  // (text-overflow: ellipsis with overflow not visible, or -webkit-line-clamp) and whose box actually cuts text
+  // (scrollWidth/scrollHeight past its client box). Neither property inherits, so only the element actually styled
+  // this way can ever match — an ancestor or descendant never duplicates the finding. Scoped to elements that have
+  // some text at all, which is cheap to check before the computed-style lookup. `title`/`aria-label`/
+  // `aria-labelledby` ride along as facts; ellipsisOf() (pure, in walk.mjs's module scope) decides whether one of
+  // them is the one-tap escape (A3) — mirrors that function's doc comment on why this copy has to stay inline.
+  const ellipsis = [...document.body.querySelectorAll('*')].filter((el) => el.textContent && el.textContent.trim()).map((el) => {
+    const cs = getComputedStyle(el);
+    const clamp = cs.webkitLineClamp && cs.webkitLineClamp !== 'none';
+    const singleLine = cs.textOverflow === 'ellipsis' && cs.overflow !== 'visible';
+    const textClipped = (!!clamp && el.scrollHeight > el.clientHeight + 1) || (!!singleLine && el.scrollWidth > el.clientWidth + 1);
+    return {
+      what: what(el), hidden: hiddenOf(el), textClipped,
+      ariaLabel: el.getAttribute('aria-label') || '',
+      labelledBy: textOf(el.getAttribute('aria-labelledby')),
+      title: el.getAttribute('title') || '',
+      text: el.innerText || el.textContent || '',
+    };
+  });
   const doc = document.documentElement;
-  return { controls, content, images, scrollWidth: Math.max(doc.scrollWidth, document.body ? document.body.scrollWidth : 0), clientWidth: doc.clientWidth };
+  return { controls, content, images, ellipsis, scrollWidth: Math.max(doc.scrollWidth, document.body ? document.body.scrollWidth : 0), clientWidth: doc.clientWidth };
 }
 
 /** Open one screen in a fresh context and write down what it shows. */
@@ -439,7 +459,9 @@ async function walkScreen(browser, demo, { scenario, route, viewport, a, staged 
       overflowPx: overflowOf(facts), unnamed: unnamedOf(facts.controls), noAlt: noAltOf(facts.images, token),
       // One call, one CAP: a screen busy with clipped content doesn't get a separate budget of findings for
       // controls and another for content, it shares the same 20-line cap and dedup.
-      clipped: clippedOf([...facts.controls, ...facts.content]), png,
+      clipped: clippedOf([...facts.controls, ...facts.content]),
+      // Text cut by an ellipsis or line-clamp with no one-tap escape (A3): its own CAP and dedup, same convention.
+      ellipsis: ellipsisOf(facts.ellipsis), png,
       // Scratch: this screen's raw content facts, kept only long enough for walk()'s post-pass to cross-reference
       // the sibling viewport of the same route (A2). Deleted before walk.json is written — never part of the schema.
       _content: facts.content,
