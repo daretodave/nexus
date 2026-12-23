@@ -18,7 +18,8 @@
 //
 // It writes <out>/walk.json and the PNGs (default out: .scratch/walk/<iso>/ at the repo root, gitignored).
 // Exit 0 with findings in the JSON; 1 when the UI is not built or the demo fails; 2 on a bad flag or no Chrome.
-// Never a CI gate and never a screenshot diff: the loop reads the findings and decides.
+// Never a CI gate itself, and never a screenshot diff: the loop reads the findings and decides. walk-ci.mjs (92.5)
+// is the narrow, gating sibling: one scenario, every route, red on any finding, wired into cli-ci.yml.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
