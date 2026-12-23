@@ -122,15 +122,6 @@
 - conflicts: none.
 
 
-### [ ] [score 6.0] Coding-agent loops are named by shape: turn, goal, time, or proactive
-- proposed: 2026-12-03 (research)
-- source signals: field (2026-12-03): Guidance for coding-agent loops sorts them into four shapes - turn, goal, time, and proactive based - and advises starting with the simplest shape, adding the rest only when it stops being enough.
-- rationale: naming the shape a lane's own loop already is would let an author pick one on purpose, and catch a lane drifting into a shape it never meant to be.
-- proposed scope: whether the march or lanes doc should name its own loop's shape explicitly, and give a new lane author a one-line prompt to pick a shape before writing one.
-- estimated chunks: unknown until specced
-- conflicts: none known.
-- generator: research · filed 2026-12-03
-
 ### [ ] [score 6.0] AI review gates earn trust only when tuned to block critical risk and suppress noise
 - proposed: 2026-12-03 (research)
 - source signals: field (2026-12-03): Guidance for AI code review inside a CI pipeline converges on keeping a gate tight: block only the critical-risk class of finding and keep everyday noise low, because a noisy gate teaches people to r…
@@ -357,6 +348,16 @@
 - generator: expand · filed 2026-12-18
 
 ## Promoted
+
+### [promoted 2026-12-23 → spec 114] [score 6.0] Coding-agent loops are named by shape: turn, goal, time, or proactive
+- proposed: 2026-12-03 (research)
+- source signals: field (2026-12-03): Guidance for coding-agent loops sorts them into four shapes - turn, goal, time, and proactive based - and advises starting with the simplest shape, adding the rest only when it stops being enough.
+- rationale: naming the shape a lane's own loop already is would let an author pick one on purpose, and catch a lane drifting into a shape it never meant to be.
+- proposed scope: whether the march or lanes doc should name its own loop's shape explicitly, and give a new lane author a one-line prompt to pick a shape before writing one.
+- estimated chunks: unknown until specced
+- conflicts: none known.
+- generator: research · filed 2026-12-03
+- promoted: 2026-12-23, auto (motion-stall react, #210), veto #217
 
 ### [promoted 2026-12-23 → spec 113] [score 6.0] Headless review and build agents in CI are steered toward read-only checkouts and an explicit file…
 - proposed: 2026-11-30 (research)
