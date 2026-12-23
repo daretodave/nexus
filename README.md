@@ -1,5 +1,9 @@
 # nexus
 
+<p align="center">
+  <img src="./assets/gifs/readme-hero.gif" width="100%" alt="Four chunks leave a spec one at a time, ride the loop through pick, build, gate, commit and push, and land on main as commits until the plan says nothing left to build">
+</p>
+
 > Turn a repo into a project that ships itself. You write a
 > spec; nexus breaks it into chunks and gives your agent the
 > verbs to build them one at a time: pick, build, gate,
@@ -9,15 +13,26 @@
 > loop it over the weekend. Stack-agnostic, agent-agnostic, $0
 > marginal on Claude Pro/Max and a public repo.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Built for Claude Code](https://img.shields.io/badge/built%20for-Claude%20Code-d97757)](https://claude.com/claude-code)
-[![npm: @usenexus/cli](https://img.shields.io/npm/v/@usenexus/cli?label=npx%20%40usenexus%2Fcli)](https://www.npmjs.com/package/@usenexus/cli)
-[![Status: stable](https://img.shields.io/badge/status-stable-success)](#)
-[![Methodology + templates](https://img.shields.io/badge/kind-methodology%20%2B%20templates-lightgrey)](#)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](./CONTRIBUTING.md)
+```bash
+npx @usenexus/cli     # at your project's root: adopts nexus if new, then opens the cockpit
+```
 
-[![march](https://github.com/daretodave/nexus/actions/workflows/march.yml/badge.svg)](https://github.com/daretodave/nexus/actions/workflows/march.yml)
-This kit ships itself — see [`nexus runs on nexus`](#nexus-runs-on-nexus) below for the full case.
+[![npm: @usenexus/cli](https://img.shields.io/npm/v/@usenexus/cli?label=%40usenexus%2Fcli&style=flat-square&color=4CECE7&labelColor=080A1B)](https://www.npmjs.com/package/@usenexus/cli)
+[![march](https://img.shields.io/github/actions/workflow/status/daretodave/nexus/march.yml?label=march&style=flat-square&labelColor=080A1B)](https://github.com/daretodave/nexus/actions/workflows/march.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-AC89FC?style=flat-square&labelColor=080A1B)](./LICENSE)
+[![Built for Claude Code](https://img.shields.io/badge/built%20for-Claude%20Code-d97757?style=flat-square&labelColor=080A1B)](https://claude.com/claude-code)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-61DD9D?style=flat-square&labelColor=080A1B)](./CONTRIBUTING.md)
+
+**[Three doors in](#three-doors-in)** ·
+**[How it works](#how-it-works)** ·
+**[What you get](#what-you-get)** ·
+**[Playbooks](#pick-a-playbook)** ·
+**[The intervention spectrum](#the-intervention-spectrum)** ·
+**[Upgrade](#used-v1-on-v2)**
+
+The loop above, [still](./assets/gifs/readme-hero.png). This kit
+ships itself — see [`nexus runs on nexus`](#nexus-runs-on-nexus)
+below for the full case.
 
 ## Is this for you?
 
@@ -115,6 +130,109 @@ other agent follows
 
 ---
 
+## How it works
+
+![The plan shape: a spec ends in chunks, each chunk closes acceptance IDs, a finished chunk leaves the plan as one archive line](./assets/plan-shape.svg)
+
+**The plan.** Each spec under `plan/` ends in chunks (S/M/L,
+one session each) that close acceptance IDs (`A1`, `A2`, never
+renumbered); a finished chunk leaves one line in
+`plan/ARCHIVE.md` — the plan only shrinks. See
+[`concepts/plan-shape.md`](./concepts/plan-shape.md).
+
+![The loop: /next builds one chunk and stops; /heads-down asks every question up front, then builds many; /march runs one tick per interval](./assets/loop.svg)
+
+**The verbs.** `/next` builds one chunk and stops;
+`/heads-down` claims a list and loops `/next` on defaults;
+`/march` is the timed dispatcher, by hand or on GitHub Actions.
+Full verb list: [What you get](#what-you-get), below. (The
+opener's "pick, build, gate, commit, push" is what one of
+these commands does per chunk, not a separate list.)
+
+![How work lands: owner mode pushes main; contributor mode opens a pull request on next/<id>; both end on origin/main](./assets/landing.svg)
+
+**Owner mode.** The checkout decides how a chunk lands: the
+owner (an untracked `.owner` file) pushes main directly; every
+other checkout opens a pull request on `next/<id>`. See
+[`playbooks/owner-mode.md`](./playbooks/owner-mode.md).
+
+---
+
+## What you get
+
+User-facing verbs, then the loop's own (dispatched by `/march`
+or run by hand):
+
+| Command | Job |
+|---|---|
+| `/next` | One chunk, done fully: pick the first ready chunk, claim it, build it (a delegated builder), gate, close, land per owner mode. |
+| `/heads-down` | Every question up front, then a claimed list of chunks built one `/next` after another, on defaults, with ASCII progress. |
+| `/plot` | Put a task into the plan with its place in line (`asap`, `anytime`, or worked out); `and do` builds it now. |
+| `/bug` | Report a bug (a screenshot welcome). Reproduced, then fixed now if it is small, otherwise plotted. |
+| `/messy` | Dump messy thoughts. Kept raw (untracked), clustered into themes, refined into specs. |
+| `/oversight` | **The general-purpose interactive command.** Pause, brief, ask targeted questions, adjust the plan, promote candidates into specs. |
+| `/jot` | **The user's quickfire.** Drop a free-text observation into `plan/CRITIQUE.md` and push, in seconds. The next `/iterate` tick scores it (with a `+0.5` user-source bump) and ships the fix. No questions back. |
+| `/march` | Outer dispatcher, the autonomous entry point: triage → critique → chunk → data → expand → iterate. |
+| `/iterate` | Audit the project, ship one improvement. The endgame once the plan is empty. |
+| `/critique` | External-observer pass — visit the live site as a stranger, file fresh-eyes findings. |
+| `/triage` | Read open GitHub issues, classify, label, route into the address loop. |
+| `/expand` | Read signals (audit, critique, spec drift, design landings, data growth) and propose candidate specs. [Posture-gated](./templates/plan/bearings.md#plan-expansion-posture): **bold** by default, **strict** to opt out. |
+| `/digest` | **The night shift.** Daily: writes the morning briefing to `plan/DIGEST.md`, runs breadth checks too slow for the per-commit path, proposes gate tunings as candidates (never applies them). Own workflow (`night.yml`), never dispatched by `/march`. |
+| `/tidy` | Clear claims nobody is working on; offer to close idle worktrees and delete merged branches. |
+| `/rebooting` | The reboot train (with `/reboot-ready`, `/reboot-resume`): park every running loop, then resume each from its ledger. |
+
+<details>
+<summary><b>The building blocks underneath</b>: some optional, some opt-in</summary>
+
+The building blocks underneath — some optional, some
+opt-in/demand-pull for projects that need them:
+
+| Command | Job |
+|---|---|
+| `/ship-a-chunk` | The build steps for one chunk (code, tests, close) that `/next`'s builder follows. |
+| `/plan-a-spec` | Write, refine or chunk one spec without shipping code. |
+| `/ship-data` | Add or repair one record in the GitHub-as-DB (optional — only for projects with structured data; see [`customization/data-layer.md`](./customization/data-layer.md)). |
+| `/ship-migration` | Ship one database migration — additive only, enforced by a linter; destructive changes escalate to `/oversight` (optional — only for `pure-db` / `hybrid-with-managed-postgres` projects). |
+| `/bootstrap` | **Opt-in executor.** Takes a project from tokens-in to a green deploy + ticking cloud loop by driving provider CLIs (`gh`, `vercel`, `supabase`) and propagating secrets through the two-ring vault (see [`customization/secrets.md`](./customization/secrets.md)). State-aware, idempotent, never destructive. See [`customization/bootstrap-automation.md`](./customization/bootstrap-automation.md). |
+| `/ship-asset` | Render and ship one brand asset (OG image, favicon, social card, SVG → PNG, wordmark variant), for `Surface: site` / `hybrid` (see [`customization/branding.md`](./customization/branding.md)). Demand-pull — drains findings filed by `/critique`, `/iterate` or `/oversight`. Omit if not adopting. |
+| `/moderate` | Drain the four moderation queues (`held`/`flagged`/`new-account`/`appeal`) one item per tick — approve/hide is loop-drainable, delete/ban always escalates to `/oversight`. UGC projects only (see [`customization/moderation-loop.md`](./customization/moderation-loop.md)); omit otherwise. |
+| `/design` | The Claude Design round trip: `prompt` writes the paste prompt from the plan, `addendum` only what changed since. Opt-in: only when the owner designs in Claude Design (see [`playbooks/design-handoff.md`](./playbooks/design-handoff.md)); omit otherwise. |
+
+</details>
+
+Plus specialist sub-agents (`scout`, `reader`, `brander` when
+adopted); a **verify gate** and **deploy gate** on every push
+(see [`customization/hermetic-e2e.md`](./customization/hermetic-e2e.md));
+an opt-in **enforcement layer** for Claude Code runners
+(permission allowlist, guard hooks, a pager; see
+[`customization/claude-code.md`](./customization/claude-code.md),
+[`playbooks/hands-off.md`](./playbooks/hands-off.md)); and
+state in `plan/README.md` + the specs, plus the queues
+`plan/AUDIT.md` / `plan/CRITIQUE.md`.
+
+---
+
+## The intervention spectrum
+
+The loop scales from "I drive every step" to "I leave for the
+weekend." See [`intervention-spectrum.md`](./intervention-spectrum.md)
+for the full ladder; the short version:
+
+| Level | What you do | What the loop does |
+|---|---|---|
+| **0 — Manual** | Run `/next` (or any slash command) by hand. Review every diff. | Ships exactly what you ask, one chunk at a time. |
+| **1 — Supervised** | `/march` once. Review the diff. `/march` again. | One tick at a time, attended. |
+| **2 — Loop, attended** | `/heads-down` over a claimed list, or `/loop 30m /march`. Stay around. | Ticks every 30m. You can see deploys, intervene with `/oversight`. |
+| **3 — Loop, unattended** | `/loop 30m /march`. Walk away. | Hours of autonomous work. Deploy gate + audit trail keep it honest. |
+| **4 — 80-hour beast** | Same. Come back days later. | Every chunk archived, the plan empty, `/iterate` carrying the load. The site iterates itself. |
+
+Levels 3–4 require a reachable deploy gate, enough specs to
+chew through (or `/iterate` once the plan is empty), and a
+working `/oversight`. Level 4 is where the methodology earns
+its name — and the hardest to reach; most projects stay at 3.
+
+---
+
 ## TL;DR — clone + delegate the adoption
 
 > Door 2 in detail. Use this if you already have a `spec.md`.
@@ -194,83 +312,6 @@ direction for you.
 
 ---
 
-## How it works
-
-![The plan shape: a spec ends in chunks, each chunk closes acceptance IDs, a finished chunk leaves the plan as one archive line](./assets/plan-shape.svg)
-
-**The plan.** Each spec under `plan/` ends in chunks (S/M/L,
-one session each) that close acceptance IDs (`A1`, `A2`, never
-renumbered); a finished chunk leaves one line in
-`plan/ARCHIVE.md` — the plan only shrinks. See
-[`concepts/plan-shape.md`](./concepts/plan-shape.md).
-
-![The loop: /next builds one chunk and stops; /heads-down asks every question up front, then builds many; /march runs one tick per interval](./assets/loop.svg)
-
-**The verbs.** `/next` builds one chunk and stops;
-`/heads-down` claims a list and loops `/next` on defaults;
-`/march` is the timed dispatcher, by hand or on GitHub Actions.
-Full verb list: [What you get](#what-you-get), below. (The
-opener's "pick, build, gate, commit, push" is what one of
-these commands does per chunk, not a separate list.)
-
-![How work lands: owner mode pushes main; contributor mode opens a pull request on next/<id>; both end on origin/main](./assets/landing.svg)
-
-**Owner mode.** The checkout decides how a chunk lands: the
-owner (an untracked `.owner` file) pushes main directly; every
-other checkout opens a pull request on `next/<id>`. See
-[`playbooks/owner-mode.md`](./playbooks/owner-mode.md).
-
----
-
-## What you get
-
-User-facing verbs, then the loop's own (dispatched by `/march`
-or run by hand):
-
-| Command | Job |
-|---|---|
-| `/next` | One chunk, done fully: pick the first ready chunk, claim it, build it (a delegated builder), gate, close, land per owner mode. |
-| `/heads-down` | Every question up front, then a claimed list of chunks built one `/next` after another, on defaults, with ASCII progress. |
-| `/plot` | Put a task into the plan with its place in line (`asap`, `anytime`, or worked out); `and do` builds it now. |
-| `/bug` | Report a bug (a screenshot welcome). Reproduced, then fixed now if it is small, otherwise plotted. |
-| `/messy` | Dump messy thoughts. Kept raw (untracked), clustered into themes, refined into specs. |
-| `/oversight` | **The general-purpose interactive command.** Pause, brief, ask targeted questions, adjust the plan, promote candidates into specs. |
-| `/jot` | **The user's quickfire.** Drop a free-text observation into `plan/CRITIQUE.md` and push, in seconds. The next `/iterate` tick scores it (with a `+0.5` user-source bump) and ships the fix. No questions back. |
-| `/march` | Outer dispatcher, the autonomous entry point: triage → critique → chunk → data → expand → iterate. |
-| `/iterate` | Audit the project, ship one improvement. The endgame once the plan is empty. |
-| `/critique` | External-observer pass — visit the live site as a stranger, file fresh-eyes findings. |
-| `/triage` | Read open GitHub issues, classify, label, route into the address loop. |
-| `/expand` | Read signals (audit, critique, spec drift, design landings, data growth) and propose candidate specs. [Posture-gated](./templates/plan/bearings.md#plan-expansion-posture): **bold** by default, **strict** to opt out. |
-| `/digest` | **The night shift.** Daily: writes the morning briefing to `plan/DIGEST.md`, runs breadth checks too slow for the per-commit path, proposes gate tunings as candidates (never applies them). Own workflow (`night.yml`), never dispatched by `/march`. |
-| `/tidy` | Clear claims nobody is working on; offer to close idle worktrees and delete merged branches. |
-| `/rebooting` | The reboot train (with `/reboot-ready`, `/reboot-resume`): park every running loop, then resume each from its ledger. |
-
-The building blocks underneath — some optional, some
-opt-in/demand-pull for projects that need them:
-
-| Command | Job |
-|---|---|
-| `/ship-a-chunk` | The build steps for one chunk (code, tests, close) that `/next`'s builder follows. |
-| `/plan-a-spec` | Write, refine or chunk one spec without shipping code. |
-| `/ship-data` | Add or repair one record in the GitHub-as-DB (optional — only for projects with structured data; see [`customization/data-layer.md`](./customization/data-layer.md)). |
-| `/ship-migration` | Ship one database migration — additive only, enforced by a linter; destructive changes escalate to `/oversight` (optional — only for `pure-db` / `hybrid-with-managed-postgres` projects). |
-| `/bootstrap` | **Opt-in executor.** Takes a project from tokens-in to a green deploy + ticking cloud loop by driving provider CLIs (`gh`, `vercel`, `supabase`) and propagating secrets through the two-ring vault (see [`customization/secrets.md`](./customization/secrets.md)). State-aware, idempotent, never destructive. See [`customization/bootstrap-automation.md`](./customization/bootstrap-automation.md). |
-| `/ship-asset` | Render and ship one brand asset (OG image, favicon, social card, SVG → PNG, wordmark variant), for `Surface: site` / `hybrid` (see [`customization/branding.md`](./customization/branding.md)). Demand-pull — drains findings filed by `/critique`, `/iterate` or `/oversight`. Omit if not adopting. |
-| `/moderate` | Drain the four moderation queues (`held`/`flagged`/`new-account`/`appeal`) one item per tick — approve/hide is loop-drainable, delete/ban always escalates to `/oversight`. UGC projects only (see [`customization/moderation-loop.md`](./customization/moderation-loop.md)); omit otherwise. |
-| `/design` | The Claude Design round trip: `prompt` writes the paste prompt from the plan, `addendum` only what changed since. Opt-in: only when the owner designs in Claude Design (see [`playbooks/design-handoff.md`](./playbooks/design-handoff.md)); omit otherwise. |
-
-Plus specialist sub-agents (`scout`, `reader`, `brander` when
-adopted); a **verify gate** and **deploy gate** on every push
-(see [`customization/hermetic-e2e.md`](./customization/hermetic-e2e.md));
-an opt-in **enforcement layer** for Claude Code runners
-(permission allowlist, guard hooks, a pager; see
-[`customization/claude-code.md`](./customization/claude-code.md),
-[`playbooks/hands-off.md`](./playbooks/hands-off.md)); and
-state in `plan/README.md` + the specs, plus the queues
-`plan/AUDIT.md` / `plan/CRITIQUE.md`.
-
----
-
 ## Pick a playbook
 
 Door 3, in detail — the router above picked one of these.
@@ -292,6 +333,9 @@ that figure (`new-project.md`: 2–3 hours; `existing-project.md`:
 | Local loop is happy; want it ticking while your laptop is closed *(opt-in)* | [`playbooks/cloud-loop.md`](./playbooks/cloud-loop.md)<br>Runs the loop in the cloud: a few files, the secrets, one validation run. | ~30 min |
 | Want to walk away for real — "unattended" and "hands-off" are different claims | [`playbooks/hands-off.md`](./playbooks/hands-off.md)<br>Closes the silent-death modes between walking away and it actually being safe. | ~1 day (dry run) |
 | Something's broken, right now | [`playbooks/recovery.md`](./playbooks/recovery.md)<br>The incident runbook, written to be read during the incident. | varies |
+
+<details>
+<summary><b>Caveats, by playbook</b></summary>
 
 Caveats, by playbook:
 
@@ -340,33 +384,42 @@ Caveats, by playbook:
   wedged git, churn loops, drift, outages, expired secrets,
   corrupted state. Never force-pushes, never bypasses a gate.
 
+</details>
+
 Prefer a numbered checklist over picking a playbook? Jump to
 [How to use this kit](#how-to-use-this-kit) below.
 
 ---
 
-## The intervention spectrum
+## How to use this kit
 
-The loop scales from "I drive every step" to "I leave for the
-weekend." See [`intervention-spectrum.md`](./intervention-spectrum.md)
-for the full ladder; the short version:
+> The manual-path equivalent of [Pick a
+> playbook](#pick-a-playbook) above — skip it if you already
+> delegated adoption to an agent.
 
-| Level | What you do | What the loop does |
-|---|---|---|
-| **0 — Manual** | Run `/next` (or any slash command) by hand. Review every diff. | Ships exactly what you ask, one chunk at a time. |
-| **1 — Supervised** | `/march` once. Review the diff. `/march` again. | One tick at a time, attended. |
-| **2 — Loop, attended** | `/heads-down` over a claimed list, or `/loop 30m /march`. Stay around. | Ticks every 30m. You can see deploys, intervene with `/oversight`. |
-| **3 — Loop, unattended** | `/loop 30m /march`. Walk away. | Hours of autonomous work. Deploy gate + audit trail keep it honest. |
-| **4 — 80-hour beast** | Same. Come back days later. | Every chunk archived, the plan empty, `/iterate` carrying the load. The site iterates itself. |
-
-Levels 3–4 require a reachable deploy gate, enough specs to
-chew through (or `/iterate` once the plan is empty), and a
-working `/oversight`. Level 4 is where the methodology earns
-its name — and the hardest to reach; most projects stay at 3.
+1. **Read this README**, then
+   [`concepts/architecture.md`](./concepts/architecture.md).
+2. **Pick your playbook** and read it end-to-end first — see
+   its time in the [table above](#pick-a-playbook), saves
+   hours.
+3. **Copy templates into your repo**, replacing all 9
+   placeholders
+   ([`templates/README.md`](./templates/README.md#placeholders)),
+   then **prune what you don't need**
+   ([`playbooks/new-project.md` §4](./playbooks/new-project.md#4-copy-the-rest-of-the-templates)).
+   Write real specs into `plan/`.
+4. **Wire CI/CD**
+   ([`playbooks/ci-providers.md`](./playbooks/ci-providers.md)),
+   then **customize** per `customization/`.
+5. **First invocation: `/next`**, by hand — don't start with
+   `/loop /march`.
 
 ---
 
 ## What's in this kit
+
+<details>
+<summary><b>The tree</b></summary>
 
 ```
 nexus/
@@ -382,7 +435,7 @@ nexus/
 ├── package.json                       # the kit's own verify gate wiring
 ├── nexus.secrets.json                 # secrets by name, never a value
 ├── assets/                            # generated SVG diagrams; never hand-edited
-│   └── gifs/fleet-to-tug.gif          # + its .png poster: the GUI demo recording
+│   └── gifs/readme-hero.gif           # + fleet-to-tug.gif, .png posters: the loop, the GUI demo
 ├── scripts/                           # verify.mjs's legs, one dir each
 │   ├── verify.mjs                     # the gate: every leg (agents.md rule 3)
 │   ├── diagrams.mjs                   # + gifs.mjs, cadence-twins.mjs, pulse.mjs: diagrams + health
@@ -430,33 +483,10 @@ nexus/
     └── scripts/                       # + 5 dirs: cloud loops, data, secrets
 ```
 
+</details>
+
 The templates are the artifacts. Everything else explains how to
 adapt them.
-
----
-
-## How to use this kit
-
-> The manual-path equivalent of [Pick a
-> playbook](#pick-a-playbook) above — skip it if you already
-> delegated adoption to an agent.
-
-1. **Read this README**, then
-   [`concepts/architecture.md`](./concepts/architecture.md).
-2. **Pick your playbook** and read it end-to-end first — see
-   its time in the [table above](#pick-a-playbook), saves
-   hours.
-3. **Copy templates into your repo**, replacing all 9
-   placeholders
-   ([`templates/README.md`](./templates/README.md#placeholders)),
-   then **prune what you don't need**
-   ([`playbooks/new-project.md` §4](./playbooks/new-project.md#4-copy-the-rest-of-the-templates)).
-   Write real specs into `plan/`.
-4. **Wire CI/CD**
-   ([`playbooks/ci-providers.md`](./playbooks/ci-providers.md)),
-   then **customize** per `customization/`.
-5. **First invocation: `/next`**, by hand — don't start with
-   `/loop /march`.
 
 ---
 
