@@ -9,7 +9,8 @@
 // then records the final path, console errors, page errors, failed requests and 5xx, any 4xx on an endpoint the
 // scenario stages (an endpoint the demo does not stage answers 404 by design, and is allow-listed), horizontal
 // overflow, controls and content cut off where no scroll reaches them, buttons and links with no name, images with
-// no alt, and one PNG.
+// no alt, a named landmark drawn at one viewport and missing (absent or hidden) at another of the same screen, and
+// one PNG.
 //
 // It writes <out>/walk.json and the PNGs (default out: .scratch/walk/<iso>/ at the repo root, gitignored).
 // Exit 0 with findings in the JSON; 1 when the UI is not built or the demo fails; 2 on a bad flag or no Chrome.
@@ -286,9 +287,30 @@ export function clippedOf(rows) {
   return out;
 }
 
+/**
+ * A content landmark (a list/grid/table/region a person sees, from `content` facts) drawn at the sibling
+ * viewport(s) of the same scenario+route but not here: visible `there` and either absent from `here` or present but
+ * hidden there. Named by `nameOf(row) || row.what` (named landmarks match by accessible name; unnamed ones by their
+ * stable tag/id/class signature), deduped, at most CAP. Run both directions (here=desktop/there=mobile and back) so
+ * either direction of "drawn at one viewport, missing at another" (A2) is caught.
+ */
+export function vanishedOf(hereRows, thereRows) {
+  const visibleHere = new Set();
+  for (const r of hereRows || []) if (!r.hidden) visibleHere.add(nameOf(r) || r.what);
+  const out = [];
+  for (const r of thereRows || []) {
+    if (r.hidden) continue;
+    const name = nameOf(r) || r.what;
+    if (visibleHere.has(name)) continue;
+    if (!out.includes(name)) out.push(name);
+    if (out.length >= CAP) break;
+  }
+  return out;
+}
+
 /** How many findings one screen holds (the human summary's count; walk.json keeps the lines). */
 export function findingCount(s) {
-  return s.console.length + s.pageErrors.length + s.failed.length + (s.overflowPx > 0 ? 1 : 0) + s.unnamed.length + s.noAlt.length + (s.clipped?.length || 0);
+  return s.console.length + s.pageErrors.length + s.failed.length + (s.overflowPx > 0 ? 1 : 0) + s.unnamed.length + s.noAlt.length + (s.clipped?.length || 0) + (s.vanished?.length || 0);
 }
 
 // In the page: the raw facts the pure rules decide on. Serialised by playwright, so it uses the DOM alone.
@@ -398,6 +420,9 @@ async function walkScreen(browser, demo, { scenario, route, viewport, a, staged 
       // One call, one CAP: a screen busy with clipped content doesn't get a separate budget of findings for
       // controls and another for content, it shares the same 20-line cap and dedup.
       clipped: clippedOf([...facts.controls, ...facts.content]), png,
+      // Scratch: this screen's raw content facts, kept only long enough for walk()'s post-pass to cross-reference
+      // the sibling viewport of the same route (A2). Deleted before walk.json is written — never part of the schema.
+      _content: facts.content,
     };
   } finally {
     open = false;
@@ -432,6 +457,7 @@ export async function walk(a, log = () => {}) {
       const staged = stagedFor({ hasStage: !!createRepoStage(scenario, { clock: realClock() }) });
       let demo;
       try { demo = await startDemo({ scenario, dist }); } catch (e) { throw Object.assign(new Error(`the demo "${scenario}" did not start: ${e.message}`), { exit: 1 }); }
+      const start = screens.length;
       try {
         for (const viewport of a.viewports) {
           for (const route of a.routes) {
@@ -440,6 +466,14 @@ export async function walk(a, log = () => {}) {
             log(s);
           }
         }
+        // A2 post-pass: every viewport of this scenario is open now, so each route's screens can be cross-
+        // referenced against their sibling viewport(s) of the SAME route before the scratch facts are dropped.
+        const scenarioScreens = screens.slice(start);
+        for (const s of scenarioScreens) {
+          const there = scenarioScreens.filter((o) => o.route === s.route && o.viewport !== s.viewport).flatMap((o) => o._content || []);
+          s.vanished = vanishedOf(s._content, there);
+        }
+        for (const s of scenarioScreens) delete s._content;
       } finally {
         await demo.close().catch(() => {});
       }

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ROUTES, VIEWPORTS, DEFAULT_SCENARIOS, parseArgs, stagedRoutes, stagedFor, isStaged, classifyResponse, isRealFailure,
   keepConsole, consoleLine, redact, shortUrl, overflowOf, nameOf, unnamedOf, noAltOf, pngName, screenUrl, finalPath,
-  clippedOf, findingCount, stamp, walk, seenFrom,
+  clippedOf, findingCount, stamp, walk, seenFrom, vanishedOf,
 } from '../scripts/walk.mjs';
 import { startDemo } from '../server/demo.mjs';
 import { scenarioNames } from '../server/demo/scenarios.mjs';
@@ -211,6 +211,34 @@ test('a control cut off where no scroll reaches it is a finding; one in full vie
   assert.equal(findingCount({ ...clean, clipped: clippedOf(rows) }), 2);
 });
 
+test('vanishedOf (A2): a landmark drawn at one viewport and missing (absent or hidden) at its sibling is a finding that names it', () => {
+  const desktop = [
+    { what: 'ul.chunks', ariaLabel: 'Open chunks', hidden: false },
+    { what: 'table.secrets', ariaLabel: '', hidden: false },
+  ];
+  // "Open chunks" is drawn at desktop and simply absent from the mobile screen's rows.
+  const mobileAbsent = [{ what: 'table.secrets', ariaLabel: '', hidden: false }];
+  assert.deepEqual(vanishedOf(mobileAbsent, desktop), ['Open chunks']);
+  // Present at both viewports: not a finding, in either direction.
+  assert.deepEqual(vanishedOf(desktop, mobileAbsent), []);
+  assert.deepEqual(vanishedOf(desktop, desktop), []);
+  // Present at mobile but hidden there counts the same as absent.
+  const mobileHidden = [
+    { what: 'ul.chunks', ariaLabel: 'Open chunks', hidden: true },
+    { what: 'table.secrets', ariaLabel: '', hidden: false },
+  ];
+  assert.deepEqual(vanishedOf(mobileHidden, desktop), ['Open chunks']);
+  // An unnamed landmark falls back to its tag/id/class signature (`what`) as its identity.
+  const desktopUnnamed = [{ what: 'ul.panel#roster', ariaLabel: '', hidden: false }];
+  assert.deepEqual(vanishedOf([], desktopUnnamed), ['ul.panel#roster']);
+  // Dedup and CAP: vanishedOf follows the same convention as clippedOf/unnamedOf (at most 20, no repeats).
+  const many = Array.from({ length: 40 }, (_, i) => ({ what: `ul.l${i}`, ariaLabel: '', hidden: false }));
+  assert.equal(vanishedOf([], many).length, 20);
+  assert.equal(vanishedOf([], [...many, ...many]).length, 20, 'no repeats, even when the same row appears twice');
+  // One viewport selected: no sibling rows to compare against, never a crash, never a finding.
+  assert.deepEqual(vanishedOf(desktop, []), []);
+});
+
 test('seenFrom (A1): a grid wider than its hidden-overflow parent is clipped; the same grid in a scrolling parent is not', () => {
   // A grid 600px wide, flush against the left edge of a 1280px viewport.
   const grid = { left: 0, right: 600, width: 600 };
@@ -244,6 +272,9 @@ test('one PNG per screen, named by scenario, viewport and route; findings counte
   const clean = { console: [], pageErrors: [], failed: [], overflowPx: 0, unnamed: [], noAlt: [] };
   assert.equal(findingCount(clean), 0);
   assert.equal(findingCount({ ...clean, console: ['a'], failed: ['b', 'c'], overflowPx: 14, noAlt: ['d'] }), 5);
+  // vanished (A2) adds to the same count, and its absence (one-viewport runs never set it) still reads as 0.
+  assert.equal(findingCount({ ...clean, vanished: ['Open chunks'] }), 1);
+  assert.equal(findingCount({ ...clean, console: ['a'], vanished: ['Open chunks', 'Secrets'] }), 3);
 });
 
 test('with no dist/ the walk stops before anything starts and says to build', async () => {
