@@ -26,6 +26,7 @@ line goes; each line is a lock that times out, so it carries
 `since:`, `until:` and `max_age:`):
 
 - **73.1** · needs the owner at a terminal: `/doctor prompt-audit` is typed by a person, no cloud tick can run it · since: 2026-12-23 · until: the owner runs it on this repo · max_age: 14d
+- 112 · auto-promoted, veto until 2026-12-25 (#215) · max_age: 2d · fallback: release
 
 ## Specs
 
@@ -52,10 +53,11 @@ line goes; each line is a lock that times out, so it carries
 | 108 | Jump anywhere, do anything, from the keyboard | [108-jump-anywhere.md](108-jump-anywhere.md) | planned | Not chunked yet. |
 | 110 | Bring another agent | [110-any-agent-builds.md](110-any-agent-builds.md) | planned | Not chunked yet. |
 | 111 | Share a build as a film | [111-share-a-build.md](111-share-a-build.md) | planned | Not chunked yet. |
+| 112 | Onboarding Welcome's mobile CSS gets a stated ordering/visibility contract | [112-onboarding-mobile-contract.md](112-onboarding-mobile-contract.md) | planned | Not chunked yet. |
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
 are archived; 20 and 32 were the two left blocked when the
-plan moved to chunks on 2026-10-20). The next new spec is 112;
+plan moved to chunks on 2026-10-20). The next new spec is 113;
 99 is the footgun ladder's and is never handed out.
 New specs arrive through `/plot`, `/messy`, or `/oversight`
 promoting a [`CANDIDATES.md`](CANDIDATES.md)
