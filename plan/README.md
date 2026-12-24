@@ -36,7 +36,7 @@ line goes; each line is a lock that times out, so it carries
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 94 | A waiting question reaches you | [94-questions-reach-you.md](94-questions-reach-you.md) | planned · priority 2 | Not chunked yet. |
+| 94 | A waiting question reaches you | [94-questions-reach-you.md](94-questions-reach-you.md) | planned · priority 2 | 0 of 4 chunks |
 | 95 | While you were away | [95-while-you-were-away.md](95-while-you-were-away.md) | planned · priority 3 | Not chunked yet. |
 | 96 | Read what an agent changed, where it changed it | [96-read-the-diff.md](96-read-the-diff.md) | planned | Not chunked yet. |
 | 97 | Undo a chunk | [97-undo-a-chunk.md](97-undo-a-chunk.md) | planned | Not chunked yet. |

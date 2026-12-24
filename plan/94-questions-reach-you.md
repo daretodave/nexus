@@ -51,4 +51,37 @@ of the question after it was answered for them.
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **94.1** Tab title and favicon badge carry the live
+  count of open questions, clearing in every open tab the
+  moment any one is answered · S · closes A3 · partial A2 ·
+  needs —
+  - Follows `Make.jsx`'s existing `document.title` swap
+    (`src/screens/Make.jsx`); this generalizes it to every
+    open question across sessions, not just `/make`'s own.
+  - Notification permission is requested once, at the first
+    real question, never during onboarding; the choice
+    (granted or refused) is remembered so the page never asks
+    twice.
+- [ ] **94.2** Settings gains the three-way notification
+  choice (every question, only those with no safe default,
+  none) · S · partial A1 · needs 94.1
+  - "No safe default" reads the same recommended-option data
+    the six-minute countdown already computes
+    (`server/session.mjs`'s `askDefaults`), not a new rule.
+- [ ] **94.3** A desktop notification fires for a question
+  that matches the Settings choice while its tab is hidden —
+  the star, the question and the default — a second one a
+  minute before the deadline already on the ask view
+  (`deadline`, `server/session.mjs`), and only one notification
+  across several open tabs for the same question · L · closes
+  A1, A4, A5 · needs 94.2
+  - The notification's text comes from what the hub already
+    sent the tab (masked server-side, `server/secrets.mjs`'s
+    mask); it never reads an un-masked field to build the
+    body.
+  - Up to two answers sit on the notification where the
+    browser's Notification actions are supported; a click
+    opens the question.
+- [ ] **94.4** Answering a question, from any tab, closes its
+  outstanding notification and clears the title/icon count
+  everywhere · S · closes A2 · needs 94.1, 94.3
