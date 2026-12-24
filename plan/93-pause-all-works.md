@@ -37,8 +37,6 @@ park a hosted session gets when nexus stops, and
 
 ## Acceptance
 
-- **A3** A linked terminal session receives the park line, and
-  its car turns paused when its ledger says so.
 - **A5** `POST /api/train` is gone from `MISSING`, and the
   README no longer says it is unbuilt.
 
@@ -48,15 +46,9 @@ park a hosted session gets when nexus stops, and
   itself.
 
 ## Chunks
-Measure: 2 open · 3 closed · next A6
+Measure: 1 open · 4 closed · next A6
 
-- [ ] **93.3** A linked terminal session is steered into
-  `/reboot-ready` and its car turns paused · M · closes A3 ·
-  needs —
-  - Delivery through the existing steer hook
-    (`.claude/hooks/steer.mjs`), not a new channel.
 - [ ] **93.4** Fleet's train dock reads real `/api/train`
-  state; the route leaves `MISSING` · S · closes A5 · needs
-  93.3
+  state; the route leaves `MISSING` · S · closes A5 · needs —
   - `data/hooks.js`'s `POST /api/train` row goes;
     `packages/cli/README.md`'s "not built yet" line updates.
