@@ -211,7 +211,12 @@ export function trainOf(list, on) {
   const cars = [
     ...riders.map((s) => ({ session: s.session, state: isPaused(s) ? 'paused' : 'pausing', text: s.train?.text || (s.stop ? 'stopped with nexus' : isPaused(s) ? 'paused' : 'at its next safe step') })),
     ...local.filter((s) => !riders.includes(s)).map((s) => ({ session: s.session, state: 'skipped', text: 'fallen, nothing to stop' })),
-    ...list.filter((s) => s.kind === 'terminal').map((s) => ({ session: s.session, state: 'skipped', text: 'terminal, pause it there' })),
+    // A linked terminal session gets the /reboot-ready line through the steer hook (93.3); one that is not linked
+    // is out of reach, so its car names the line to paste there by hand.
+    ...list.filter((s) => s.kind === 'terminal').map((s) => ({
+      session: s.session, state: 'skipped',
+      text: s.linked ? 'terminal, pause it there' : 'not linked: paste /reboot-ready there to pause it',
+    })),
   ];
   const names = pending.map((s) => s.name);
   const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '';

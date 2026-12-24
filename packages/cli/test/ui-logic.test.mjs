@@ -226,6 +226,18 @@ test('fleet: the topbar line and the reboot train', () => {
   assert.equal(t.all, false);
 });
 
+test('fleet: an unlinked terminal session reads skipped with the line to paste; a linked one still just points at its terminal (spec 93, A4)', () => {
+  const list = [
+    { id: 'a', name: 'vega', kind: 'terminal', linked: false },
+    { id: 'b', name: 'sirius', kind: 'terminal', linked: true },
+  ].map(norm);
+  const by = Object.fromEntries(trainOf(list, true).cars.map((c) => [c.session.name, c]));
+  assert.equal(by.vega.state, 'skipped');
+  assert.match(by.vega.text, /\/reboot-ready/, 'an unlinked terminal session names the line to paste there');
+  assert.equal(by.sirius.state, 'skipped');
+  assert.equal(by.sirius.text, 'terminal, pause it there');
+});
+
 // ---- fidelity review (night): shared ledger shape, tolerant inputs, the cascade repair ----
 
 test('heads-down reads the one session ledger the cockpit documents', async () => {
