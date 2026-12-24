@@ -171,9 +171,9 @@ question.)
   file from a temporary worktree (owner: settled and pushed; contributor:
   a pull request), never written into the checkout.
 
-Some of this waits on server endpoints that are not built yet (the
-reboot train's Pause all, chunking in the page). Until they land, those
-screens show the design's empty state, never made-up data.
+Some of this waits on server endpoints that are not built yet
+(chunking in the page). Until they land, those screens show the
+design's empty state, never made-up data.
 
 Using another agent? The Welcome step quotes the canonical prompt
 from nexus `prompts/`, ready to paste.

@@ -121,7 +121,6 @@ export const useRuns = (poll) => useResource('/api/runs', { poll });
  * below asks for its endpoint and reports status 'missing' on a 404.
  */
 export const MISSING = [
-  { endpoint: 'POST /api/train', hook: 'trainAction', for: 'Pause all, the reboot train, and Resume all' },
   { endpoint: 'GET /api/cloud (in part)', hook: 'useCloudLoop', for: 'Cloud loop: runs as a timeline (served: the loop workflow, paused, running, the PRs opened tonight, the schedule and next tick; runs today: /api/actions + /api/runs)' },
   { endpoint: 'POST /api/pin', hook: 'pinNote', for: 'a pinned note every agent reads on its next step ({ session, text })' },
   { endpoint: 'POST /api/sessions/:id/questions', hook: 'cockpit', for: 'answer a start question ({ index, answer, how }) or take every default ({ defaults: true })' },
