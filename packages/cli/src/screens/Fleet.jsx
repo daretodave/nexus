@@ -8,7 +8,7 @@
 // Actions: POST /api/sessions (start, once a spec or infinite is chosen: StartPick),
 // POST /api/sessions/:id/resume (a hosted one resumes; a fallen one is taken
 // by a new hosted session on /reboot-resume <star>), POST /api/train
-// { action: pause|cancel|resume }, POST /api/upgrade/dry (the Upgrade banner, on a v1 repo). An action the server does not serve yet
+// { action: pause|resume }, POST /api/upgrade/dry (the Upgrade banner, on a v1 repo). An action the server does not serve yet
 // says plainly that it is not wired up; nothing is invented.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -70,7 +70,7 @@ function PauseAll({ train, onClick, onPickupAll, picking }) {
   const label = !train.active ? 'Pause all' : train.all ? 'Resume all' : 'Pausing';
   const sub = !train.active ? 'reboot train' : train.all ? `all ${train.total} paused` : `${train.paused} of ${train.total} paused`;
   return (
-    <button className={cx('pause-btn', train.all && 'is-paused')} type="button" onClick={onClick} aria-pressed={train.active ? 'true' : 'false'} disabled={!train.active && !train.total}>
+    <button className={cx('pause-btn', train.all && 'is-paused')} type="button" onClick={onClick} aria-pressed={train.active ? 'true' : 'false'} disabled={!train.active ? !train.total : !train.all}>
       <span className="pb-ic"><Icon d={train.all ? PLAY : PAUSE} /></span>
       <span className="pb-text">{label}<span className="pb-sub tb-long">{sub}</span></span>
     </button>
@@ -209,7 +209,7 @@ export default function Fleet() {
     sessions.reload();
   }
 
-  const onPause = () => (!train.active ? trainAct('pause') : trainAct(train.all ? 'resume' : 'cancel'));
+  const onPause = () => (!train.active ? trainAct('pause') : trainAct('resume'));
 
   const topbar = (
     <Topbar>
@@ -271,7 +271,6 @@ export default function Fleet() {
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <span className="t-body-s c-1">{train.text}</span>
               <TbSpacer />
-              <button className="btn btn-s" type="button" onClick={() => trainAct('cancel')}>Cancel</button>
               <button className="btn btn-s btn-primary" type="button" disabled={!train.all} onClick={() => trainAct('resume')}>Resume all</button>
             </div>
           </TrainDock>
