@@ -56,4 +56,26 @@ park a hosted session gets when nexus stops, and
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **93.1** `POST /api/train` pauses every hosted
+  session, keeping claims and work · M · closes A1, A4 ·
+  needs —
+  - Parks the way a shutdown parks it (`parkAll`'s
+    per-session ledger patch, `server.mjs:802`), not a new
+    mechanism.
+  - A session not parked within two minutes still reads
+    running, never killed (spec Design).
+  - An unlinked terminal session reads skipped, with the
+    line to paste (A4).
+- [ ] **93.2** `POST /api/train` resume brings back exactly
+  what this train parked · S · closes A2 · needs 93.1
+  - Never a session the owner had closed separately.
+- [ ] **93.3** A linked terminal session is steered into
+  `/reboot-ready` and its car turns paused · M · closes A3 ·
+  needs 93.1
+  - Delivery through the existing steer hook
+    (`.claude/hooks/steer.mjs`), not a new channel.
+- [ ] **93.4** Fleet's train dock reads real `/api/train`
+  state; the route leaves `MISSING` · S · closes A5 · needs
+  93.1, 93.2, 93.3
+  - `data/hooks.js`'s `POST /api/train` row goes;
+    `packages/cli/README.md`'s "not built yet" line updates.
