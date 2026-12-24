@@ -93,6 +93,25 @@
   steps squeezed into two columns," never from a finding.
 - source: spec 92 close (92.5)
 
+### [ ] [LOW, 1.5] plan/93-pause-all-works.md (deleted) — a stuck pause never offers Resume all by itself
+- category: coverage
+- impact: 3, ease: 5
+- evidence: spec 93's Design shipped the 2-minute timeout that
+  stops a stuck pause from reading "about to park" forever
+  (`server.mjs`'s `trainCheck`, `trainTimeoutMs`), but its Open
+  questions section asked a second thing the shipped chunks
+  (93.1-93.4) never answered: "whether a train should time out
+  and offer Resume all by itself." No A-ID or chunk was ever
+  written for it before the spec closed complete on
+  2026-12-24.
+- next: a candidate (or a direct `/plot`) for the train dock to
+  surface an explicit "Resume all" prompt once every pending
+  session has timed out, instead of leaving the owner to notice
+  and press it. Not urgent — the dock already shows which
+  sessions timed out; this is a convenience, not a correctness
+  gap.
+- source: spec 93 close (93.4)
+
 ## Done
 
 ### [x] [MED, 4.2] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them — this commit
