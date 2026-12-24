@@ -225,10 +225,80 @@ test('Pause all (POST /api/train) parks every hosted session the way a shutdown 
     assert.equal(ledger.stop.why, 'train');
     assert.equal(ledger.claude, 'claude-busy');
 
-    // Resume and cancel are not built yet here (93.2, 93.3): a clear error, never a silent no-op or invented success.
-    assert.equal((await call(app, '/api/train', { action: 'resume' })).status, 400);
+    // `cancel` is never one of the Design's two actions, and an empty body names neither: both a clear error,
+    // never a silent no-op or invented success.
     assert.equal((await call(app, '/api/train', { action: 'cancel' })).status, 400);
     assert.equal((await call(app, '/api/train', {})).status, 400);
+  } finally {
+    await removeTree(parent, { stop: [() => app.close()] });
+  }
+});
+
+test('Resume all (POST /api/train) brings back exactly what this train parked, on the same star, worktree and conversation (spec 93, A2)', async () => {
+  const { parent, dir } = tmpRepo();
+  const { by, factory } = fakes();
+  const app = await startServer({ repo: dir, provider: factory, pollRuns: false, dist: NO_DIST, ghLogin: async () => '' });
+  try {
+    const idle = (await call(app, '/api/sessions', { worktree: false })).json; // vega
+    const busy = (await call(app, '/api/sessions', { worktree: false })).json; // sirius
+    by.get(idle.id).hooks.onMessage({ type: 'system', subtype: 'init', session_id: 'claude-idle', model: 'claude-test' });
+    await call(app, '/api/send', { text: 'work', session: busy.id });
+    by.get(busy.id).hooks.onMessage({ type: 'system', subtype: 'init', session_id: 'claude-busy', model: 'claude-test' });
+
+    await call(app, '/api/train', { action: 'pause' });
+    by.get(busy.id).hooks.onMessage({ type: 'result', session_id: 'claude-busy', total_cost_usd: 0 });
+    let list = (await call(app, '/api/sessions')).json;
+    assert.equal(list.find((s) => s.id === idle.id).train.state, 'paused', 'both parked before resume');
+    assert.equal(list.find((s) => s.id === busy.id).train.state, 'paused');
+
+    const r = (await call(app, '/api/train', { action: 'resume' })).json;
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.resumed.map((x) => x.name).sort(), ['sirius', 'vega'], 'names both parked sessions');
+
+    // Back to normal: neither row carries a train field any more.
+    list = (await call(app, '/api/sessions')).json;
+    assert.equal(list.find((s) => s.id === idle.id).train, undefined);
+    assert.equal(list.find((s) => s.id === busy.id).train, undefined);
+
+    // Each ledger is live again, in the same conversation, in the same worktree -- the same star, worktree and
+    // conversation this train parked.
+    for (const [s, claudeId] of [[idle, 'claude-idle'], [busy, 'claude-busy']]) {
+      const ledger = readLedger(dir, s.id);
+      assert.equal(ledger.state, 'live');
+      assert.equal(ledger.stop, undefined, 'the park note is gone');
+      assert.equal(ledger.claude, claudeId, 'the same conversation it had before pausing');
+      assert.equal(path.resolve(ledger.cwd), path.resolve(dir), 'the same worktree');
+    }
+
+    // A prompt sent after resume is actually delivered, not held.
+    assert.equal((await call(app, '/api/send', { text: 'after resume', session: idle.id })).json.held, false);
+    assert.deepEqual(by.get(idle.id).sent, ['after resume']);
+  } finally {
+    await removeTree(parent, { stop: [() => app.close()] });
+  }
+});
+
+test('Resume all never brings back a session the owner had closed separately (spec 93, A2)', async () => {
+  const { parent, dir } = tmpRepo();
+  const { by, factory } = fakes();
+  const app = await startServer({ repo: dir, provider: factory, pollRuns: false, dist: NO_DIST, ghLogin: async () => '' });
+  try {
+    const idle = (await call(app, '/api/sessions', { worktree: false })).json; // vega
+    const closing = (await call(app, '/api/sessions', { worktree: false })).json; // sirius
+    by.get(idle.id).hooks.onMessage({ type: 'system', subtype: 'init', session_id: 'claude-idle', model: 'claude-test' });
+    by.get(closing.id).hooks.onMessage({ type: 'system', subtype: 'init', session_id: 'claude-closing', model: 'claude-test' });
+
+    await call(app, '/api/train', { action: 'pause' });
+    const list = (await call(app, '/api/sessions')).json;
+    assert.equal(list.find((s) => s.id === idle.id).train.state, 'paused');
+    assert.equal(list.find((s) => s.id === closing.id).train.state, 'paused');
+
+    // The owner closes it the normal way, separately from the train.
+    assert.equal((await call(app, `/api/sessions/${closing.id}/close`, {})).status, 200);
+
+    const r = (await call(app, '/api/train', { action: 'resume' })).json;
+    assert.deepEqual(r.resumed.map((x) => x.name), ['vega'], 'the closed one never comes back');
+    assert.equal(readLedger(dir, closing.id).state, 'ended', 'closing it stands');
   } finally {
     await removeTree(parent, { stop: [() => app.close()] });
   }

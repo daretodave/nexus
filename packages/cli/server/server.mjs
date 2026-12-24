@@ -865,6 +865,30 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
     }
   }
 
+  /**
+   * POST /api/train { action: 'resume' }: every session this train actually parked comes back the way the
+   * single-session Resume button already does (session.mjs's resume(), not pickup() -- a train-paused session was
+   * never unhosted, only held, so there is nothing to pick back up). A session still pausing, or one that timed out
+   * without ever parking, is left alone: resume only brings back what parked, it never cancels a pause still in
+   * flight. One the owner closed separately is gone from the live `sessions` map by then, so it is skipped rather
+   * than resumed -- never a session the owner had closed. Its trainPause entry is cleared the next trainCheck
+   * sweep, the same way a closed session's entry always has been.
+   */
+  async function trainResumeAll() {
+    const resumed = [];
+    for (const [id, st] of trainPause) {
+      if (!st.parked) continue;
+      const s = sessions.get(id);
+      if (!s) continue;
+      await s.resume();
+      noteLedger(s.id, { state: 'live', stop: undefined, beat: new Date().toISOString(), server: serverStamp() });
+      noteSent(s);
+      resumed.push({ id: s.id, name: s.name });
+    }
+    for (const r of resumed) trainPause.delete(r.id);
+    return { status: 200, ok: true, resumed };
+  }
+
   // The hosted beat: each listed session's ledger says it runs (the kit's terminal tools read a stale one as fallen).
   const beatTimer = beatMs > 0 ? setInterval(() => {
     const at = new Date().toISOString();
@@ -1137,13 +1161,14 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
         }
         case 'GET /api/server': return send(res, 200, { nexus: true, pid: process.pid, repo, root: await primaryRoot(repo), home: home.id, sessions: sessions.size, version: VERSION, started });
         case 'POST /api/pickup-all': { await body(req); const r = await pickupAll(); return send(res, r.status, r); }
-        // The reboot train (spec 93): pause parks every hosted session the way a shutdown does. Resume and cancel
-        // are not built yet (93.2, 93.3): answered plainly, never a silent no-op or an invented success.
+        // The reboot train (spec 93): pause parks every hosted session the way a shutdown does; resume brings back
+        // exactly what this train parked (93.2). `cancel` is never in the Design's two actions, so it is a
+        // permanent 400, not a stub -- 93.3 is a linked terminal session's own steer-hook path, a different thing.
         case 'POST /api/train': {
           const b = await body(req);
           if (b.action === 'pause') { const r = trainPauseAll(); return send(res, r.status, r); }
-          if (b.action === 'resume' || b.action === 'cancel') return send(res, 400, { error: `${b.action} isn't built yet: only pause runs here` });
-          return send(res, 400, { error: 'POST /api/train takes { action: "pause" }' });
+          if (b.action === 'resume') { const r = await trainResumeAll(); return send(res, r.status, r); }
+          return send(res, 400, { error: 'POST /api/train takes { action: "pause" } or { action: "resume" }' });
         }
         // Stop this server the graceful way (every session parked): a newer launch's --replace, then it takes over.
         case 'POST /api/shutdown': {
