@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
 > Last pass: 2026-12-24
-> Pass count: 59
+> Pass count: 60
 
 ## Pending
 
@@ -306,6 +306,47 @@
 - suggested fix: reword to state the action explicitly, e.g.
   "Outgrown a page? Press **Turn it into a project** (on the
   same screen) to start the setup below."
+- source: dry-run
+
+### [ ] [MED] README.md:13-14 — "$0 marginal... and a public repo" is an unexplained condition
+- category: comprehension
+- observation: the hero paragraph promises "$0 marginal on
+  Claude Pro/Max and a public repo" with no pointer to why a
+  public repo matters. A stranger reading the opening pitch has
+  no way to know this is about GitHub Actions' free-minutes tier
+  for public repos — that explanation only appears ~400 lines
+  later, buried in a playbook caveat for an opt-in feature (the
+  cloud loop) most first-time readers won't open yet.
+- evidence: README.md:13-14 ("Stack-agnostic, agent-agnostic, $0
+  marginal on Claude Pro/Max and a public repo.") vs the only
+  explanation at README.md:410 ("Free to operate if your repo is
+  public and you're on Claude Pro/Max.") under the
+  `playbooks/cloud-loop.md` caveat bullet.
+- suggested fix: add a 3-5 word parenthetical or footnote at the
+  hero line, e.g. "(public repo: free CI minutes — see Pick a
+  playbook)" linking straight to the cloud-loop caveat.
+- source: dry-run
+
+### [ ] [MED] templates/plan/AUDIT.md — file's own header never mentions the [needs-user-call] use it's promised for
+- category: voice
+- observation: README's TL;DR step 3 tells a fresh adopter to
+  check `plan/AUDIT.md` for any `[needs-user-call]` rows the
+  agent deferred during adoption. But the template file an
+  adopter actually gets (`templates/plan/AUDIT.md`) describes
+  itself solely as "Findings from `/iterate audit`" with format
+  "(empty — run `/iterate audit` to populate)" — no mention of
+  `[needs-user-call]` rows, their format, or that every skill
+  (not just `/iterate`) writes here. An adopter following the
+  README's own instruction would open this file and reasonably
+  wonder if they're in the right place.
+- evidence: README.md:316-317 ("any `[needs-user-call]` rows ...
+  in `plan/AUDIT.md` the agent deferred to you") vs
+  templates/plan/AUDIT.md:1-11, whose only self-description is
+  the `/iterate audit` Top-5 line.
+- suggested fix: add one line to templates/plan/AUDIT.md's
+  header noting it's also where any skill escalates an
+  undecidable call as a `[needs-user-call]` row, with a one-line
+  format example.
 - source: dry-run
 
 ## Done
