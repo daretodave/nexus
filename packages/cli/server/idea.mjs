@@ -418,8 +418,11 @@ export function createIdea({ repo, info, initRepo, open, startSession, origins =
         to = { owner: gh.login, name, sha: null, n: 0, url: null };
         writeMarker(repo, { ...readMarker(repo), share: to });
       }
-      const as = ['-c', `user.name=${gh.login}`, '-c', `user.email=${noreplyOf(gh)}`];
-      const one = await git(repo, [...as, 'commit-tree', `${last.sha}^{tree}`, ...(to.sha ? ['-p', to.sha] : []), '-m', `version ${last.n}`]);
+      // GIT_AUTHOR_* / GIT_COMMITTER_* env (cloud mode sets these ambiently) outrank `-c user.name=`,
+      // so the signed identity below must win by env too, not by config alone.
+      const email = noreplyOf(gh);
+      const sign = { GIT_AUTHOR_NAME: gh.login, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: gh.login, GIT_COMMITTER_EMAIL: email };
+      const one = await git(repo, ['commit-tree', `${last.sha}^{tree}`, ...(to.sha ? ['-p', to.sha] : []), '-m', `version ${last.n}`], { env: sign });
       const sha = one.out.trim();
       if (!one.ok || !sha) return fail(502, 'git could not pack the files.');
       const up = await git(repo, ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'push', '-q', `https://github.com/${to.owner}/${to.name}.git`, `${sha}:refs/heads/main`], PUSH);
