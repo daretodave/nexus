@@ -61,7 +61,7 @@ line goes; each line is a lock that times out, so it carries
 
 Spec numbers continue from the v1 phase numbers (phases 1–33
 are archived; 20 and 32 were the two left blocked when the
-plan moved to chunks on 2026-10-20). The next new spec is 117;
+plan moved to chunks on 2026-10-20). The next new spec is 118;
 99 is the footgun ladder's and is never handed out.
 New specs arrive through `/plot`, `/messy`, or `/oversight`
 promoting a [`CANDIDATES.md`](CANDIDATES.md)

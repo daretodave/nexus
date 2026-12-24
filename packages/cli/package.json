@@ -22,7 +22,7 @@
   },
   "scripts": {
     "build": "node scripts/bundle-prompts.mjs && node scripts/bundle-kit.mjs && vite build && node scripts/check-bundle.mjs",
-    "test": "node --test \"test/*.test.mjs\"",
+    "test": "node --import ./test/helpers/git-isolate.mjs --test \"test/*.test.mjs\"",
     "start": "node bin/nexus.mjs",
     "record": "node scripts/record.mjs",
     "walk": "node scripts/walk.mjs",
