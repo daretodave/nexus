@@ -62,8 +62,9 @@ export function bar(s) {
 export function norm(raw) {
   const s = { ...raw };
   s.kind = s.kind || 'local';
-  // A terminal session is read-only (observing) while it runs; fallen, it offers Resume like any other.
-  if (s.kind === 'terminal' && !['fallen', 'resuming', 'resumed', 'resume-failed'].includes(s.state)) s.state = 'observing';
+  // A terminal session is read-only (observing) while it runs; fallen, it offers Resume like any other; parked
+  // (its own ledger says so, once it has run /reboot-ready: spec 93, A3) it rides the train paused, not observing.
+  if (s.kind === 'terminal' && !['fallen', 'resuming', 'resumed', 'resume-failed', 'paused'].includes(s.state)) s.state = 'observing';
   s.state = s.state || 'live';
   s.mode = s.mode || 'contributor';
   s.git = s.git || {};
@@ -212,11 +213,14 @@ export function trainOf(list, on) {
     ...riders.map((s) => ({ session: s.session, state: isPaused(s) ? 'paused' : 'pausing', text: s.train?.text || (s.stop ? 'stopped with nexus' : isPaused(s) ? 'paused' : 'at its next safe step') })),
     ...local.filter((s) => !riders.includes(s)).map((s) => ({ session: s.session, state: 'skipped', text: 'fallen, nothing to stop' })),
     // A linked terminal session gets the /reboot-ready line through the steer hook (93.3); one that is not linked
-    // is out of reach, so its car names the line to paste there by hand.
-    ...list.filter((s) => s.kind === 'terminal').map((s) => ({
-      session: s.session, state: 'skipped',
-      text: s.linked ? 'terminal, pause it there' : 'not linked: paste /reboot-ready there to pause it',
-    })),
+    // is out of reach, so its car names the line to paste there by hand. Once its own ledger says it parked
+    // (isPaused), the car reads paused the same way a hosted one does.
+    ...list.filter((s) => s.kind === 'terminal').map((s) => (isPaused(s)
+      ? { session: s.session, state: 'paused', text: 'parked: claims and work kept' }
+      : {
+        session: s.session, state: 'skipped',
+        text: s.linked ? 'terminal, pause it there' : 'not linked: paste /reboot-ready there to pause it',
+      })),
   ];
   const names = pending.map((s) => s.name);
   const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || '';

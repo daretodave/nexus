@@ -238,6 +238,13 @@ test('fleet: an unlinked terminal session reads skipped with the line to paste; 
   assert.equal(by.sirius.text, 'terminal, pause it there');
 });
 
+test('fleet: a linked terminal session whose ledger says paused rides the train as paused (spec 93, A3)', () => {
+  const list = [{ id: 'a', name: 'sirius', kind: 'terminal', linked: true, state: 'paused' }].map(norm);
+  const by = Object.fromEntries(trainOf(list, true).cars.map((c) => [c.session.name, c]));
+  assert.equal(by.sirius.state, 'paused');
+  assert.equal(by.sirius.text, 'parked: claims and work kept');
+});
+
 // ---- fidelity review (night): shared ledger shape, tolerant inputs, the cascade repair ----
 
 test('heads-down reads the one session ledger the cockpit documents', async () => {
