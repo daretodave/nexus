@@ -1,7 +1,7 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-23
-> Pass count: 58
+> Last pass: 2026-12-24
+> Pass count: 59
 
 ## Pending
 
@@ -261,6 +261,51 @@
   numbered reading list, or fold 4a's instruction into the
   "Then:" section itself rather than numbering it as a separate
   reading-order step.
+- source: dry-run
+
+### [ ] [MED] /cloud @ desktop (plain-folder) — a designed "no GitHub origin" state logs as a console error on nearly every screen
+- category: ui-comprehension
+- observation: a plain local folder with no git remote (the
+  most common first run) makes `/api/cloud` answer `409` by
+  design (`packages/cli/server/gh.mjs`'s `NO_ORIGIN` check),
+  and the `/cloud` screen itself renders this gracefully as a
+  "Not on GitHub yet" empty state. But `useResource`
+  (`packages/cli/src/data/hooks.js:50-55`) only special-cases
+  `404` as a quiet `missing` status; any other failure,
+  including this everyday `409`, falls into the generic
+  `error` branch and is logged as a failed request plus a
+  console error. Six other screens (Board, Inbox, HeadsDown,
+  Cockpit, cloud-settings, Fleet's LoopLine) each call
+  `useCloudLoop()` just to show a small badge, so the same
+  "error" fires repeatedly across the app for a state that
+  isn't actually an error.
+- evidence: walk.json —
+  plain-folder--desktop--{inbox,board,cloud,settings,recover,
+  git,vault,heads-down}.png entries all carry `"failed":
+  ["409 GET /api/cloud"]` and a matching console line;
+  plain-folder--desktop--cloud.png shows the intended graceful
+  "Not on GitHub yet" card for the same condition
+  (walk-51646090133).
+- suggested fix: in `packages/cli/src/data/hooks.js`, give the
+  no-origin `409` the same quiet treatment `404` gets (e.g. a
+  `no-origin`/`missing` status) instead of the generic `error`
+  branch, so the recurring background check on a brand-new
+  local folder doesn't read as a cascade of failures.
+- source: walk
+
+### [ ] [LOW] README.md:70-72 — "Turn it into a project" reads as a button label running straight into unrelated prose
+- category: comprehension
+- observation: "Outgrown a page? **Turn it into a project** on
+  the same screen starts the setup below." The bolded phrase
+  matches an actual in-product control, so a first parse groups
+  "Turn it into a project on the same screen" as one unit —
+  plausibly the control's full label — before "starts the
+  setup below" turns out to be the sentence's verb. The subject
+  (clicking the control) is never stated, only implied.
+- evidence: README.md:70-72.
+- suggested fix: reword to state the action explicitly, e.g.
+  "Outgrown a page? Press **Turn it into a project** (on the
+  same screen) to start the setup below."
 - source: dry-run
 
 ## Done
