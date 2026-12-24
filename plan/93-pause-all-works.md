@@ -37,8 +37,6 @@ park a hosted session gets when nexus stops, and
 
 ## Acceptance
 
-- **A2** Resume all brings back those two on the same star,
-  worktree and conversation.
 - **A3** A linked terminal session receives the park line, and
   its car turns paused when its ledger says so.
 - **A5** `POST /api/train` is gone from `MISSING`, and the
@@ -50,11 +48,8 @@ park a hosted session gets when nexus stops, and
   itself.
 
 ## Chunks
-Measure: 3 open · 2 closed · next A6
+Measure: 2 open · 3 closed · next A6
 
-- [ ] **93.2** `POST /api/train` resume brings back exactly
-  what this train parked · S · closes A2 · needs —
-  - Never a session the owner had closed separately.
 - [ ] **93.3** A linked terminal session is steered into
   `/reboot-ready` and its car turns paused · M · closes A3 ·
   needs —
@@ -62,6 +57,6 @@ Measure: 3 open · 2 closed · next A6
     (`.claude/hooks/steer.mjs`), not a new channel.
 - [ ] **93.4** Fleet's train dock reads real `/api/train`
   state; the route leaves `MISSING` · S · closes A5 · needs
-  93.2, 93.3
+  93.3
   - `data/hooks.js`'s `POST /api/train` row goes;
     `packages/cli/README.md`'s "not built yet" line updates.
