@@ -67,6 +67,10 @@ const MAX_BODY = 1024 * 1024;
 // POST /api/oversight/uploads: one image in base64 and the JSON around it.
 const MAX_UPLOAD_BODY = Math.ceil(MAX_IMAGE * 4 / 3) + 64 * 1024;
 
+// POST /api/train (pause): the REBOOT slug steered to a linked terminal session (announce.mjs's own REBOOT
+// convention, spec 93 A3) -- a fixed slug is fine, since nothing but /reboot-ready itself reads it back.
+const TRAIN_REBOOT_SLUG = 'pause-all';
+
 export const ADOPT_PASTE = [
   'Clone https://github.com/daretodave/nexus.git to',
   "../nexus (or use ./.nexus if submoduled) if you haven't",
@@ -830,7 +834,7 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
    * button already uses, so a session mid-turn is never force-stopped) and marked pending in trainPause. trainCheck
    * parks each one, the way a shutdown parks it (parkOne), once it reaches that safe point.
    */
-  function trainPauseAll() {
+  async function trainPauseAll() {
     const at = Date.now();
     let asked = 0;
     for (const s of sessions.values()) {
@@ -839,6 +843,15 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
       // No request yet, or one that timed out without ever parking: a fresh press re-arms its own 2-minute window.
       if (!existing || (existing.timedOut && !existing.parked)) { trainPause.set(s.id, { requestedAt: at, parked: false, timedOut: false }); asked += 1; }
       s.pauseAfterStep();
+    }
+    // Each terminal session the owner linked (steering.linked; a GUI-hosted one is linked implicitly and already
+    // handled above, through `sessions`) gets the same stop line through the steer hook, not a new channel (93.3,
+    // A3): REBOOT <slug> is announce.mjs's own convention for "stop now and run /reboot-ready <slug>". Nothing here
+    // tracks it in trainPause -- there is no ledger lookup in `sessions` for a terminal id, and trainResumeAll never
+    // targets one either (resuming a terminal session has no channel: out of scope). Best-effort: one session's
+    // failure (closed meanwhile, no board, not actually linked any more) never blocks the rest.
+    for (const id of steering.linked) {
+      try { await steering.steer(id, `REBOOT ${TRAIN_REBOOT_SLUG}: pausing the train; run /reboot-ready ${TRAIN_REBOOT_SLUG} to park here too`, { kind: 'train' }); } catch { /* best-effort: the next pause press tries again */ }
     }
     trainCheck();
     return { status: 200, ok: true, asked, pending: trainPause.size };
@@ -1161,12 +1174,13 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
         }
         case 'GET /api/server': return send(res, 200, { nexus: true, pid: process.pid, repo, root: await primaryRoot(repo), home: home.id, sessions: sessions.size, version: VERSION, started });
         case 'POST /api/pickup-all': { await body(req); const r = await pickupAll(); return send(res, r.status, r); }
-        // The reboot train (spec 93): pause parks every hosted session the way a shutdown does; resume brings back
-        // exactly what this train parked (93.2). `cancel` is never in the Design's two actions, so it is a
-        // permanent 400, not a stub -- 93.3 is a linked terminal session's own steer-hook path, a different thing.
+        // The reboot train (spec 93): pause parks every hosted session the way a shutdown does, and steers every
+        // linked terminal session REBOOT <slug> through the same steer hook (93.3); resume brings back exactly
+        // what this train parked (93.2) -- a terminal session is never resumed from here, only paused. `cancel` is
+        // never in the Design's two actions, so it is a permanent 400, not a stub.
         case 'POST /api/train': {
           const b = await body(req);
-          if (b.action === 'pause') { const r = trainPauseAll(); return send(res, r.status, r); }
+          if (b.action === 'pause') { const r = await trainPauseAll(); return send(res, r.status, r); }
           if (b.action === 'resume') { const r = await trainResumeAll(); return send(res, r.status, r); }
           return send(res, 400, { error: 'POST /api/train takes { action: "pause" } or { action: "resume" }' });
         }

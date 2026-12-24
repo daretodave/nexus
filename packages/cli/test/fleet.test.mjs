@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { startServer } from '../server/server.mjs';
 import { removeTree, until } from './helpers/tmp.mjs';
 import { LEDGER_STARS, LOCAL_STARS, ghLoginOnce, heldNames, nextName, placeFor } from '../server/fleet.mjs';
@@ -13,6 +14,7 @@ import { SESSIONS } from '../src/ui/stars.js';
 import { STARS } from '../../../scripts/ledger.mjs';
 
 const NO_DIST = path.join(os.tmpdir(), 'nexus-cli-no-dist');
+const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 function tmpRepo({ commit = false } = {}) {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-fleet-'));
@@ -231,6 +233,43 @@ test('Pause all (POST /api/train) parks every hosted session the way a shutdown 
     assert.equal((await call(app, '/api/train', {})).status, 400);
   } finally {
     await removeTree(parent, { stop: [() => app.close()] });
+  }
+});
+
+test('Pause all (POST /api/train) steers a linked terminal session REBOOT <slug> through the board, for its own /reboot-ready to park it (spec 93, A3)', async () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-cli-train-terminal-'));
+  const T = 'tttt4444-0000-4000-8000-000000000004';
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: repo });
+    fs.mkdirSync(path.join(repo, 'scripts'));
+    for (const f of ['announce.mjs', 'ledger.mjs', 'owner.mjs']) fs.copyFileSync(path.join(KIT, 'templates', 'scripts', f), path.join(repo, 'scripts', f));
+    fs.mkdirSync(path.join(repo, '.nexus', 'sessions'), { recursive: true });
+    // A terminal session the owner linked (not hosted here): its ledger alone names it, the way a real one does.
+    fs.writeFileSync(path.join(repo, '.nexus', 'sessions', `${T}.json`), JSON.stringify({ id: T, claude: T, star: 'rigel', state: 'live', beat: new Date().toISOString() }));
+    const { by, factory } = fakes();
+    const app = await startServer({ repo, provider: factory, pollRuns: false, dist: NO_DIST, ghLogin: async () => '' });
+    try {
+      const idle = (await call(app, '/api/sessions', { worktree: false })).json; // vega, hosted
+      by.get(idle.id).hooks.onMessage({ type: 'system', subtype: 'init', session_id: 'claude-idle', model: 'claude-test' });
+
+      assert.equal((await call(app, `/api/sessions/${T}/link`, { on: true })).status, 200, 'rigel is linked');
+
+      const r = (await call(app, '/api/train', { action: 'pause' })).json;
+      assert.equal(r.ok, true);
+      assert.equal(r.asked, 1, 'only the hosted session is armed; a terminal session has no pause state here');
+
+      const board = fs.readFileSync(path.join(repo, '.announcements.md'), 'utf8');
+      assert.match(board, new RegExp(`@${T} REBOOT `), 'the linked terminal session is handed REBOOT <slug> addressed to it, through the steer hook\'s own channel');
+
+      // The hosted session still parks exactly as A1 says; a terminal session's ledger is never touched directly
+      // here -- it parks itself, once its own /reboot-ready runs.
+      assert.equal(readLedger(repo, idle.id).state, 'parked');
+      assert.equal(readLedger(repo, T).state, 'live', 'nothing here writes a terminal session\'s ledger');
+    } finally {
+      await app.close();
+    }
+  } finally {
+    await removeTree(repo);
   }
 });
 
