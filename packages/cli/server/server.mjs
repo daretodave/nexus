@@ -108,7 +108,7 @@ function readPrompt(name) {
  * @param {function} [o.upgradeRun] the Upgrade banner's dry run, (repo) => Promise<{ code, report }> (tests); default a child
  *                                  `nexus upgrade --json` (upgrade-view.mjs)
  */
-export async function startServer({ repo, port = 0, token = crypto.randomBytes(24).toString('base64url'), provider: injected, pollRuns = true, dist = path.join(PKG, 'dist'), claudeHome, ghRun, ghLogin, summaryQuery, explodeQuery, choicesQuery, git: gitOpts, secrets: secretsOpts = {}, worktree: wtOpts = {}, swr: keepReads, feed: feedOpts = {}, upgradeRun, beatMs = 60000, pickupIdle, onShutdown = null, log = () => {} } = {}) {
+export async function startServer({ repo, port = 0, token = crypto.randomBytes(24).toString('base64url'), provider: injected, pollRuns = true, dist = path.join(PKG, 'dist'), claudeHome, ghRun, ghLogin, summaryQuery, explodeQuery, choicesQuery, git: gitOpts, secrets: secretsOpts = {}, worktree: wtOpts = {}, swr: keepReads, feed: feedOpts = {}, upgradeRun, beatMs = 60000, pickupIdle, onShutdown = null, log = () => {}, trainTimeoutMs = 2 * 60000 } = {}) {
   // The primary checkout's root, where the ledgers live: asked once (a stopping server writes there synchronously).
   const ROOT = await primaryRoot(repo);
   const started = new Date().toISOString();
@@ -174,6 +174,10 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
   // runs behind it (swr.mjs), so moving between screens never waits on them. Any write forgets them all.
   const reads = createSwr((keepReads ?? !injected) ? {} : { freshMs: 0, keepMs: 0 });
   const sessions = new Map();
+  // POST /api/train (pause): per hosted session id -> { requestedAt, parked, timedOut }. Survives polling (every
+  // GET /api/sessions runs trainCheck, below) rather than living on the request: a session mid-turn when pause was
+  // asked for parks later, once its turn ends.
+  const trainPause = new Map();
   // The SDK's supportedModels() rows, asked once by the first session whose query comes up (spec 54): which efforts
   // each model takes. Null until then; Settings and the badge offer all five meanwhile.
   let modelCatalog = null;
@@ -795,6 +799,19 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
     return { status: 200, picked, failed };
   }
 
+  /** One session's ledger, parked with what it holds right now (recovery.mjs parkPatch), or ended when it never
+   * took a prompt. The one patch both a shutdown (parkAll) and a pause request (trainCheck) write. */
+  function parkOne(s, why, at = new Date().toISOString()) {
+    try {
+      const snap = s.snapshot();
+      updateLedger(ROOT, s.id, (l) => {
+        if (l.state === 'ended') return null;
+        const p = parkPatch(snap, l, { why, at, version: VERSION, server: serverStamp() });
+        return p.end ? { state: 'ended', beat: at } : p;
+      });
+    } catch { /* one session's ledger never stops the rest; the next check (or beat) retries */ }
+  }
+
   /**
    * At close, synchronously and first (a closed console window gives the process about 10 s): each session the GUI
    * started is parked with what it holds (recovery.mjs parkPatch), or ended when it never took a prompt.
@@ -803,14 +820,48 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
     const at = new Date().toISOString();
     for (const s of sessions.values()) {
       if (!s.listed) continue;
-      try {
-        const snap = s.snapshot();
-        updateLedger(ROOT, s.id, (l) => {
-          if (l.state === 'ended') return null;
-          const p = parkPatch(snap, l, { why, at, version: VERSION, server: serverStamp() });
-          return p.end ? { state: 'ended', beat: at } : p;
-        });
-      } catch { /* one session's ledger never stops the rest */ }
+      parkOne(s, why, at);
+    }
+  }
+
+  /**
+   * POST /api/train { action: 'pause' }: every hosted, listed session is asked to pause after its current step
+   * (session.mjs pauseAfterStep -- the same "pausing until this step ends, then paused" the single-session Pause
+   * button already uses, so a session mid-turn is never force-stopped) and marked pending in trainPause. trainCheck
+   * parks each one, the way a shutdown parks it (parkOne), once it reaches that safe point.
+   */
+  function trainPauseAll() {
+    const at = Date.now();
+    let asked = 0;
+    for (const s of sessions.values()) {
+      if (!s.listed) continue;
+      const existing = trainPause.get(s.id);
+      // No request yet, or one that timed out without ever parking: a fresh press re-arms its own 2-minute window.
+      if (!existing || (existing.timedOut && !existing.parked)) { trainPause.set(s.id, { requestedAt: at, parked: false, timedOut: false }); asked += 1; }
+      s.pauseAfterStep();
+    }
+    trainCheck();
+    return { status: 200, ok: true, asked, pending: trainPause.size };
+  }
+
+  /**
+   * Parks every pausing hosted session that has reached its safe point (pause.state 'paused'): the same per-session
+   * ledger patch parkAll writes at a shutdown, so claims, worktree and uncommitted work are kept exactly the same
+   * way. A session still pausing past trainTimeoutMs (default 2 min) is marked timed out, so the fleet stops saying
+   * it is about to park (it reads as still running instead) -- it is never killed, and a later check still parks it
+   * once it does go idle. Called from hostedLive, so every GET /api/sessions (the fleet's own poll) drives it; the
+   * state itself (trainPause) lives on the server, not the request.
+   */
+  function trainCheck() {
+    const now = Date.now();
+    for (const [id, st] of trainPause) {
+      const s = sessions.get(id);
+      if (!s || !s.listed) { trainPause.delete(id); continue; }
+      if (!st.parked && s.pause.state === 'paused') {
+        parkOne(s, 'train');
+        st.parked = true;
+      }
+      if (!st.parked && !st.timedOut && now - st.requestedAt > trainTimeoutMs) st.timedOut = true;
     }
   }
 
@@ -825,10 +876,22 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
   beatTimer?.unref?.();
 
   /** The hosted sessions as the fleet and the inbox read them. */
-  const hostedLive = () => [...sessions.values()].map((s) => ({
-    id: s.id, claude: s.claude, name: s.name, busy: s.busy, model: s.model.model, effort: s.model.effort, home: s === home,
-    asks: [...s.asks.values()].map((a) => a.view), permissions: [...s.permissions.values()].map((p) => p.view),
-  }));
+  const hostedLive = () => {
+    trainCheck();
+    return [...sessions.values()].map((s) => {
+      const t = trainPause.get(s.id);
+      // Not parked within trainTimeoutMs: no train state at all, so the row reads however it otherwise would
+      // (running) -- never stuck looking "about to pause" forever, never killed either.
+      const train = t && !t.timedOut
+        ? (t.parked ? { state: 'paused', text: 'parked: claims and work kept' } : { state: 'pausing', text: 'at its next safe step' })
+        : null;
+      return {
+        id: s.id, claude: s.claude, name: s.name, busy: s.busy, model: s.model.model, effort: s.model.effort, home: s === home,
+        asks: [...s.asks.values()].map((a) => a.view), permissions: [...s.permissions.values()].map((p) => p.view),
+        ...(train ? { train } : {}),
+      };
+    });
+  };
 
   /** GET /api/sessions: the session list with each tile's phase, progress, asks and resume. */
   async function sessionList() {
@@ -1074,6 +1137,14 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
         }
         case 'GET /api/server': return send(res, 200, { nexus: true, pid: process.pid, repo, root: await primaryRoot(repo), home: home.id, sessions: sessions.size, version: VERSION, started });
         case 'POST /api/pickup-all': { await body(req); const r = await pickupAll(); return send(res, r.status, r); }
+        // The reboot train (spec 93): pause parks every hosted session the way a shutdown does. Resume and cancel
+        // are not built yet (93.2, 93.3): answered plainly, never a silent no-op or an invented success.
+        case 'POST /api/train': {
+          const b = await body(req);
+          if (b.action === 'pause') { const r = trainPauseAll(); return send(res, r.status, r); }
+          if (b.action === 'resume' || b.action === 'cancel') return send(res, 400, { error: `${b.action} isn't built yet: only pause runs here` });
+          return send(res, 400, { error: 'POST /api/train takes { action: "pause" }' });
+        }
         // Stop this server the graceful way (every session parked): a newer launch's --replace, then it takes over.
         case 'POST /api/shutdown': {
           await body(req);

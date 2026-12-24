@@ -71,6 +71,8 @@ export function fleetRows(list, { ledgers = [], hosted = [], resumers = new Map(
       // The model and effort the SDK says it runs on (spec 54); a hosted session not yet started reads null.
       out.model = h.model || null;
       out.effort = h.effort || null;
+      // Pause all (spec 93): populated once a pause is requested for this hosted session (server.mjs trainCheck).
+      if (h.train) out.train = h.train;
       if (h.asks > 0 && row.state !== 'paused') Object.assign(out, { state: 'asking', phase: 'questions', questions: { answered: 0, total: h.asks } });
     }
     const by = resumers.get(row.id);

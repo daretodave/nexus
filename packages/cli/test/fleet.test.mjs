@@ -181,6 +181,90 @@ test('pause waits for the turn, holds what is sent, and resume hands it over', a
   }
 });
 
+const readLedger = (dir, id) => JSON.parse(fs.readFileSync(path.join(dir, '.nexus', 'sessions', `${id}.json`), 'utf8'));
+
+test('Pause all (POST /api/train) parks every hosted session the way a shutdown does, keeping claims and work (spec 93, A1)', async () => {
+  const { parent, dir } = tmpRepo();
+  const { by, factory } = fakes();
+  const app = await startServer({ repo: dir, provider: factory, pollRuns: false, dist: NO_DIST, ghLogin: async () => '' });
+  try {
+    const idle = (await call(app, '/api/sessions', { worktree: false })).json; // vega
+    const busy = (await call(app, '/api/sessions', { worktree: false })).json; // sirius
+    by.get(idle.id).hooks.onMessage({ type: 'system', subtype: 'init', session_id: 'claude-idle', model: 'claude-test' });
+    await call(app, '/api/send', { text: 'work', session: busy.id });
+    by.get(busy.id).hooks.onMessage({ type: 'system', subtype: 'init', session_id: 'claude-busy', model: 'claude-test' });
+
+    const r = (await call(app, '/api/train', { action: 'pause' })).json;
+    assert.equal(r.ok, true);
+    assert.equal(r.asked, 2, 'both hosted sessions were asked to pause');
+
+    // Idle: already at a safe point, so it parks at once, keeping its claims, worktree and uncommitted work (the
+    // same recovery.mjs parkPatch a shutdown writes).
+    let list = (await call(app, '/api/sessions')).json;
+    let row = list.find((s) => s.id === idle.id);
+    assert.deepEqual(row.train, { state: 'paused', text: 'parked: claims and work kept' });
+    let ledger = readLedger(dir, idle.id);
+    assert.equal(ledger.state, 'parked');
+    assert.equal(ledger.stop.why, 'train');
+    assert.equal(ledger.claude, 'claude-idle', 'its conversation is kept');
+    assert.equal(path.resolve(ledger.cwd), path.resolve(dir), 'its worktree is kept');
+
+    // Busy: still mid-turn, so it stays pausing -- never force-stopped.
+    row = list.find((s) => s.id === busy.id);
+    assert.deepEqual(row.train, { state: 'pausing', text: 'at its next safe step' });
+    assert.equal(readLedger(dir, busy.id).state, 'live', 'not parked while it is still working');
+    assert.ok(app.sessions.has(busy.id), 'never killed');
+
+    // Its turn ends: the next read parks it too, the same way.
+    by.get(busy.id).hooks.onMessage({ type: 'result', session_id: 'claude-busy', total_cost_usd: 0 });
+    list = (await call(app, '/api/sessions')).json;
+    row = list.find((s) => s.id === busy.id);
+    assert.deepEqual(row.train, { state: 'paused', text: 'parked: claims and work kept' });
+    ledger = readLedger(dir, busy.id);
+    assert.equal(ledger.state, 'parked');
+    assert.equal(ledger.stop.why, 'train');
+    assert.equal(ledger.claude, 'claude-busy');
+
+    // Resume and cancel are not built yet here (93.2, 93.3): a clear error, never a silent no-op or invented success.
+    assert.equal((await call(app, '/api/train', { action: 'resume' })).status, 400);
+    assert.equal((await call(app, '/api/train', { action: 'cancel' })).status, 400);
+    assert.equal((await call(app, '/api/train', {})).status, 400);
+  } finally {
+    await removeTree(parent, { stop: [() => app.close()] });
+  }
+});
+
+test('Pause all never kills a session stuck past the timeout: it reads as still running, and still parks once it does go idle', async () => {
+  const { parent, dir } = tmpRepo();
+  const { by, factory } = fakes();
+  const app = await startServer({ repo: dir, provider: factory, pollRuns: false, dist: NO_DIST, ghLogin: async () => '', trainTimeoutMs: 30 });
+  try {
+    const s = (await call(app, '/api/sessions', { worktree: false })).json;
+    await call(app, '/api/send', { text: 'work', session: s.id });
+    by.get(s.id).hooks.onMessage({ type: 'system', subtype: 'init', session_id: 'claude-slow', model: 'claude-test' });
+    await call(app, '/api/train', { action: 'pause' });
+    let row = (await call(app, '/api/sessions')).json.find((x) => x.id === s.id);
+    assert.equal(row.train.state, 'pausing');
+
+    // trainTimeoutMs (30ms) passes without it reaching a safe point.
+    row = await until(async () => {
+      const found = (await call(app, '/api/sessions')).json.find((x) => x.id === s.id);
+      return found.train === undefined ? found : null;
+    }, { ms: 2000, what: 'the pause to time out' });
+    assert.equal(row.train, undefined, 'no longer shown as about to pause');
+    assert.ok(app.sessions.has(s.id), 'never killed');
+    assert.equal(readLedger(dir, s.id).state, 'live');
+
+    // Its turn ends well after the timeout: it still parks (a late park beats none).
+    by.get(s.id).hooks.onMessage({ type: 'result', session_id: 'claude-slow', total_cost_usd: 0 });
+    row = (await call(app, '/api/sessions')).json.find((x) => x.id === s.id);
+    assert.equal(readLedger(dir, s.id).state, 'parked');
+    assert.equal(readLedger(dir, s.id).stop.why, 'train');
+  } finally {
+    await removeTree(parent, { stop: [() => app.close()] });
+  }
+});
+
 test('close ends the ledger and frees the star; the home session stays', async () => {
   const { parent, dir } = tmpRepo();
   const { factory } = fakes();
