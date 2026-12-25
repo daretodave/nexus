@@ -5,7 +5,7 @@
 // useAskNotify, exercised by hand in the real app (same split tab-signal.test.mjs uses for useTabSignal).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canFire, claim, claimKey, isElectionWinner, newlyNotifiable, notifyActions, notifyLevelAllows, notifyText, warnAt } from '../src/ui/ask-notify.js';
+import { canFire, claim, claimKey, goneIds, isElectionWinner, newlyNotifiable, notifyActions, notifyLevelAllows, notifyText, warnAt } from '../src/ui/ask-notify.js';
 
 test('notifyLevelAllows: off never, all always, noDefault only without a safe default', () => {
   const withDefault = { deadline: 1000 };
@@ -26,6 +26,16 @@ test('newlyNotifiable: present now, absent before, and allowed by the level', ()
   assert.deepEqual(newlyNotifiable([], asks, 'off'), [], 'off: never notifiable');
   assert.deepEqual(newlyNotifiable([], [], 'all'), [], 'no asks: nothing');
   assert.deepEqual(newlyNotifiable(undefined, null, 'all'), [], 'never throws on missing input');
+});
+
+test('goneIds: present before, absent now -- answered or closed everywhere since', () => {
+  const asks = [{ id: 'a1' }, { id: 'a3' }];
+  assert.deepEqual(goneIds(['a1', 'a2', 'a3'], asks), ['a2'], 'a2 is the only one that left');
+  assert.deepEqual(goneIds([], asks), [], 'nothing tracked before: nothing can be gone');
+  assert.deepEqual(goneIds(['a1'], asks), [], 'still present: not gone');
+  assert.deepEqual(goneIds(['a1', 'a2'], []), ['a1', 'a2'], 'every ask closed at once: all gone');
+  assert.deepEqual(goneIds(undefined, null), [], 'never throws on missing input');
+  assert.deepEqual(goneIds(null, undefined), [], 'never throws on missing input, either order');
 });
 
 test('canFire: only while hidden and already granted -- never asks, never fires on a visible tab', () => {

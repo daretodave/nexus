@@ -48,6 +48,17 @@ export function newlyNotifiable(prevIds, asks, level) {
 }
 
 /**
+ * The mirror image of `newlyNotifiable` above (A2): ids present in `prevIds` that are no longer present in `asks`
+ * at all -- answered or closed, from any tab's point of view, since the live channel drops an ask from every tab's
+ * `asks` the moment that happens. `useAskNotify` uses this to find which of *its own* fired notifications (tracked
+ * by id, not by the ask object) it must now close, since nothing else in the browser does that for it.
+ */
+export function goneIds(prevIds, asks) {
+  const now = new Set((Array.isArray(asks) ? asks : []).map((a) => a && a.id).filter((id) => id != null));
+  return (Array.isArray(prevIds) ? prevIds : []).filter((id) => id != null && !now.has(id));
+}
+
+/**
  * Whether this tab may actually show a Notification right now: permission already granted (94.1 asks once, on the
  * first real question; this never asks again, it only checks), and the tab hidden (A1 -- a question on the tab
  * you're already looking at never pops a notification over itself).
@@ -172,6 +183,12 @@ function stillMine(store, id, phase, token) {
   return store.read(claimKey(id, phase))?.token === token;
 }
 
+/**
+ * Shows the notification (A1) and reports back what it showed, so the caller can later close exactly that (A2):
+ * `{ tag, notification }`, `notification` null for the service-worker path (that path holds no object this tab
+ * can call .close() on -- closing it later means looking it up again by `tag`, see useAskNotify below). null
+ * (not a record) when nothing was shown at all -- no registration and no Notification API either.
+ */
 async function fireNotification(ask, navigate) {
   const text = notifyText(ask);
   const tag = `nexus-ask-${ask.id}`;
@@ -179,28 +196,33 @@ async function fireNotification(ask, navigate) {
     const reg = typeof navigator !== 'undefined' && navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
     if (reg && typeof reg.showNotification === 'function') {
       await reg.showNotification(text.title, { body: text.body, tag, actions: notifyActions(ask) });
-      return;
+      return { tag, notification: null };
     }
   } catch { /* no usable registration: fall through to a plain notification */ }
-  if (typeof Notification === 'undefined') return;
+  if (typeof Notification === 'undefined') return null;
   const n = new Notification(text.title, { body: text.body, tag });
   n.onclick = () => {
     window.focus?.();
     if (ask.session) navigate(PATHS.cockpit(ask.session));
     n.close();
   };
+  return { tag, notification: n };
 }
 
 /**
  * The hook every route's shell runs alongside useTabSignal (src/App.jsx's Shell()), fed the live asks and the
  * current Settings notifyLevel. Elects and fires a notification for each newly-notifiable ask while this tab is
  * hidden and permission is already granted, schedules the deadline-minus-a-minute follow-up, and clears that
- * follow-up when its ask leaves `asks` (answered or closed) before it fires.
+ * follow-up when its ask leaves `asks` (answered or closed) before it fires. Also closes, in this tab, whatever
+ * notification this tab itself fired for an ask that later leaves `asks` for good (A2) -- the only tab that
+ * can, since it alone holds the plain-Notification instance (or, for the service-worker path, is the one whose
+ * shown notification shares the ask's tag).
  */
 export function useAskNotify(asks, notifyLevel) {
   const navigate = useNavigate();
   const seen = useRef(new Set()); // ask ids this tab has already started an election for -- never twice
   const warnTimers = useRef(new Map()); // askId -> timeout id, for the deadline-minus-a-minute follow-up
+  const fired = useRef(new Map()); // askId -> { tag, notification } for whatever this tab actually showed (A2)
   const pending = useRef(new Map()); // electionKey -> { token, at, others: [] } while a settle window is open
   const channelRef = useRef(null);
   const storeRef = useRef(null);
@@ -239,8 +261,27 @@ export function useAskNotify(asks, notifyLevel) {
         if (!stillMine(storeRef.current, ask.id, phase, mine.token)) return;
         // canFire again, with fresh reads: the tab may have come back to the foreground during the settle window.
         if (!freshCanFire()) return;
-        fireNotification(ask, navigate);
+        fireNotification(ask, navigate).then((shown) => { if (shown) fired.current.set(ask.id, shown); });
       }, SETTLE_MS);
+    };
+
+    // A2's other half: close whatever this tab fired for an ask that has since left `asks` for good (answered or
+    // closed, anywhere). The plain-Notification path holds the instance already; the service-worker path (and a
+    // notification entry with no instance) has to look it back up by tag -- best-effort, since the API can be
+    // missing or its promise can reject (permission revoked mid-flight, no registration any more) and none of
+    // that should ever throw out of an effect.
+    const closeFired = ({ tag, notification }) => {
+      if (notification) {
+        try { notification.close(); } catch { /* already closed */ }
+        return;
+      }
+      try {
+        const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null;
+        sw?.getRegistration()
+          .then((reg) => reg?.getNotifications?.({ tag }))
+          .then((list) => { for (const n of list || []) { try { n.close(); } catch { /* already closed */ } } })
+          .catch(() => { /* no usable registration: nothing to close */ });
+      } catch { /* no usable serviceWorker API at all */ }
     };
 
     const ids = (asks || []).map((a) => a.id);
@@ -267,6 +308,12 @@ export function useAskNotify(asks, notifyLevel) {
     // An ask no longer open (answered or closed before its warning fired) loses that pending timer.
     for (const [id, t] of [...warnTimers.current]) {
       if (!ids.includes(id)) { clearTimeout(t); warnTimers.current.delete(id); }
+    }
+    // An ask no longer open at all (answered or closed, anywhere -- A2) has whatever this tab fired for it closed.
+    for (const id of goneIds([...fired.current.keys()], asks)) {
+      const entry = fired.current.get(id);
+      fired.current.delete(id);
+      if (entry) closeFired(entry);
     }
   }, [asks, notifyLevel]); // eslint-disable-line react-hooks/exhaustive-deps
 
