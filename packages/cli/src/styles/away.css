@@ -1,0 +1,44 @@
+/* While you were away (spec 95.1): the headline card, the since picker, and the shipped list grouped by spec.
+   Every value is a nexus.css token, so both themes follow it. */
+
+.awy-since { display: inline-flex; align-items: center; gap: 8px; }
+.awy-since-label { white-space: nowrap; }
+.awy-since-input {
+  display: block; width: auto; min-height: 32px; padding: 5px 10px; border-radius: 8px;
+  border: 1px solid var(--line-2); background: var(--well); color: var(--text);
+  font-family: var(--font-mono); font-size: 12px; line-height: 20px; font-variant-ligatures: none; outline: none;
+  transition: border-color var(--dur-snap) var(--ease-snap), box-shadow var(--dur-snap) var(--ease-snap);
+}
+.awy-since-input:focus { border-color: color-mix(in oklab, var(--focus) 72%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--focus) 16%, transparent); }
+
+/* The headline: the fresh digest's own words in the accent tone, or a quiet admission it is dead or missing
+   (same alarm-banner shape as styles/cloud-cause.css .cl-cause, a calmer tone since nothing here is a failure). */
+.awy-headline {
+  display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 14px 16px; border-radius: 16px;
+  background: color-mix(in oklab, var(--accent) 7%, var(--surface-solid));
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 32%, transparent);
+}
+.awy-headline p { margin: 0; font-size: 14px; line-height: 21px; color: var(--text); }
+.awy-headline.is-dead { background: var(--surface-solid); box-shadow: 0 0 0 1px var(--line-2); }
+.awy-headline.is-dead p { color: var(--text-2); }
+
+.awy-groups { display: flex; flex-direction: column; gap: 16px; }
+
+.awy-spec { display: flex; flex-direction: column; gap: 6px; }
+.awy-spec-h { display: flex; align-items: baseline; gap: 8px; padding: 2px 4px 0; }
+.awy-spec-n { font-size: 12px; line-height: 16px; color: var(--text-3); }
+
+.awy-rows { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.awy-row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: baseline; gap: 10px;
+  padding: 9px 10px; border-radius: 10px;
+}
+.awy-row:hover { background: color-mix(in oklab, var(--text) 4%, transparent); }
+.awy-row-id { white-space: nowrap; }
+.awy-row-line { min-width: 0; font-size: 13px; line-height: 19px; color: var(--text); overflow-wrap: anywhere; }
+.awy-row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.awy-date { font-size: 11px; line-height: 14px; color: var(--text-3); }
+.awy-commit {
+  font-family: var(--font-mono); font-size: 11px; line-height: 14px; color: var(--text-2); font-variant-ligatures: none;
+  white-space: nowrap;
+}

@@ -24,6 +24,7 @@ const SCREENS = {
   Inbox: () => import('./screens/Inbox.jsx'),
   Grill: () => import('./screens/Grill.jsx'),
   Board: () => import('./screens/Board.jsx'),
+  Away: () => import('./screens/Away.jsx'),
   CloudLoop: () => import('./screens/CloudLoop.jsx'),
   Settings: () => import('./screens/Settings.jsx'),
   Recover: () => import('./screens/Recover.jsx'),
@@ -53,6 +54,7 @@ const HeadsDown = screen(SCREENS.HeadsDown);
 const Inbox = screen(SCREENS.Inbox);
 const Grill = screen(SCREENS.Grill);
 const Board = screen(SCREENS.Board);
+const Away = screen(SCREENS.Away);
 const CloudLoop = screen(SCREENS.CloudLoop);
 const Settings = screen(SCREENS.Settings);
 const Recover = screen(SCREENS.Recover);
@@ -60,7 +62,7 @@ const GitPanel = screen(SCREENS.GitPanel);
 const Vault = screen(SCREENS.Vault);
 const Design = screen(SCREENS.Design);
 const Make = screen(SCREENS.Make);
-const ALL = [Fleet, Cockpit, Onboarding, HeadsDown, Inbox, Grill, Board, CloudLoop, Settings, Recover, GitPanel, Vault, Design, Make];
+const ALL = [Fleet, Cockpit, Onboarding, HeadsDown, Inbox, Grill, Board, Away, CloudLoop, Settings, Recover, GitPanel, Vault, Design, Make];
 
 // A screen's code that is gone from the server (nexus was updated while this tab was open): reload once to get the
 // current version. The flag stops a loop when the reload does not help; it clears once a page has stayed up.
@@ -168,6 +170,7 @@ function Shell() {
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/inbox/grill" element={<Grill />} />
         <Route path="/board" element={<Board />} />
+        <Route path="/away" element={<Away />} />
         <Route path="/cloud" element={<CloudLoop />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/recover" element={<Recover />} />

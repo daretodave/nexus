@@ -114,6 +114,10 @@ export const useActions = () => useResource('/api/actions');
 /** GET /api/runs: recent Actions runs. */
 export const useRuns = (poll) => useResource('/api/runs', { poll });
 
+/** GET /api/away?since=<ISO>: the night's headline (plan/DIGEST.md) and shipped list (plan/ARCHIVE.md + the change
+ * feed), for a window the owner moves (spec 95, A1 + A3). `since` omitted: the server's own default (the last day). */
+export const useAway = (since) => useResource(`/api/away${since ? `?since=${encodeURIComponent(since)}` : ''}`);
+
 // ---- not served yet: designed empty states until they land -------------------
 
 /**

@@ -15,6 +15,8 @@ export const PATHS = {
     return `/inbox/grill${s ? `?${s}` : ''}`;
   },
   board: '/board',
+  /** While you were away (spec 95): the night's headline and shipped list, for a window the owner moves. */
+  away: '/away',
   cloud: '/cloud',
   settings: '/settings',
   recover: '/recover',
@@ -43,7 +45,7 @@ export function railOf(pathname = '/') {
   if (p.startsWith('/s/')) return 'cockpit';
   if (p.startsWith('/onboarding')) return 'onboarding';
   const first = p.split('/')[1];
-  const map = { 'heads-down': 'heads', inbox: 'inbox', board: 'board', cloud: 'cloud', settings: 'settings', recover: 'recover', git: 'git', vault: 'vault', design: 'design' };
+  const map = { 'heads-down': 'heads', inbox: 'inbox', board: 'board', away: 'away', cloud: 'cloud', settings: 'settings', recover: 'recover', git: 'git', vault: 'vault', design: 'design' };
   return map[first] || null;
 }
 
