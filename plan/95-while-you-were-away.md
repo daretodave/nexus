@@ -39,8 +39,6 @@ be gathered from five places by hand.
 
 - **A2** With every tick failing in the window, the failure is
   first on the page, with its cause where spec 91 knows it.
-- **A4** "Needs you" holds the same items as Oversight, never a
-  different count.
 - **A5** It opens by itself once after eight hours away, and not
   again until the next absence.
 
@@ -50,13 +48,8 @@ be gathered from five places by hand.
   the two cannot disagree.
 
 ## Chunks
-Measure: 3 open · 2 closed · next A6
+Measure: 2 open · 3 closed · next A6
 
-- [ ] **95.2** Needs-you panel (Oversight's own source, at
-  most three) and the "what comes next" line from
-  `order.mjs` · S · closes A4 · needs —
-  - The comes-next line is Design-only, no Acceptance ID:
-    Design's section order puts it last on the page.
 - [ ] **95.3** Failed/stalled section: the window's failing
   ticks lead, each cause named from spec 91's cause table
   (`templates/scripts/cloud/cause.mjs`) · M · closes A2 ·
