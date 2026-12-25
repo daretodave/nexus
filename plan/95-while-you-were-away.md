@@ -56,4 +56,25 @@ be gathered from five places by hand.
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **95.1** Core page: headline, what shipped since a
+  window the owner can move, grouped by spec; empty night
+  says why · M · closes A1, A3 · needs —
+  - Headline leads from `plan/DIGEST.md` when fresh; dead or
+    missing, the page still loads and names the last one's
+    date (Design, "Built from what is on disk and on
+    GitHub").
+  - Shipped list from `ARCHIVE.md` plus the change feed
+    (`packages/cli/src/ui/change-feed.js`), grouped by spec,
+    in the feed's plain sentences, with each commit.
+- [ ] **95.2** Needs-you panel (Oversight's own source, at
+  most three) and the "what comes next" line from
+  `order.mjs` · S · closes A4 · needs 95.1
+  - The comes-next line is Design-only, no Acceptance ID:
+    Design's section order puts it last on the page.
+- [ ] **95.3** Failed/stalled section: the window's failing
+  ticks lead, each cause named from spec 91's cause table
+  (`templates/scripts/cloud/cause.mjs`) · M · closes A2 ·
+  needs 95.1
+- [ ] **95.4** Opens itself once after eight hours away, and
+  from the rail at any time; not again until the next
+  absence · S · closes A5 · needs 95.1
