@@ -103,3 +103,8 @@ Defaults taken under this cloud tick:
   as a live bug — worth a future `/iterate` or `/critique`
   pass checking whether `.pboard`'s mobile grid is meant to
   collapse to one column and currently doesn't.
+
+Defaults taken under this loop: pref key `notifyLevel`, values
+`all` / `noDefault` / `off`, defaulting to `noDefault` (only a
+question with no safe default notifies) — the spec names the
+three choices but not the key's name or its default.

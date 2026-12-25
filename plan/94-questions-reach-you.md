@@ -49,19 +49,13 @@ of the question after it was answered for them.
 ## Chunks
 Measure: 4 open · 1 closed · next A6
 
-- [ ] **94.2** Settings gains the three-way notification
-  choice (every question, only those with no safe default,
-  none) · S · partial A1 · needs —
-  - "No safe default" reads the same recommended-option data
-    the six-minute countdown already computes
-    (`server/session.mjs`'s `askDefaults`), not a new rule.
 - [ ] **94.3** A desktop notification fires for a question
   that matches the Settings choice while its tab is hidden —
   the star, the question and the default — a second one a
   minute before the deadline already on the ask view
   (`deadline`, `server/session.mjs`), and only one notification
   across several open tabs for the same question · L · closes
-  A1, A4, A5 · needs 94.2
+  A1, A4, A5 · needs —
   - The notification's text comes from what the hub already
     sent the tab (masked server-side, `server/secrets.mjs`'s
     mask); it never reads an un-masked field to build the
