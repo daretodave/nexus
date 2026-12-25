@@ -38,3 +38,13 @@ export function fromInputValue(value) {
   const t = new Date(value).getTime();
   return Number.isFinite(t) ? new Date(t).toISOString() : null;
 }
+
+/** The chunk /next would build next, from GET /api/plan's raw shape (order.mjs under it) -> { id, title, spec } | null. */
+export function nextUp(plan) {
+  if (!plan || plan.available === false) return null;
+  const n = (plan.next || [])[0];
+  if (!n) return null;
+  const spec = (plan.specs || []).find((s) => String(s.id) === String(n.spec));
+  const chunk = spec?.chunks?.find((c) => String(c.id) === String(n.id));
+  return { id: String(n.id), title: chunk?.title || '', spec: String(n.spec) };
+}

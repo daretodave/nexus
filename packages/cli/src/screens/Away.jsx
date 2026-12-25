@@ -4,18 +4,20 @@
 // (95.2, A4, away/NeedsYouPanel.jsx: the same collect() Inbox.jsx uses, so the count can never drift from
 // Oversight's own). Then what shipped since a window the owner moves (kept per machine, src/screens/away/model.js),
 // grouped by spec, in the feed's own plain sentences where one matched, each with its commit — an empty window
-// says nothing shipped, and why.
+// says nothing shipped, and why. Then what comes next (Design, no A-ID), the chunk /next would build.
 //
-// No "what comes next" line yet, no failed/stalled section, no auto-open after a long absence, no rail entry —
-// those land right after. No model call here, no score, no streak.
+// No failed/stalled section, no auto-open after a long absence, no rail entry yet — those are 95.3-95.4.
+// No model call here, no score, no streak.
 import { useState } from 'react';
 import {
   Icon, ViewFrame, ViewHead, ViewTitle, InboxBtn, Empty, useShell,
 } from '../ui/index.js';
-import { useAway, useInbox, useOversight } from '../data/index.js';
+import { useAway, useInbox, useOversight, usePlan } from '../data/index.js';
 import { ago } from './fleet/util.js';
 import { collect } from './headsdown-inbox/inboxModel.js';
-import { defaultSince, fromInputValue, readSince, toInputValue, writeSince } from './away/model.js';
+import {
+  defaultSince, fromInputValue, nextUp, readSince, toInputValue, writeSince,
+} from './away/model.js';
 import { NeedsYouPanel } from './away/NeedsYouPanel.jsx';
 import '../styles/away.css';
 
@@ -79,6 +81,10 @@ export default function Away() {
   const { items: needsRaw } = collect({ inbox, live: shell.live || {}, oversight, now: Date.now() });
   const needsItems = needsRaw.filter((x) => !x.settled);
 
+  // What comes next (Design, no A-ID): the chunk /next would build, from order.mjs under GET /api/plan.
+  const plan = usePlan();
+  const next = nextUp(plan.status === 'ready' ? plan.data : null);
+
   const move = (value) => {
     const iso = fromInputValue(value);
     if (!iso) return;
@@ -103,6 +109,11 @@ export default function Away() {
           {data?.empty
             ? <Empty sky="quiet" title="Nothing shipped" body={data.emptyReason} />
             : <div className="awy-groups">{(data?.shipped || []).map((g) => <SpecGroup key={g.spec} group={g} />)}</div>}
+          {next ? (
+            <p className="awy-next">
+              Next up: <span className="chunk-id">{next.id}</span> {next.title}
+            </p>
+          ) : null}
         </>
       )}
     </ViewFrame>

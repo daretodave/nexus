@@ -58,3 +58,6 @@
   align-self: flex-start; margin: 2px 4px 0; color: var(--text-2); text-decoration: none; font-size: 12px; line-height: 16px;
 }
 .awy-needs-more:hover { color: var(--text); text-decoration: underline; }
+
+/* What comes next (Design, no A-ID): one plain line at the foot of the page. */
+.awy-next { margin: 16px 4px 0; color: var(--text-2); font-size: 13px; line-height: 20px; }
