@@ -37,8 +37,6 @@ of the question after it was answered for them.
   notification that names the star and the default.
 - **A2** Answering anywhere clears the notification and the
   count in every open tab.
-- **A3** With permission refused, the title and icon still
-  count, and the page never asks again.
 - **A4** Two open tabs give one notification.
 - **A5** A secret's value never appears in a notification,
   through the same mask the server uses.
@@ -49,22 +47,11 @@ of the question after it was answered for them.
   be away.
 
 ## Chunks
-Measure: 5 open · 0 closed · next A6
+Measure: 4 open · 1 closed · next A6
 
-- [ ] **94.1** Tab title and favicon badge carry the live
-  count of open questions, clearing in every open tab the
-  moment any one is answered · S · closes A3 · partial A2 ·
-  needs —
-  - Follows `Make.jsx`'s existing `document.title` swap
-    (`src/screens/Make.jsx`); this generalizes it to every
-    open question across sessions, not just `/make`'s own.
-  - Notification permission is requested once, at the first
-    real question, never during onboarding; the choice
-    (granted or refused) is remembered so the page never asks
-    twice.
 - [ ] **94.2** Settings gains the three-way notification
   choice (every question, only those with no safe default,
-  none) · S · partial A1 · needs 94.1
+  none) · S · partial A1 · needs —
   - "No safe default" reads the same recommended-option data
     the six-minute countdown already computes
     (`server/session.mjs`'s `askDefaults`), not a new rule.
@@ -84,4 +71,4 @@ Measure: 5 open · 0 closed · next A6
     opens the question.
 - [ ] **94.4** Answering a question, from any tab, closes its
   outstanding notification and clears the title/icon count
-  everywhere · S · closes A2 · needs 94.1, 94.3
+  everywhere · S · closes A2 · needs 94.3
