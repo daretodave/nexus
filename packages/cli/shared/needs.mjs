@@ -95,6 +95,14 @@ export function needsBar(rows = [], { max = 3, here = null } = {}) {
   };
 }
 
+/**
+ * Open questions everywhere (plan/94, the tab's title and favicon badge): the sum of `count` across every row
+ * whose `what` is 'question'. A tool-call permission is a different kind of need and never counted here.
+ */
+export function openQuestions(rows = []) {
+  return (Array.isArray(rows) ? rows : []).reduce((n, r) => n + (r && r.what === 'question' ? (r.count || 0) : 0), 0);
+}
+
 /** The words a screen reader hears for one row: "vega asks a question: Ties on points..." */
 export function needsSay(r) {
   if (!r) return '';

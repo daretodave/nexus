@@ -8,6 +8,8 @@ import StaleBar from './ui/StaleBar.jsx';
 import ErrorBoundary from './ui/ErrorBoundary.jsx';
 import { newerFeed } from './ui/change-feed.js';
 import { fromInbox } from './screens/headsdown-inbox/inboxModel.js';
+import { openQuestions } from '../shared/needs.mjs';
+import { useTabSignal } from './ui/tab-signal.js';
 import { PATHS } from './routes.js';
 // Every screen is its own chunk, fetched when its route first renders, so
 // the first paint loads the shell and one screen, not all ten. Once the
@@ -113,6 +115,13 @@ function Shell() {
   useReloadOn(live.asks.length + live.permissions.length, inbox);
   // Reconnected (a newer launch handed this tab its token): read the app again.
   useEffect(() => subscribeHealth((s) => { if (s.status === 'ok' || s.status === 'updated') app.reload?.(); }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Who needs the owner: the live channel's word when it is the newer, else the last look.
+  const seen = polled.status === 'ready' ? polled.data : null;
+  const needs = (live.needs && (!seen || (live.needs.at || 0) >= (seen.at || 0)) ? live.needs : seen)?.items || [];
+  // The tab's title and favicon carry this count on every route, even the launch-link error frame below (plan/94,
+  // A3 + the counting half of A2): unconditional on whether Notification permission is granted or refused, and
+  // independent of any screen's own title suffix — so this hook always runs, never behind the early return.
+  useTabSignal(openQuestions(needs));
   if (app.status === 'error' && !app.data) {
     const restarted = /bad token/.test(String(app.error || ''));
     return (
@@ -135,9 +144,6 @@ function Shell() {
   const open = inbox.status === 'ready' && inbox.data
     ? fromInbox(inbox.data).filter((x) => !x.settled).length
     : live.asks.length + live.permissions.length;
-  // Who needs the owner: the live channel's word when it is the newer, else the last look.
-  const seen = polled.status === 'ready' ? polled.data : null;
-  const needs = (live.needs && (!seen || (live.needs.at || 0) >= (seen.at || 0)) ? live.needs : seen)?.items || [];
   // The change feed: on unless Settings turned it off; the live channel's word when it is the newer, else the last look.
   const feed = newerFeed(live.feed, polledFeed.status === 'ready' ? polledFeed.data : null);
   const feedOn = feedPref && feed?.on !== false;

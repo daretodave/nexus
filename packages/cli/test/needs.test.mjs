@@ -3,7 +3,7 @@
 // shell reads (routes.js railOf, sessionIn). Pure rules only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { needsFrom, needsBar, needsSay } from '../shared/needs.mjs';
+import { needsFrom, needsBar, needsSay, openQuestions } from '../shared/needs.mjs';
 import { railOf, sessionIn } from '../src/routes.js';
 
 const T = Date.parse('2026-10-23T10:00:00Z');
@@ -112,4 +112,12 @@ test('a session this server runs that the list leaves out (the home session) sti
   assert.equal(out.length, 1);
   assert.equal(out[0].name, 'home-123');
   assert.equal(out[0].to, '/s/home-1234567');
+});
+
+test('open questions (the tab title and favicon badge, plan/94): the sum of count across question rows only', () => {
+  assert.equal(openQuestions([{ what: 'question', count: 2 }, { what: 'question', count: 1 }, { what: 'permission', count: 5 }]), 3, 'a permission row never counts, however many');
+  assert.equal(openQuestions([{ what: 'fallen', count: 1 }, { what: 'stopped', count: 3 }]), 0, 'fallen and stopped sessions do not wait on an answer');
+  assert.equal(openQuestions([]), 0);
+  assert.equal(openQuestions(undefined), 0, 'no rows yet: zero, not a throw');
+  assert.equal(openQuestions([null, { what: 'question', count: 1 }]), 1, 'a hole in the list is skipped');
 });

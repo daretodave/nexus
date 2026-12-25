@@ -11,6 +11,7 @@ import { ago } from './fleet/util.js';
 import IdeaBox from './make/IdeaBox.jsx';
 import { SPARKS, doingOf, doneLine, headOf, saidOf, stageOf } from './make/model.js';
 import { markOnboarded } from './onboarding/frame.jsx';
+import { setTitleSuffix } from '../ui/tab-signal.js';
 import '../styles/make.css';
 import '../styles/permission-card.css';
 
@@ -191,11 +192,9 @@ function Made({ made, reload }) {
     const t = setTimeout(() => setFresh(false), 2600);
     return () => clearTimeout(t);
   }, [made.busy, made.preview]);
-  useEffect(() => {
-    const old = document.title;
-    document.title = asks.length ? `It needs you · ${title}` : made.busy ? `Making ${title}` : stage === 'ready' ? `Ready · ${title}` : title;
-    return () => { document.title = old; };
-  }, [asks.length, made.busy, stage, title]);
+  // This screen claims the title's own words only; the open-question count in front of them is a different, global
+  // signal (src/App.jsx's Shell(), src/ui/tab-signal.js) that this effect never touches or fights with.
+  useEffect(() => setTitleSuffix(asks.length ? `It needs you · ${title}` : made.busy ? `Making ${title}` : stage === 'ready' ? `Ready · ${title}` : title), [asks.length, made.busy, stage, title]);
 
   const toast = (t) => setToasts((l) => [...l, { id: `${Date.now()}-${l.length}`, ...t }]);
   const goBack = async (n) => {
