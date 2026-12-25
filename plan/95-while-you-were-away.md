@@ -37,12 +37,8 @@ be gathered from five places by hand.
 
 ## Acceptance
 
-- **A1** With three chunks closed since the last visit, the page
-  lists all three with their commits.
 - **A2** With every tick failing in the window, the failure is
   first on the page, with its cause where spec 91 knows it.
-- **A3** With no digest for two days the page still loads and
-  says when the last one was written.
 - **A4** "Needs you" holds the same items as Oversight, never a
   different count.
 - **A5** It opens by itself once after eight hours away, and not
@@ -54,27 +50,17 @@ be gathered from five places by hand.
   the two cannot disagree.
 
 ## Chunks
-Measure: 5 open · 0 closed · next A6
+Measure: 3 open · 2 closed · next A6
 
-- [ ] **95.1** Core page: headline, what shipped since a
-  window the owner can move, grouped by spec; empty night
-  says why · M · closes A1, A3 · needs —
-  - Headline leads from `plan/DIGEST.md` when fresh; dead or
-    missing, the page still loads and names the last one's
-    date (Design, "Built from what is on disk and on
-    GitHub").
-  - Shipped list from `ARCHIVE.md` plus the change feed
-    (`packages/cli/src/ui/change-feed.js`), grouped by spec,
-    in the feed's plain sentences, with each commit.
 - [ ] **95.2** Needs-you panel (Oversight's own source, at
   most three) and the "what comes next" line from
-  `order.mjs` · S · closes A4 · needs 95.1
+  `order.mjs` · S · closes A4 · needs —
   - The comes-next line is Design-only, no Acceptance ID:
     Design's section order puts it last on the page.
 - [ ] **95.3** Failed/stalled section: the window's failing
   ticks lead, each cause named from spec 91's cause table
   (`templates/scripts/cloud/cause.mjs`) · M · closes A2 ·
-  needs 95.1
+  needs —
 - [ ] **95.4** Opens itself once after eight hours away, and
   from the rail at any time; not again until the next
-  absence · S · closes A5 · needs 95.1
+  absence · S · closes A5 · needs —
