@@ -10,6 +10,7 @@ import { newerFeed } from './ui/change-feed.js';
 import { fromInbox } from './screens/headsdown-inbox/inboxModel.js';
 import { openQuestions } from '../shared/needs.mjs';
 import { useTabSignal } from './ui/tab-signal.js';
+import { useAskNotify } from './ui/ask-notify.js';
 import { PATHS } from './routes.js';
 // Every screen is its own chunk, fetched when its route first renders, so
 // the first paint loads the shell and one screen, not all ten. Once the
@@ -122,6 +123,9 @@ function Shell() {
   // A3 + the counting half of A2): unconditional on whether Notification permission is granted or refused, and
   // independent of any screen's own title suffix — so this hook always runs, never behind the early return.
   useTabSignal(openQuestions(needs));
+  // A desktop notification for a question that matches Settings' choice, while this tab is hidden (plan/94, A1 +
+  // A4 + A5): off the same live asks the tab signal counts, so it never reads a field the hub did not already mask.
+  useAskNotify(live.asks, app.data?.prefs?.notifyLevel ?? 'noDefault');
   if (app.status === 'error' && !app.data) {
     const restarted = /bad token/.test(String(app.error || ''));
     return (
