@@ -41,6 +41,7 @@ import { addWorkflow, loopSchedule, saveSchedule } from './cloud.mjs';
 import { claudeFile, claudeFor, createSteering, primaryRoot, readLedgers, parkedItem, sessionActivity, stoppedWith, tailEntries, transcriptActivity, withHosted } from './sessions.mjs';
 import { boardTugs, tugOf } from './tugs.mjs';
 import { fleetRows, hasResumeSkill, inboxItems, ledgerFor, markEnded, parseParkedId, resumable, resumePrompt, sameParked } from './fleet-home.mjs';
+import { buildAway } from './away.mjs';
 import { run as shRun, settle as settleChildren } from './sh.mjs';
 import { createGitView } from './git.mjs';
 import { pidAlive } from './instance.mjs';
@@ -1159,6 +1160,9 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
       if (r.stale) res.setHeader('x-nexus-stale', '1');
       return r.value;
     };
+    // plan/ARCHIVE.md, plan/DIGEST.md: same join every other plan reader here uses (repoMod.durableQuestions, the
+    // nexus.lock read), never the primary-checkout root a ledger needs.
+    const readPlanText = (name) => { try { return fs.readFileSync(path.join(repo, 'plan', name), 'utf8'); } catch { return ''; } };
     try {
       await secrets.refresh().catch(() => null); // a value set in a terminal since the last answer is masked in this one
       if (url.pathname === '/api/idea' || url.pathname.startsWith('/api/idea/')) {
@@ -1289,6 +1293,10 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
         case 'GET /api/inbox': return send(res, 200, await kept('inbox', inbox));
         case 'GET /api/needs': return send(res, 200, await kept('needs', needsNow));
         case 'GET /api/feed': return send(res, 200, feed.list(Number(url.searchParams.get('limit')) || 200));
+        // While you were away (spec 95, A1 + A3; away.mjs): plan/ARCHIVE.md + plan/DIGEST.md, never a model call.
+        case 'GET /api/away': return send(res, 200, buildAway({
+          archiveText: readPlanText('ARCHIVE.md'), digestText: readPlanText('DIGEST.md'), since: url.searchParams.get('since'), feedEvents: feed.list(500).events,
+        }));
         // Plan answers kept as given (spec 53, A1; plan-answers.mjs). POST is the same as PUT.
         case 'GET /api/plan-answers': return send(res, 200, { answers: readPlanAnswers(repo, repoMod.durableQuestions(repo)) });
         case 'PUT /api/plan-answers':
