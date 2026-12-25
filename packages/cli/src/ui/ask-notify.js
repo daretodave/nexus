@@ -1,7 +1,11 @@
 // Desktop notifications for a waiting question (plan/94, A1 + A4 + A5): fires when a question matches Settings'
 // choice (src/screens/cloud-settings/notify-level.jsx's notifyLevel) while this tab is hidden, a second one a
 // minute before its deadline, and only one notification across several open tabs for the same question (a
-// BroadcastChannel election -- src/data/health.js's makeChannel is the template this follows).
+// BroadcastChannel election -- src/data/health.js's makeChannel is the template this follows -- backed by a
+// localStorage claim: BroadcastChannel only reaches tabs already listening when a message goes out, so a tab whose
+// election starts a hair after a rival's post can still conclude "no one heard from" and fire too, and a tab that
+// opens or reloads after a rival already fired for the same ask has no memory of that at all; localStorage is
+// read synchronously and durably, so it catches both).
 //
 // The body is built only from fields an `asks` entry carries as received over the live channel (questions, agent,
 // deadline, at): every SSE frame is already run through server/secrets.mjs's createMask().deep() before it leaves
@@ -9,8 +13,8 @@
 // reaches past those fields for anything else.
 //
 // Pure logic lives here, tested in test/ask-notify.test.mjs without a browser. The effectful half -- Notification,
-// BroadcastChannel, document.hidden -- is useAskNotify below, exercised by hand like tab-signal.js's useTabSignal
-// (its own header comment makes the same split).
+// BroadcastChannel, localStorage, document.hidden -- is useAskNotify below, exercised by hand like tab-signal.js's
+// useTabSignal (its own header comment makes the same split).
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { askDefault, plainLabel } from '../../shared/times.mjs';
@@ -19,6 +23,12 @@ import { PATHS } from '../routes.js';
 export const CHANNEL = 'nexus-ask-notify';
 const WARN_MS = 60000; // the second notification fires this long before the deadline
 const SETTLE_MS = 200; // the election's window: long enough for a sibling tab's claim to round-trip on one machine
+// How long a localStorage claim holds before it is considered abandoned and up for grabs again. Long enough to
+// outlast a hidden tab's throttled timers waking late (Chrome can clamp a background tab's timers hard) and any
+// realistic clock skew between two processes on one machine; short enough that a tab that dies mid-election (after
+// writing its claim but before it could ever re-read and confirm it) does not blackhole the ask's notification for
+// every other tab for more than a few seconds.
+export const CLAIM_TTL_MS = 10000;
 
 /**
  * Whether Settings' choice lets this ask notify at all: 'off' never, 'all' always, 'noDefault' only when the ask
@@ -97,6 +107,24 @@ export function isElectionWinner(mine, others = []) {
   return (others || []).every((o) => beats(mine, o) <= 0);
 }
 
+/** The localStorage key one (ask id, phase) claim lives at -- namespaced under this module's own channel name. */
+export function claimKey(id, phase) {
+  return `${CHANNEL}:${id}:${phase}`;
+}
+
+/**
+ * The pure half of the localStorage claim (A4's BroadcastChannel race + late-joiner gaps): given whatever is
+ * already stored at a claim's key (`null` if nothing is), decide what a tab trying to claim it for `token` at
+ * `now` should write. Absent, or held by `token` already (idempotent -- re-claiming your own claim always
+ * succeeds), or older than `ttlMs` (abandoned): claim it, returning the record to write. Held by a live rival
+ * inside the TTL: refuse, returning null -- the caller must not write and must not go on to fire.
+ */
+export function claim(stored, token, now, ttlMs = CLAIM_TTL_MS) {
+  const held = stored && typeof stored.token === 'string' && typeof stored.at === 'number';
+  if (held && stored.token !== token && now - stored.at < ttlMs) return null;
+  return { token, at: now };
+}
+
 function makeChannel() {
   if (typeof BroadcastChannel !== 'function') return null;
   try {
@@ -110,6 +138,38 @@ function makeChannel() {
   } catch {
     return null;
   }
+}
+
+/** This tab's view of localStorage for the claim, or null where it is blocked (a private window, a preview) or
+ * absent (a test) -- the BroadcastChannel election alone still guards firing when this is null. */
+function makeStore() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return {
+      read: (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
+      write: (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* blocked: BroadcastChannel still guards */ } },
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Attempt the claim for (ask id, phase): true when this tab now holds it (or storage is unavailable, in which
+ * case the BroadcastChannel election alone decides), false when a live rival already does. */
+function tryClaim(store, id, phase, token, now, ttlMs = CLAIM_TTL_MS) {
+  if (!store) return true;
+  const key = claimKey(id, phase);
+  const next = claim(store.read(key), token, now, ttlMs);
+  if (!next) return false;
+  store.write(key, next);
+  return true;
+}
+
+/** Whether the claim for (ask id, phase) is still this tab's own token -- re-read right before firing, after the
+ * settle window, so a later write (another tab's genuinely-simultaneous claim) is the one honoured. */
+function stillMine(store, id, phase, token) {
+  if (!store) return true;
+  return store.read(claimKey(id, phase))?.token === token;
 }
 
 async function fireNotification(ask, navigate) {
@@ -143,10 +203,14 @@ export function useAskNotify(asks, notifyLevel) {
   const warnTimers = useRef(new Map()); // askId -> timeout id, for the deadline-minus-a-minute follow-up
   const pending = useRef(new Map()); // electionKey -> { token, at, others: [] } while a settle window is open
   const channelRef = useRef(null);
+  const storeRef = useRef(null);
+  const levelRef = useRef(notifyLevel); // read fresh inside an already-scheduled warn timeout, not its stale closure
+  levelRef.current = notifyLevel;
 
   useEffect(() => {
     const channel = makeChannel();
     channelRef.current = channel;
+    storeRef.current = makeStore();
     channel?.listen((m) => {
       if (!m || typeof m.key !== 'string') return;
       pending.current.get(m.key)?.others.push({ token: m.token, at: m.at });
@@ -155,16 +219,27 @@ export function useAskNotify(asks, notifyLevel) {
   }, []);
 
   useEffect(() => {
+    const freshCanFire = () => canFire({ hidden: typeof document !== 'undefined' ? document.hidden : false, permission: typeof Notification !== 'undefined' ? Notification.permission : undefined });
+
     const startElection = (ask, phase) => {
-      if (!canFire({ hidden: typeof document !== 'undefined' ? document.hidden : false, permission: typeof Notification !== 'undefined' ? Notification.permission : undefined })) return;
+      if (!freshCanFire()) return;
       const key = `${ask.id}:${phase}`;
       const mine = { token: `${Date.now()}-${Math.random().toString(36).slice(2)}`, at: Date.now() };
+      // The localStorage claim first (A4): a rival tab that already holds this (ask, phase) claim inside the TTL
+      // means this tab has already lost, synchronously and without waiting on BroadcastChannel delivery at all.
+      if (!tryClaim(storeRef.current, ask.id, phase, mine.token, mine.at)) return;
       pending.current.set(key, { ...mine, others: [] });
       channelRef.current?.post({ key, token: mine.token, at: mine.at });
       setTimeout(() => {
         const slot = pending.current.get(key);
         pending.current.delete(key);
-        if (slot && isElectionWinner(mine, slot.others)) fireNotification(ask, navigate);
+        if (!slot || !isElectionWinner(mine, slot.others)) return;
+        // Re-read the claim: a genuinely-simultaneous rival's claim may have landed after mine and now holds the
+        // key -- only the tab whose token survives the settle window actually fires.
+        if (!stillMine(storeRef.current, ask.id, phase, mine.token)) return;
+        // canFire again, with fresh reads: the tab may have come back to the foreground during the settle window.
+        if (!freshCanFire()) return;
+        fireNotification(ask, navigate);
       }, SETTLE_MS);
     };
 
@@ -177,9 +252,16 @@ export function useAskNotify(asks, notifyLevel) {
       if (warnTimers.current.has(ask.id)) continue;
       const at = warnAt(ask);
       if (at == null) continue;
+      if (!notifyLevelAllows(notifyLevel, ask)) continue; // same gate the first-phase notification respects
       const delay = at - Date.now();
       if (delay <= 0) continue;
-      const t = setTimeout(() => { warnTimers.current.delete(ask.id); startElection(ask, 'warn'); }, delay);
+      const t = setTimeout(() => {
+        warnTimers.current.delete(ask.id);
+        // Re-checked against the *current* notifyLevel, not the one in force when this timer was scheduled:
+        // Settings may have changed in the meantime (levelRef is kept fresh every render, above).
+        if (!notifyLevelAllows(levelRef.current, ask)) return;
+        startElection(ask, 'warn');
+      }, delay);
       warnTimers.current.set(ask.id, t);
     }
     // An ask no longer open (answered or closed before its warning fired) loses that pending timer.

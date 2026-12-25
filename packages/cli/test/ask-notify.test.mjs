@@ -5,7 +5,7 @@
 // useAskNotify, exercised by hand in the real app (same split tab-signal.test.mjs uses for useTabSignal).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canFire, isElectionWinner, newlyNotifiable, notifyActions, notifyLevelAllows, notifyText, warnAt } from '../src/ui/ask-notify.js';
+import { canFire, claim, claimKey, isElectionWinner, newlyNotifiable, notifyActions, notifyLevelAllows, notifyText, warnAt } from '../src/ui/ask-notify.js';
 
 test('notifyLevelAllows: off never, all always, noDefault only without a safe default', () => {
   const withDefault = { deadline: 1000 };
@@ -96,4 +96,42 @@ test('isElectionWinner: the earliest announcement wins; a tie is broken by token
   assert.equal(isElectionWinner(mine, [{ token: 'a', at: 1000 }]), false, 'a tie on at: the lower token wins, and it is not mine');
   assert.equal(isElectionWinner(mine, [{ token: 'c', at: 1000 }]), true, 'a tie on at: mine is the lower token');
   assert.equal(isElectionWinner(mine, [{ token: 'z', at: 2000 }, { token: 'a', at: 1000 }]), false, 'loses against the field\'s best rival');
+});
+
+test('the warn phase is gated by notifyLevelAllows exactly like the first phase (bug: it used to fire unconditionally)', () => {
+  const withDefault = { deadline: 1000 }; // warnAt is non-null for this one -- it is the case that used to leak through
+  const withoutDefault = { deadline: null };
+  assert.equal(warnAt(withDefault) != null, true, 'this ask does have a warn time');
+  assert.equal(notifyLevelAllows('off', withDefault), false, 'off: the warn phase must not be scheduled or allowed to fire either');
+  assert.equal(notifyLevelAllows('noDefault', withDefault), false, 'noDefault: a safe default exists, so no warning about it being taken');
+  assert.equal(notifyLevelAllows('all', withDefault), true, 'all: the warn phase is allowed');
+  assert.equal(warnAt(withoutDefault), null, 'no deadline: never a warn phase to gate in the first place');
+});
+
+test('claimKey: namespaced per ask id and phase, so "first" and "warn" never collide', () => {
+  assert.equal(claimKey('a1', 'first'), 'nexus-ask-notify:a1:first');
+  assert.notEqual(claimKey('a1', 'first'), claimKey('a1', 'warn'));
+  assert.notEqual(claimKey('a1', 'first'), claimKey('a2', 'first'));
+});
+
+test('claim: a fresh key claims', () => {
+  assert.deepEqual(claim(null, 'tok-a', 1000, 5000), { token: 'tok-a', at: 1000 });
+});
+
+test('claim: held by a rival inside the TTL refuses', () => {
+  const stored = { token: 'tok-rival', at: 1000 };
+  assert.equal(claim(stored, 'tok-mine', 1500, 5000), null, 'only 500ms old, well inside a 5000ms TTL');
+  assert.equal(claim(stored, 'tok-mine', 5999, 5000), null, 'still just inside the TTL');
+});
+
+test('claim: held by a rival past the TTL claims (an abandoned/crashed claim is up for grabs again)', () => {
+  const stored = { token: 'tok-rival', at: 1000 };
+  assert.deepEqual(claim(stored, 'tok-mine', 6001, 5000), { token: 'tok-mine', at: 6001 }, 'just past the TTL');
+  assert.deepEqual(claim(stored, 'tok-mine', 60000, 5000), { token: 'tok-mine', at: 60000 }, 'well past the TTL');
+});
+
+test('claim: your own token already in the key is still "yours" -- idempotently re-claimable regardless of age', () => {
+  const stored = { token: 'tok-mine', at: 1000 };
+  assert.deepEqual(claim(stored, 'tok-mine', 1001, 5000), { token: 'tok-mine', at: 1001 }, 'well inside the TTL, and it is mine anyway');
+  assert.deepEqual(claim(stored, 'tok-mine', 999999, 5000), { token: 'tok-mine', at: 999999 }, 'long past the TTL, but still my own claim');
 });
