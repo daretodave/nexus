@@ -33,13 +33,8 @@ of the question after it was answered for them.
 
 ## Acceptance
 
-- **A1** A question asked while the tab is hidden shows a
-  notification that names the star and the default.
 - **A2** Answering anywhere clears the notification and the
   count in every open tab.
-- **A4** Two open tabs give one notification.
-- **A5** A secret's value never appears in a notification,
-  through the same mask the server uses.
 
 ## Open questions
 
@@ -47,22 +42,8 @@ of the question after it was answered for them.
   be away.
 
 ## Chunks
-Measure: 4 open · 1 closed · next A6
+Measure: 1 open · 4 closed · next A6
 
-- [ ] **94.3** A desktop notification fires for a question
-  that matches the Settings choice while its tab is hidden —
-  the star, the question and the default — a second one a
-  minute before the deadline already on the ask view
-  (`deadline`, `server/session.mjs`), and only one notification
-  across several open tabs for the same question · L · closes
-  A1, A4, A5 · needs —
-  - The notification's text comes from what the hub already
-    sent the tab (masked server-side, `server/secrets.mjs`'s
-    mask); it never reads an un-masked field to build the
-    body.
-  - Up to two answers sit on the notification where the
-    browser's Notification actions are supported; a click
-    opens the question.
 - [ ] **94.4** Answering a question, from any tab, closes its
   outstanding notification and clears the title/icon count
-  everywhere · S · closes A2 · needs 94.3
+  everywhere · S · closes A2 · needs —

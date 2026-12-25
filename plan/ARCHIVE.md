@@ -376,3 +376,4 @@ still pending at the move and live on as specs.
 - 2026-12-24 · 93 · spec complete: the Fleet screen's largest control, `POST /api/train`, now pauses every hosted session the way a shutdown parks it (never force-stopped mid-turn), steers a linked terminal session through the same steer hook, and resumes exactly what the train parked, surviving a restart of nexus because the state lives in the ledgers — the Design's open question (whether a train should time out and offer Resume all by itself) was never built or given an A-ID, left for `/expand` as an AUDIT row rather than built speculatively here · deleted in (this commit)
 - 2026-12-25 · 94.1 · Tab title and favicon badge carry the open-question count · 783f8e71..783f8e71
 - 2026-12-25 · 94.2 · Settings gains the three-way notify-level choice · 9759e3b2..9759e3b2
+- 2026-12-25 · 94.3 · A hidden tab's waiting question now pops a desktop notification · 11e4042b..1c1c948f
