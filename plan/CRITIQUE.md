@@ -1,9 +1,78 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-24
-> Pass count: 60
+> Last pass: 2026-12-25
+> Pass count: 61
 
 ## Pending
+
+### [ ] [MED] playbooks/existing-project.md:168, playbooks/upgrade.md:364, playbooks/windows-notes.md:31-35 — three files still say "eight placeholders," one despite `<PACKAGE_MANAGER>` being the ninth
+- category: instruction-drift
+- observation: `new-project.md` §4 (the canonical placeholder
+  table, line 458) says "all nine," and both `README.md:446`
+  and `templates/README.md:284` agree the count is nine. But
+  `existing-project.md:168` ("exhaustive over all eight
+  placeholders"), `upgrade.md:364` ("the eight placeholders"),
+  and `windows-notes.md:31` ("replaces all eight placeholders")
+  all say eight — and `windows-notes.md:32-34`'s own explicit
+  list (`<PROJECT>`, `<PROJECT_LOWER>`, `<PROJECT_TAGLINE>`,
+  `<HOSTING_URL>`, `<HOSTING_PROVIDER>`, `<REPO_SLUG>`,
+  `<DEFAULT_BRANCH>`, `<PROJECT_PKG_PREFIX>`) omits
+  `<PACKAGE_MANAGER>` entirely, not just in the count.
+  `<PACKAGE_MANAGER>` reads like a later addition three
+  cross-references never picked up.
+- evidence: `grep -n "eight\|nine" playbooks/*.md
+  templates/README.md README.md` → `existing-project.md:168`,
+  `upgrade.md:364`, `windows-notes.md:31` say "eight";
+  `new-project.md:458`, `templates/README.md:284`,
+  `README.md:446` say "nine"/"9".
+- suggested fix: update the three "eight" references to
+  "nine," and add `<PACKAGE_MANAGER>` to `windows-notes.md`'s
+  explicit placeholder list.
+- source: dry-run
+
+### [ ] [MED] playbooks/existing-project.md:142 — the brownfield overlay's bulk-copy command never lands `templates/plan/pending/README.md` (or creates `plan/pending/`)
+- category: missing-file
+- observation: `new-project.md` §3 explicitly `mkdir -p
+  plan/pending` and copies `templates/plan/pending/README.md`
+  in. `existing-project.md` §3's equivalent bulk-copy `node -e`
+  one-liner (line 142) copies `plan/README.md`,
+  `bearings.md`, `AUDIT.md`, `CRITIQUE.md`, `CANDIDATES.md`,
+  `ARCHIVE.md`, `nexus.lock` but never `plan/pending/README.md`,
+  and nothing else in the playbook copies it either.
+  `templates/skills/next/land.md:53` ("The format:
+  `plan/pending/README.md`.") is a file a brownfield adopter
+  following this playbook literally will never have on disk —
+  the pending-file mechanism itself still works (`settle.mjs`
+  `mkdir`s recursively on write), only the format doc is
+  missing.
+- evidence: `playbooks/existing-project.md:142` (copy list) vs
+  `playbooks/new-project.md:259-264` (`mkdir -p plan/pending` +
+  the copy); `templates/skills/next/land.md:53` references the
+  file.
+- suggested fix: add `['templates/plan/pending/README.md',
+  'plan/pending/README.md']` to the existing-project.md
+  overlay command's copy list (plus a `mkdirSync('plan/pending',
+  {recursive:true})` if not already implied).
+- source: dry-run
+
+### [ ] [LOW] scripts/adopt-dryrun.mjs — mechanical coverage is greenfield-only, so the brownfield gap above isn't caught by the tool this skill says to trust
+- category: comprehension
+- observation: `node scripts/adopt-dryrun.mjs` reports "ok" but
+  only exercises the `new-project.md` path —
+  `grep -n "existing-project\|pending/README"
+  scripts/adopt-dryrun.mjs` returns nothing. A reader of
+  `skills/critique.md` step 3, told the dry-run script "already
+  covers the mechanical part," could reasonably assume it
+  validates both playbooks, when brownfield is untested.
+- evidence: `node scripts/adopt-dryrun.mjs` output:
+  "adopt-dryrun: ok (6 plan starters, 10 copy targets, 215
+  files swept, 0 unresolved tokens, agents.md clean after
+  prune, plan-check green)"; the grep above returning no
+  matches for existing-project/brownfield.
+- suggested fix: either extend `adopt-dryrun.mjs` to also
+  simulate the brownfield overlay copy, or note in the script's
+  own header/output that it only validates the greenfield path.
+- source: dry-run
 
 ### [ ] [LOW] README.md:435 — "How to use this kit"'s plain checklist sits three sections after the door that should point to it
 - category: ordering
