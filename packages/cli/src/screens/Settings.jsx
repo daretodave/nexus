@@ -26,6 +26,8 @@ import { MANIFEST, secretCounts, namesLabel, localKeysLabel, secretsSide } from 
 import { Frame, LoopDot } from './cloud-settings/parts.jsx';
 import { PermissionModes } from './cloud-settings/permission-mode.jsx';
 import '../styles/permission-mode.css';
+import { NotifyLevels } from './cloud-settings/notify-level.jsx';
+import '../styles/notify-level.css';
 import { ModelPrefs } from './cloud-settings/model-pref.jsx';
 import '../styles/model.css';
 import { ImproveDial } from './cloud-settings/improve-dial.jsx';
@@ -139,6 +141,16 @@ export default function Settings() {
     setPermMine(mode);
     setSave('saving');
     try { await api('/api/prefs', { permissionMode: mode }); app?.reload?.(); setSave('saved'); } catch (e) { setSave({ error: e.message }); }
+  };
+
+  // Notifications for a waiting question (spec 94, A1 partial): a GUI pref per checkout (POST /api/prefs), the
+  // choice 94.3 reads to decide whether a desktop notification fires. "No safe default" by default.
+  const [notifyMine, setNotifyMine] = useState(null);
+  const notifyLevel = notifyMine ?? app?.data?.prefs?.notifyLevel ?? 'noDefault';
+  const changeNotifyLevel = async (level) => {
+    setNotifyMine(level);
+    setSave('saving');
+    try { await api('/api/prefs', { notifyLevel: level }); app?.reload?.(); setSave('saved'); } catch (e) { setSave({ error: e.message }); }
   };
 
   // Model and effort for new sessions (spec 54): GUI prefs per checkout, '' = Claude Code's default. The server drops
@@ -293,6 +305,13 @@ export default function Settings() {
                   <span className="t-body-s c-3">heads-down shows elapsed against it</span>
                 </div>
               </div>
+            </div>
+          </section>
+
+          <section className="set-sec" style={SEC}>
+            <div><h2 className="set-h">Notifications</h2><p className="set-d">When a waiting question gets a desktop notification naming its star and the default it will take.</p></div>
+            <div style={{ minWidth: 0 }}>
+              <NotifyLevels value={notifyLevel} onChange={changeNotifyLevel} />
             </div>
           </section>
 

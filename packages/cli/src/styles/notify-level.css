@@ -1,0 +1,3 @@
+/* Settings' "Notifications" (spec 94): the radios reuse permission-mode.css's .perm-list / .perm-opt / .perm-dot,
+   this file only lays out the wrapper. Tokens only, so Dark and Light both follow. */
+.notify-levels { display: flex; flex-direction: column; gap: 12px; min-width: 0; }

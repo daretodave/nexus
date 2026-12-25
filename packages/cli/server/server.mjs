@@ -9,6 +9,10 @@ import { fileURLToPath } from 'node:url';
 import { createHub } from './hub.mjs';
 import { createSwr } from './swr.mjs';
 import { PERMISSION_MODES } from './provider.mjs';
+// Notifications (spec 94, A1 partial): the three choices Settings offers for a waiting question, named to match
+// src/screens/cloud-settings/notify-level.jsx's NOTIFY_CHOICES. 94.3 is what reads this pref to decide whether to
+// notify; this file only validates and persists it.
+const NOTIFY_LEVELS = ['all', 'noDefault', 'off'];
 import { createSession } from './session.mjs';
 import { cleanGit, endLedger, formPlace, ghLoginOnce, heldNames, newSessionId, nextName, planPlace, serverStamp, startLedger, updateLedger, validName, writeStartLedger } from './fleet.mjs';
 import { VERSION } from './version.mjs';
@@ -1083,6 +1087,7 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
     const patch = { ...b };
     delete patch.lastModel; // the server's own note
     if ('permissionMode' in patch && !PERMISSION_MODES.includes(patch.permissionMode)) delete patch.permissionMode;
+    if ('notifyLevel' in patch && !NOTIFY_LEVELS.includes(patch.notifyLevel)) delete patch.notifyLevel;
     if ('model' in patch && !validModel(patch.model)) delete patch.model;
     if ('effort' in patch && !validEffort(patch.effort)) delete patch.effort;
     const m = 'model' in patch ? patch.model : prefs.model;

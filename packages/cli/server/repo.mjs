@@ -133,7 +133,10 @@ export async function setOwner(repo, on) {
 // AI one-liners for undescribed chunks (server/summaries.mjs) are on until Settings turns them off.
 // model / effort: '' is Claude Code's default (spec 54); lastModel: what the default resolved to on the last session.
 // pickupIdle: a session that stopped with nexus while idle comes back by itself on the next launch (recovery.mjs).
-const DEFAULT_PREFS = { permissionMode: 'default', onboarded: false, aiSummaries: true, changeFeed: true, model: '', effort: '', lastModel: '', pickupIdle: true, infinite: '' };
+// notifyLevel (spec 94, A1 partial): when a waiting question gets a desktop notification — 'all' every question,
+// 'noDefault' only one with no safe default (askDefaults, shared/times.mjs, returns null), 'off' none. Defaults to
+// 'noDefault', the signal-to-noise middle ground; 94.3 is what actually fires a notification off this pref.
+const DEFAULT_PREFS = { permissionMode: 'default', onboarded: false, aiSummaries: true, changeFeed: true, model: '', effort: '', lastModel: '', pickupIdle: true, infinite: '', notifyLevel: 'noDefault' };
 
 /**
  * The saved prefs over the defaults. Only a plain object counts, a known key only when its type matches its default
