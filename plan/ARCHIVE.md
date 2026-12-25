@@ -377,3 +377,5 @@ still pending at the move and live on as specs.
 - 2026-12-25 · 94.1 · Tab title and favicon badge carry the open-question count · 783f8e71..783f8e71
 - 2026-12-25 · 94.2 · Settings gains the three-way notify-level choice · 9759e3b2..9759e3b2
 - 2026-12-25 · 94.3 · A hidden tab's waiting question now pops a desktop notification · 11e4042b..1c1c948f
+- 2026-12-25 · 94.4 · A tab's fired notification closes once its ask is gone · 6f352185..6f352185
+- 2026-12-25 · 94 · spec complete: a waiting question now reaches you wherever you are — the tab title and favicon badge carry the open-question count (94.1), Settings holds the three-way notify-level choice (94.2), a hidden tab's waiting question pops a desktop notification with a cross-tab election so only one tab ever fires (94.3), and answering or closing it anywhere closes that fired notification and the count everywhere (94.4) — the Design's open question (whether the six-minute default window should stretch while the owner is known to be away) was never built or given an A-ID, left for `/expand` as an AUDIT row rather than built speculatively here · deleted in (this commit)

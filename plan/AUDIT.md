@@ -112,6 +112,28 @@
   gap.
 - source: spec 93 close (93.4)
 
+### [ ] [LOW, 1.5] plan/94-questions-reach-you.md (deleted) — the six-minute default window never stretches while the owner is known to be away
+- category: coverage
+- impact: 3, ease: 5
+- evidence: spec 94 shipped the tab-title/favicon count (94.1),
+  the notify-level Settings choice (94.2), the desktop
+  notification itself (94.3) and closing it everywhere an
+  answered ask disappears (94.4) — all four Design bullets its
+  Acceptance named. Its Open questions section asked a second
+  thing none of 94.1-94.4 ever answered: "whether six minutes
+  should stretch while the owner is known to be away." No A-ID
+  or chunk was ever written for it before the spec closed
+  complete on 2026-12-25.
+- next: a candidate (or a direct `/plot`) for the six-minute
+  default window to lengthen once presence signals (no open
+  tab, no recent activity) say the owner is away, so a
+  no-safe-default question doesn't resolve to its default while
+  genuinely unattended. Not urgent — the notification and
+  tab-title count already tell every open tab and the desktop;
+  this only affects the case where none are being watched at
+  all.
+- source: spec 94 close (94.4)
+
 ## Done
 
 ### [x] [MED, 4.2] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them — this commit
