@@ -42,3 +42,19 @@
   font-family: var(--font-mono); font-size: 11px; line-height: 14px; color: var(--text-2); font-variant-ligatures: none;
   white-space: nowrap;
 }
+
+/* Needs you (95.2, A4): at most three open items, each its own link into Oversight. */
+.awy-needs { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.awy-needs-h { padding: 0 4px; }
+.awy-needs-rows { display: flex; flex-direction: column; gap: 1px; }
+.awy-needs-row {
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px 10px; border-radius: 10px;
+  color: var(--text); text-decoration: none; font-size: 13px; line-height: 19px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.awy-needs-row:hover { background: color-mix(in oklab, var(--st-blocked) 8%, transparent); }
+.awy-needs-q { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.awy-needs-more {
+  align-self: flex-start; margin: 2px 4px 0; color: var(--text-2); text-decoration: none; font-size: 12px; line-height: 16px;
+}
+.awy-needs-more:hover { color: var(--text); text-decoration: underline; }

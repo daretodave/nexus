@@ -1,16 +1,22 @@
-// While you were away (spec 95, A1 + A3): the core page. GET /api/away (server/away.mjs) leads with plan/DIGEST.md's
-// headline while it is fresh; dead or missing, this screen names the last digest's date instead (or says there has
-// never been one) — it still loads either way. Below it, what shipped since a window the owner moves (kept per
-// machine, src/screens/away/model.js), grouped by spec, in the feed's own plain sentences where one matched, each
-// with its commit. An empty window says nothing shipped, and why.
+// While you were away (spec 95, A1 + A3 + A4): the core page. GET /api/away (server/away.mjs) leads with
+// plan/DIGEST.md's headline while it is fresh; dead or missing, this screen names the last digest's date instead
+// (or says there has never been one) — it still loads either way. At the top, at most three things that need you
+// (95.2, A4, away/NeedsYouPanel.jsx: the same collect() Inbox.jsx uses, so the count can never drift from
+// Oversight's own). Then what shipped since a window the owner moves (kept per machine, src/screens/away/model.js),
+// grouped by spec, in the feed's own plain sentences where one matched, each with its commit — an empty window
+// says nothing shipped, and why.
 //
-// Smallest slice worth shipping (95.1): no needs-you panel, no failed/stalled section, no auto-open after a long
-// absence, no rail entry — those are 95.2-95.4. No model call here, no score, no streak.
+// No "what comes next" line yet, no failed/stalled section, no auto-open after a long absence, no rail entry —
+// those land right after. No model call here, no score, no streak.
 import { useState } from 'react';
-import { Icon, ViewFrame, ViewHead, ViewTitle, InboxBtn, Empty } from '../ui/index.js';
-import { useAway } from '../data/index.js';
+import {
+  Icon, ViewFrame, ViewHead, ViewTitle, InboxBtn, Empty, useShell,
+} from '../ui/index.js';
+import { useAway, useInbox, useOversight } from '../data/index.js';
 import { ago } from './fleet/util.js';
+import { collect } from './headsdown-inbox/inboxModel.js';
 import { defaultSince, fromInputValue, readSince, toInputValue, writeSince } from './away/model.js';
+import { NeedsYouPanel } from './away/NeedsYouPanel.jsx';
 import '../styles/away.css';
 
 /** The headline card: the fresh digest's own words, its date when it is dead, or an honest "never one yet". */
@@ -65,6 +71,14 @@ export default function Away() {
   const data = away.status === 'ready' ? away.data : null;
   const loading = away.status === 'loading' && !data;
 
+  // Needs you (95.2, A4): the exact same collect() Inbox.jsx calls, so this panel can never hold a different
+  // count than Oversight — a local answer settled only in that screen's own session never reaches here.
+  const shell = useShell();
+  const inbox = useInbox();
+  const oversight = useOversight(15000);
+  const { items: needsRaw } = collect({ inbox, live: shell.live || {}, oversight, now: Date.now() });
+  const needsItems = needsRaw.filter((x) => !x.settled);
+
   const move = (value) => {
     const iso = fromInputValue(value);
     if (!iso) return;
@@ -84,6 +98,7 @@ export default function Away() {
       </ViewHead>
       {loading ? null : (
         <>
+          <NeedsYouPanel items={needsItems} />
           <Headline headline={data?.headline} />
           {data?.empty
             ? <Empty sky="quiet" title="Nothing shipped" body={data.emptyReason} />
