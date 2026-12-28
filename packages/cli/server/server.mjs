@@ -43,7 +43,8 @@ import { boardTugs, tugOf } from './tugs.mjs';
 import { fleetRows, hasResumeSkill, inboxItems, ledgerFor, markEnded, parseParkedId, resumable, resumePrompt, sameParked } from './fleet-home.mjs';
 import { buildAway } from './away.mjs';
 import { run as shRun, settle as settleChildren } from './sh.mjs';
-import { createGitView } from './git.mjs';
+import { baseRef, createGitView } from './git.mjs';
+import { sessionDiff } from './diff.mjs';
 import { pidAlive } from './instance.mjs';
 import { readRun, recentRuns } from './recover.mjs';
 import { claudeHome as defaultClaudeHome, worktreeDirs } from './sessions.mjs';
@@ -386,6 +387,22 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
     });
     Object.assign(out, times, { chunk: times.chunk || out.chunk || null });
     return out;
+  }
+
+  /**
+   * GET /api/sessions/:id/diff (spec 96.1): the cockpit's read-only Changes view -- every file
+   * changed in the session's worktree against its base, committed or not, with before/after
+   * text and a fold label (test/lockfile/generated). Reuses sessionDetail's own session lookup
+   * and the same cwd/base it resolves for the git strip (out.git.cwd, out.git.base); null id
+   * draws the same 404 the plain session GET does.
+   */
+  async function sessionDiffView(id) {
+    const out = await sessionDetail(id);
+    if (!out) return null;
+    const cwd = out.git?.cwd || out.cwd || null;
+    if (!cwd) return { base: null, cwd: null, files: [] };
+    const base = out.git?.base || await baseRef(cwd);
+    return { base, cwd, files: await sessionDiff(cwd, base) };
   }
 
   /** The tugs aimed at (or taken by) one session, newest first: the board's for a terminal one, its own stream's for one this server runs. */
@@ -1443,6 +1460,11 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
       const one = /^GET \/api\/sessions\/([\w.%-]+)$/.exec(route);
       if (one) {
         const d = await sessionDetail(decodeURIComponent(one[1]));
+        return d ? send(res, 200, d) : send(res, 404, { error: 'no such live session' });
+      }
+      const diffRoute = /^GET \/api\/sessions\/([\w.%-]+)\/diff$/.exec(route);
+      if (diffRoute) {
+        const d = await sessionDiffView(decodeURIComponent(diffRoute[1]));
         return d ? send(res, 200, d) : send(res, 404, { error: 'no such live session' });
       }
       const sact = /^POST \/api\/sessions\/([\w.%-]+)\/(link|steer|parked)$/.exec(route);
