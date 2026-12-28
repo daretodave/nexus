@@ -108,3 +108,18 @@ Defaults taken under this loop: pref key `notifyLevel`, values
 `all` / `noDefault` / `off`, defaulting to `noDefault` (only a
 question with no safe default notifies) — the spec names the
 three choices but not the key's name or its default.
+
+Defaults taken (headless, under /march):
+
+- Two commits per undo: a pure code revert (`revert: undo <id>
+  (...)`) and a separate plan-bookkeeping commit (`plan: undo
+  <id>`), not one combined commit.
+- Added both `skills/undo.md` and `templates/skills/undo.md`
+  (undo is adopter-facing, not kit-self-only), plus both
+  command-wrapper locations and an `agents.md` link in both
+  trees, right after the `next` row.
+- The "newest chunk only" guard (97.1's own scope) refuses by
+  name on two conservative checks — a later commit touching
+  the same paths, or the spec/roadmap/needs text having moved
+  since the close — rather than trying to resolve a conflict
+  precisely; that precision is left for 97.2.

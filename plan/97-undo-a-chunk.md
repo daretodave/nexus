@@ -36,14 +36,8 @@ It is written for an incident, not for "I do not like that one".
 
 ## Acceptance
 
-- **A1** Undoing the newest chunk leaves main's tree as it was
-  before it, plan files aside, with a green gate.
-- **A2** The chunk is pickable again, and `plan-check` passes on
-  the result.
 - **A3** A chunk whose lines a later one changed is refused,
   naming that chunk.
-- **A4** The reason typed appears in the chunk and in the next
-  builder's brief.
 - **A5** A range that holds a migration is refused with a
   pointer to the playbook.
 
@@ -53,27 +47,14 @@ It is written for an incident, not for "I do not like that one".
   request even in owner mode.
 
 ## Chunks
-Measure: 5 open · 0 closed · next A6
+Measure: 2 open · 3 closed · next A6
 
-- [ ] **97.1** `/undo <NN.k> <reason>` reverts a chunk's
-  archive range as one new commit, gated and landed · M ·
-  closes A1, A2, A4 · needs —
-  - Reads the chunk's range from its `ARCHIVE.md` line,
-    reverts it as one new commit in a worktree (never rewrites
-    history, never force-pushes), runs the gate, and lands
-    per owner mode.
-  - The chunk's line and A-IDs return to its spec (restoring
-    the spec file from git first if a `spec complete` archive
-    line deleted it), with one line carrying the typed reason;
-    that reason rides into the next builder's brief once the
-    chunk is picked again.
 - [ ] **97.2** A later chunk that touched the same lines
-  refuses the undo, naming it · S · closes A3 · needs 97.1
+  refuses the undo, naming it · S · closes A3 · needs —
 - [ ] **97.3** A range holding a migration refuses the undo,
-  pointing to the recovery playbook · S · closes A5 · needs
-  97.1
+  pointing to the recovery playbook · S · closes A5 · needs —
 - [ ] **97.4** An Undo button on a closed chunk's archive-range
   view (the Changes screen, 96.4) previews the revert — and
   runs the same conflict and migration guards — before
-  anything is written · M · partial A1, A2, A3, A5 · needs
-  97.1, 97.2, 97.3
+  anything is written · M · partial A3, A5 · needs
+  97.2, 97.3
