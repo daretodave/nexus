@@ -197,10 +197,22 @@
 .code-diff .diff-head .add { color: var(--st-done); }
 .code-diff .diff-head .del { color: var(--st-failed); }
 .code-diff-lines { overflow-x: auto; scrollbar-width: thin; padding: 4px 0; }
-.code-diff .dl { width: max-content; min-width: 100%; grid-template-columns: 36px 18px max-content; padding-right: 12px; }
+.code-diff .dl { width: max-content; min-width: 100%; grid-template-columns: 36px 18px max-content; padding-right: 12px; position: relative; }
 .code-diff .dl-add .syn-text, .code-diff .dl-del .syn-text { color: var(--text); }
 .code-diff .dl-skip { color: var(--text-3); font-style: italic; }
 .code-diff + .code-more { margin-top: 6px; }
+
+/* A comment on one diff line (spec 96.3, A3): a hover-only icon button, its composer row and its delivery state. */
+.code-diff .dl-comment-btn { position: absolute; top: 0; right: 4px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--text-3); opacity: 0; cursor: pointer; }
+.code-diff .dl:hover .dl-comment-btn, .code-diff .dl-comment-btn:focus-visible { opacity: 1; }
+.code-diff .dl-comment-btn:hover { background: var(--overlay); border-color: var(--line); color: var(--text); }
+.code-diff .dl-composer { width: max-content; min-width: 100%; padding: 6px 12px; background: var(--overlay); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: normal; }
+.code-diff .dl-comment-state { display: flex; align-items: center; gap: 6px; width: max-content; min-width: 100%; padding: 4px 12px 4px 36px; white-space: normal; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.code-diff .dl-comment-state span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.code-diff .dl-comment-word { flex: none; text-transform: uppercase; font-size: 10px; letter-spacing: .04em; }
+.code-diff .dl-comment-state.is-applied { color: var(--st-done); }
+.code-diff .dl-comment-state.is-applied .dl-comment-word { color: var(--st-done); }
+.code-diff .dl-comment-state.is-seen, .code-diff .dl-comment-state.is-sent { color: var(--text-3); }
 
 /* ---- the typing overlay: the field's text transparent, the coloured copy drawn over it, caret and selection kept -- */
 .syn-field { position: relative; display: block; min-width: 0; }

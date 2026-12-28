@@ -3,6 +3,7 @@
 // overlay that colours a textarea or an input as it is typed. The grammar engine arrives lazily
 // (syntax/highlighter.js); until it does, and on the server, the quick tokens draw. Styles: styles/syntax.css.
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AnswerField } from './answer-field.jsx';
 import { dropLines, FOLD_AT, foldPlan, hasColour, lastLines, lineCount, rainbow, splitLines, takeLines, tokenClass } from './syntax/tokens.js';
 import { codeTokens, useCodeTokens, useGrammarVersion } from './syntax/highlighter.js';
 import { langOf, langOfPath } from './syntax/langs.js';
@@ -193,14 +194,17 @@ function useSideLines(lang, text) {
 
 /**
  * An edit's change as a coloured diff: nexus.css's .diff rows, each line in the file's language, the unchanged runs
- * past three lines folded into a count.
+ * past three lines folded into a count. `onComment(line, quotedText, commentText)`, `draftKeyPrefix` and
+ * `commentsByLine` (Map<line, { text, state }>) are optional (spec 96.3, A3): when given, every changed or context
+ * line gets a comment affordance that sends an owner line to the session and shows its sent/seen/applied state.
  */
-export function DiffView({ file, before = '', after = '', lang }) {
+export function DiffView({ file, before = '', after = '', lang, onComment, draftKeyPrefix, commentsByLine }) {
   const grammar = lang || langOfPath(file);
   const lines = useMemo(() => trimContext(diffLines(before, after)), [before, after]);
   const old = useSideLines(grammar, before);
   const neu = useSideLines(grammar, after);
   const [all, setAll] = useState(false);
+  const [openLine, setOpenLine] = useState(null);
   const add = lines.filter((l) => l.kind === 'add').length;
   const del = lines.filter((l) => l.kind === 'del').length;
   const fold = lines.length > DIFF_FOLD;
@@ -217,12 +221,38 @@ export function DiffView({ file, before = '', after = '', lang }) {
             if (l.kind === 'skip') return <div key={i} className="dl dl-hunk dl-skip"><span className="ln" /><span className="sg">⋯</span><span>{l.count} unchanged {l.count === 1 ? 'line' : 'lines'}</span></div>;
             const toks = (l.kind === 'add' ? neu[l.b] : old[l.a]) || [{ t: 'text', v: l.text }];
             const ln = l.kind === 'add' ? l.b : l.a;
+            const lnNum = ln + 1;
+            const cm = commentsByLine?.get(lnNum);
             return (
-              <div key={i} className={cx('dl', l.kind === 'add' && 'dl-add', l.kind === 'del' && 'dl-del')}>
-                <span className="ln">{ln + 1}</span>
-                <span className="sg">{l.kind === 'add' ? '+' : l.kind === 'del' ? '−' : ' '}</span>
-                <span><Tok tokens={toks} /></span>
-              </div>
+              <Fragment key={i}>
+                <div className={cx('dl', l.kind === 'add' && 'dl-add', l.kind === 'del' && 'dl-del')}>
+                  <span className="ln">{lnNum}</span>
+                  <span className="sg">{l.kind === 'add' ? '+' : l.kind === 'del' ? '−' : ' '}</span>
+                  <span><Tok tokens={toks} /></span>
+                  {onComment ? (
+                    <button
+                      type="button" className="dl-comment-btn" aria-label={`Comment on line ${lnNum}`}
+                      onClick={() => setOpenLine(openLine === lnNum ? null : lnNum)}
+                    >
+                      <Icon name="answer" size={12} />
+                    </button>
+                  ) : null}
+                </div>
+                {openLine === lnNum ? (
+                  <div className="dl-composer">
+                    <AnswerField
+                      draftKey={`${draftKeyPrefix}:${lnNum}`} placeholder="Comment…" button="Send"
+                      onSend={(text) => { onComment(lnNum, l.text, text); setOpenLine(null); }}
+                    />
+                  </div>
+                ) : null}
+                {cm ? (
+                  <div className={cx('dl-comment-state', `is-${cm.state}`)}>
+                    <Icon name={cm.state === 'applied' ? 'check' : 'clock2'} size={12} />
+                    <span>{cm.text}</span><span className="dl-comment-word">{cm.state}</span>
+                  </div>
+                ) : null}
+              </Fragment>
             );
           })}
         </div>
