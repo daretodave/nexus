@@ -382,3 +382,5 @@ still pending at the move and live on as specs.
 - 2026-12-25 · 95.1 · New page lists what shipped since you left, by spec · 22928da3..b35c0798
 - 2026-12-25 · 95.2 · Away shows needs-you (Oversight's count) and what comes next · 554342d9..4ae6ecba
 - 2026-12-28 · 95.3 · Failed/stalled runs lead the away page with their cause · f004ef13..d788b88e
+- 2026-12-28 · 95.4 · Away opens itself once after 8h, and from the rail anytime · 2a30c57f..46d6b561
+- 2026-12-28 · 95 · spec complete: come back to one screen that tells the night as a story — a new page lists what shipped since you left, by spec (95.1), leads with needs-you (Oversight's count) and what comes next (95.2), puts failed or stalled runs ahead of the headline when the whole window failed (95.3), and now opens itself once after an eight-hour absence (and reaches it from the rail at any time) without reopening again until the next one (95.4) — the Design's open question (whether `plan/DIGEST.md` should be written from this page's own data, so the two can never disagree) was never built or given an A-ID, left for `/expand` as an AUDIT row rather than built speculatively here · deleted in (this commit)

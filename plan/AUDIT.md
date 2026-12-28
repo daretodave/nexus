@@ -134,6 +134,30 @@
   all.
 - source: spec 94 close (94.4)
 
+### [ ] [LOW, 1.5] plan/95-while-you-were-away.md (deleted) — the night's digest and this page are two separate accounts of the same night, free to disagree
+- category: coverage
+- impact: 3, ease: 4
+- evidence: spec 95 shipped the shipped-list (95.1), needs-you
+  and what comes next (95.2), the failed/stalled section
+  (95.3) and the auto-open + rail entry (95.4) — every Design
+  bullet its Acceptance named. Its Open questions section asked
+  a second thing none of 95.1-95.4 ever answered: "whether the
+  digest should be written from this page's own data, so the
+  two cannot disagree." `plan/DIGEST.md` (the night shift's own
+  briefing) and this page currently read the archive, the feed,
+  the ledgers and the runs independently, each on its own
+  window; no A-ID or chunk was ever written to make one derive
+  from the other before the spec closed complete on 2026-12-28.
+- next: a candidate (or a direct `/plot`) for the digest to
+  either read this page's own computed data, or for both to
+  share one module that assembles "what shipped / what failed /
+  what's next" once. Not urgent — both already draw from the
+  same underlying sources (archive, feed, ledgers, runs), so a
+  disagreement would be a presentation bug, not a data one; this
+  just removes the chance of the two drifting as each grows its
+  own logic.
+- source: spec 95 close (95.4)
+
 ## Done
 
 ### [x] [MED, 4.2] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them — this commit
