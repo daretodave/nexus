@@ -55,4 +55,25 @@ It is written for an incident, not for "I do not like that one".
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **97.1** `/undo <NN.k> <reason>` reverts a chunk's
+  archive range as one new commit, gated and landed · M ·
+  closes A1, A2, A4 · needs —
+  - Reads the chunk's range from its `ARCHIVE.md` line,
+    reverts it as one new commit in a worktree (never rewrites
+    history, never force-pushes), runs the gate, and lands
+    per owner mode.
+  - The chunk's line and A-IDs return to its spec (restoring
+    the spec file from git first if a `spec complete` archive
+    line deleted it), with one line carrying the typed reason;
+    that reason rides into the next builder's brief once the
+    chunk is picked again.
+- [ ] **97.2** A later chunk that touched the same lines
+  refuses the undo, naming it · S · closes A3 · needs 97.1
+- [ ] **97.3** A range holding a migration refuses the undo,
+  pointing to the recovery playbook · S · closes A5 · needs
+  97.1
+- [ ] **97.4** An Undo button on a closed chunk's archive-range
+  view (the Changes screen, 96.4) previews the revert — and
+  runs the same conflict and migration guards — before
+  anything is written · M · partial A1, A2, A3, A5 · needs
+  97.1, 97.2, 97.3
