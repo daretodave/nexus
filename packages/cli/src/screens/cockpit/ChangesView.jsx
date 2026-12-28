@@ -1,16 +1,17 @@
-// The cockpit's Changes view (spec 96.1): a read-only look at a hosted session's diff,
-// committed and uncommitted, with the transcript's own syntax colours (ui/code.jsx's
-// DiffView -- no second diff renderer here). Not an editor: no edits, no staging, no
-// merge, no approval gate -- read-only, full stop. Polls GET /api/sessions/:id/diff every
-// 4s (useSessionDiff), the same convention Cockpit.jsx already uses for its own ledger
-// read, so an uncommitted edit shows up within one poll (A2). Shape mirrors FeedModal's
-// own overlay (ui/change-feed.jsx): a portal, role="dialog", a focus trap, Esc and an
-// outside click close it.
+// The cockpit's and the Plan's Changes view (spec 96.1, 96.4): a read-only look at a diff, with the transcript's
+// own syntax colours (ui/code.jsx's DiffView -- no second diff renderer here). Not an editor: no edits, no
+// staging, no merge, no approval gate -- read-only, full stop. One rendering path, two sources: a hosted
+// session's own worktree (`sessionId`, useSessionDiff, polled every 4s -- the same convention Cockpit.jsx already
+// uses for its own ledger read, so an uncommitted edit shows up within one poll, A2) or a closed chunk's fixed
+// archive range (`range`, useRangeDiff, no poll -- history never changes). A session is live, so it gets the
+// comment affordance (spec 96.3, A3); a closed chunk has no session to send a comment to, so it never does (A4's
+// own HOW is explicit: read-only, full stop). Shape mirrors FeedModal's own overlay (ui/change-feed.jsx): a
+// portal, role="dialog", a focus trap, Esc and an outside click close it.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DiffView } from '../../ui/code.jsx';
 import { Icon } from '../../ui/icons.jsx';
-import { server, useSessionDiff } from '../../data/index.js';
+import { server, useRangeDiff, useSessionDiff } from '../../data/index.js';
 import { commentLine, commentTug, foldedSummary, groupChanges } from './changes.js';
 import '../../styles/changes.css';
 
@@ -27,11 +28,15 @@ function FoldedGroup({ files, diffProps }) {
   );
 }
 
-export default function ChangesView({ sessionId, tugs, onClose }) {
+export default function ChangesView({ sessionId, range, tugs, onClose }) {
   const ref = useRef(null);
-  const res = useSessionDiff(sessionId);
+  const live = !!sessionId;
+  const liveRes = useSessionDiff(live ? sessionId : null);
+  const rangeRes = useRangeDiff(live ? null : range);
+  const res = live ? liveRes : rangeRes;
   // Comments sent in this view's lifetime (spec 96.3, A3): a line comment is an owner line, the same mechanism
   // the Tug oversight feature already uses; its delivery state (sent/seen/applied) is found again in `tugs`.
+  // A closed chunk (no sessionId) never collects any: diffProps below hands DiffView no onComment at all for it.
   const [sent, setSent] = useState([]);
 
   function handleComment(file, line, quoted, text) {
@@ -50,11 +55,11 @@ export default function ChangesView({ sessionId, tugs, onClose }) {
     }
     return m;
   };
-  const diffProps = (path) => ({
+  const diffProps = (path) => (live ? {
     onComment: (line, quoted, text) => handleComment(path, line, quoted, text),
     draftKeyPrefix: `chg:${sessionId}:${path}`,
     commentsByLine: commentsFor(path),
-  });
+  } : {});
 
   useEffect(() => {
     const box = ref.current;
@@ -78,7 +83,7 @@ export default function ChangesView({ sessionId, tugs, onClose }) {
   const body = res.status === 'loading' ? <p className="chg-empty">Reading the diff…</p>
     : res.status === 'missing' ? <p className="chg-empty">Not available yet.</p>
       : res.status === 'error' ? <p className="chg-empty">Could not read the diff: {res.error}</p>
-        : !files.length ? <p className="chg-empty">Nothing changed yet in this session's worktree.</p>
+        : !files.length ? <p className="chg-empty">{live ? "Nothing changed yet in this session's worktree." : 'Nothing changed in this range.'}</p>
           : (
             <>
               {sections.map((s) => (
@@ -90,6 +95,9 @@ export default function ChangesView({ sessionId, tugs, onClose }) {
               <FoldedGroup files={folded} diffProps={diffProps} />
             </>
           );
+  const sub = live
+    ? "Every file changed in this session's worktree, committed or not. Read-only: no edits, no staging, no merge."
+    : "Every file this chunk changed, read from its own commits. Read-only: no edits, no staging, no merge.";
 
   return createPortal(
     <div className="chg-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -97,7 +105,7 @@ export default function ChangesView({ sessionId, tugs, onClose }) {
         <div className="chg-head">
           <div>
             <h2 id="chg-title" className="chg-title">Changes</h2>
-            <p className="chg-sub">Every file changed in this session's worktree, committed or not. Read-only: no edits, no staging, no merge.</p>
+            <p className="chg-sub">{sub}</p>
           </div>
           <button type="button" className="btn btn-s btn-icon chg-close" onClick={onClose} aria-label="Close Changes"><Icon name="x" size={14} /></button>
         </div>

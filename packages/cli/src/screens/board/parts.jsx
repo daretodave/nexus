@@ -124,6 +124,8 @@ export function BoardRow({ r, on, repo, ownerName, busy, grip = null, pick = nul
         {r.canHold ? <Act icon="hold" ghost busy={b} onClick={() => on.hold(r.id)}>Hold</Act> : null}
         {r.canUnhold ? <Act icon="hold" ghost busy={b} onClick={() => on.unhold(r.id)}>Unhold</Act> : null}
         {r.canReassign ? <Act icon="swap" ghost busy={b} onClick={() => on.reassign(r.id)} aria-expanded={pick ? 'true' : 'false'}>Reassign</Act> : null}
+        {/* A closed chunk whose archive range names a commit (96.4, A4): the same Changes view a live session gets, read-only. */}
+        {r.openRange ? <Act icon="commit" ghost onClick={() => on.openChanges(r.id, r.openRange)}>Changes</Act> : null}
         <a className="btn btn-s btn-ghost btn-icon" href={`#spec-${r.spec}`} aria-label={`Open ${r.id} in its spec`} onClick={(e) => { e.preventDefault(); on.open(r.spec); }}>
           <Icon name="external" size={14} />
         </a>

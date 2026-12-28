@@ -144,6 +144,9 @@ export const useSession = (id) => useResource(id ? `/api/sessions/${encodeURICom
 /** GET /api/sessions/:id/diff (served) -> { base, cwd, files: [{ path, status, before, after, fold }] }: the cockpit's read-only Changes view (spec 96.1), a hosted session's worktree against its base, committed or not. Polled every 4s so an uncommitted edit shows within one poll. Shape: server/diff.mjs. */
 export const useSessionDiff = (id, { skip } = {}) => useResource(id ? `/api/sessions/${encodeURIComponent(id)}/diff` : null, { poll: 4000, skip: skip || !id });
 
+/** GET /api/diff?range= (served) -> { from, to, files: [{ path, status, before, after, fold }] }: the Plan's Changes view on a closed chunk's archive range (spec 96.4, A4), read purely from its own two commits -- fixed history, so unlike useSessionDiff this never polls. Shape: server/diff.mjs rangeDiff. */
+export const useRangeDiff = (range) => useResource(range ? `/api/diff?range=${encodeURIComponent(range)}` : null, { skip: !range });
+
 /** GET /api/inbox (served): every session's questions, tagged by star -> [{ id, src: 'ask'|'perm'|'inbox'|'durable', session: { id, name, kind }, kind: 'now'|'parked'|'cloud'|'plan' (a plan question: src durable), question, options, default, chunk, at }]; POST /api/inbox/:id { answer, how } settles a parked one (or a permission). Shapes: server/fleet-home.mjs, screens/headsdown-inbox/inboxModel.js. */
 export const useInbox = (poll = 5000) => useResource('/api/inbox', { poll });
 

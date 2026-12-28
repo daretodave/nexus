@@ -25,6 +25,7 @@ import {
   gripKey, dragOrder, moveOf, inOrder, gripSays, landingSays, landedToast, reassignTargets, reassignBody, ownerLead,
 } from './board/model.js';
 import { BoardRow, BoardSpec, ClaimsRail, PlanPr } from './board/parts.jsx';
+import ChangesView from './cockpit/ChangesView.jsx';
 import '../styles/plan-meta.css';
 
 const SORTS = [
@@ -77,6 +78,8 @@ export default function Board() {
   // landing: the move the server is landing now ({ spec, id, after, owner }); the grips wait for it.
   const [landing, setLanding] = useState(null);
   const [pick, setPick] = useState(null);
+  // A closed chunk's Changes view (spec 96.4, A4): its row's own archive range, read-only, no session to steer.
+  const [changes, setChanges] = useState(null);
   const drag = useRef(null);
   const grabRef = useRef(null);
   grabRef.current = grab;
@@ -229,6 +232,7 @@ export default function Board() {
     unhold: (id) => act('unhold', id),
     reassign: (id) => openPick(id, 'row'),
     open: openSpec,
+    openChanges: (id, range) => setChanges({ id, range }),
   };
 
   const startChunk = async (spec) => {
@@ -482,6 +486,7 @@ export default function Board() {
       </div>
       <span role="status" aria-live="polite" style={SR_ONLY}>{gripSays(grab)}</span>
       <ToastHost toasts={toasts.map((t) => ({ ...t, onDismiss: () => setToasts((l) => l.filter((x) => x.id !== t.id)) }))} />
+      {changes ? <ChangesView range={changes.range} onClose={() => setChanges(null)} /> : null}
     </ViewFrame>
   );
 }
