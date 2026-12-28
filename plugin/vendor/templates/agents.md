@@ -184,6 +184,7 @@ invoke a skill that does the right thing end-to-end.
 | Skill | Source of truth | What it does |
 |---|---|---|
 | `next` | `skills/next.md` | One chunk, done fully: pick, claim, delegate the build (S/M a builder subagent, L a Workflow), gate, pending close, land per owner mode, retro. |
+| `undo` | `skills/undo.md` | Take back a shipped chunk: revert its archive range as one new commit, restore it to its spec with the typed reason, gate, land per owner mode. |
 | `heads-down` | `skills/heads-down.md` | Ask every question up front, claim a list of chunks, loop `/next` for hours on defaults, ASCII progress each iteration. |
 | `plot` | `skills/plot.md` | A task into the plan with its place in line (`asap`, `anytime`, worked out, `peek`); `and do` builds it now. |
 | `bug` | `skills/bug.md` | Reproduce; fix now through `/plot asap … and do` (planned, built, archived), or plot it. |

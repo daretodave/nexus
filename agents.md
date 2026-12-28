@@ -162,6 +162,7 @@ verbs — a kit ships docs, templates and the GUI.
 |---|---|---|
 | `march` | `skills/march.md` | Dispatch: triage → critique → chunk → expand → iterate. |
 | `next` | `skills/next.md` | One chunk, done fully: claim, delegated build (S/M a builder, L a Workflow), gate, pending close, land per owner mode, retro. |
+| `undo` | `skills/undo.md` | Take back a shipped chunk: revert its archive range as one new commit, restore it to its spec with the typed reason, gate, land per owner mode. |
 | `heads-down` | `skills/heads-down.md` | Questions up front, claim a list, loop `/next` on defaults with ASCII progress (`npm run progress`). |
 | `plot` | `skills/plot.md` | A task into the plan with its place in line (`asap`, `anytime`, worked out, `peek`); `and do` builds it now. |
 | `bug` | `skills/bug.md` | Reproduce; fix now through `/plot asap … and do`, or plot it. |
