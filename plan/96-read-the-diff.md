@@ -35,8 +35,6 @@ reads the diff.
 
 ## Acceptance
 
-- **A3** A comment on a line reaches the session with its file,
-  line and code, and its state is shown.
 - **A4** A closed chunk's range opens from the Plan and shows
   the same files git does.
 
@@ -45,9 +43,7 @@ reads the diff.
 - How large a diff may be before the view opens on a summary.
 
 ## Chunks
-Measure: 2 open · 3 closed · next A6
+Measure: 1 open · 4 closed · next A6
 
-- [ ] **96.3** A line comment reaches the session as an owner
-  line and shows sent, seen, applied · M · closes A3 · needs —
 - [ ] **96.4** A closed chunk's archive line opens its range
   in the same view · S · closes A4 · needs —
