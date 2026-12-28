@@ -194,6 +194,28 @@ test("a closed chunk's claim column shows its close date and closing commit (spe
   assert.equal(rowModel(normalizePlan({ specs: [{ id: '05', chunks: [{ id: '05.1', state: 'closed' }] }] }).chunks[0], null, ui).freeLabel, 'closed');
 });
 
+test("a closed chunk's archive range threads to the row model, offered only when it names a commit (spec 96, A4)", () => {
+  const dir = fixtureRepo();
+  fs.appendFileSync(path.join(dir, 'plan', 'ARCHIVE.md'), [
+    '- 2026-10-21 · 09.0 · one tick ran end to end in a scratch repo · plan only',
+    '- 2026-10-22 · 09.3 · The board reads fields · abc1234..ec8af4d1',
+    '- 2026-10-22 · 09.4 · Lands next · (this commit)', '',
+  ].join('\n'));
+  const progress = node(dir, ['scripts/plan/progress.mjs', '07', '09', '--json']);
+  const board = boardFrom({}, progress);
+  const byId = Object.fromEntries(board.specs.flatMap((s) => s.chunks).map((c) => [c.id, c]));
+  assert.deepEqual(['07.1', '09.0', '09.3', '09.4'].map((id) => byId[id].closedRange), ['abc1234', 'plan only', 'abc1234..ec8af4d1', '(this commit)']);
+
+  const plan = normalizePlan(board);
+  const ui = { owner: true, prot: false, ownerName: 'Dave' };
+  const openRange = (id) => rowModel(plan.chunks.find((c) => c.id === id), null, ui).openRange;
+  assert.equal(openRange('07.1'), 'abc1234', 'a bare sha still names a commit worth diffing');
+  assert.equal(openRange('09.3'), 'abc1234..ec8af4d1');
+  assert.equal(openRange('09.0'), null, 'plan only: no commit at all, nothing to open');
+  assert.equal(openRange('09.4'), null, '(this commit): no commit at all, nothing to open');
+  assert.equal(openRange('09.1'), null, 'an open chunk never offers it either');
+});
+
 
 // ---- which order script, and an unreadable plan (spec 47, A8) ----------------------------------------------------
 

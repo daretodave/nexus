@@ -190,14 +190,21 @@ const round2 = (h) => Math.round(h * 100) / 100;
 
 /**
  * One spec's progress as data, for `--json` (the GUI): what render draws, every closed chunk included. Each chunk is
- * { id, title, size, state: closed | claimed | open, hours, closedOn, closedBy, claim, underWay, comingUpIn }: `hours`
- * is its size's estimate (null when closed), `closedOn` the close date and `closedBy` the closing commit (the archive
- * range's last sha; null for `plan only` or `(this commit)`), `claim` { who, mine, pr, held, wholeSpec } or null,
- * `underWay` { since, hours, left } on the chunk marked here, `comingUpIn` hours on the ones the same loop holds after it. A chunk is claimed
- * when a live claim, an open PR or a hold names it (or holds its whole spec); a stale claim leaves it open.
+ * { id, title, size, state: closed | claimed | open, hours, closedOn, closedBy, closedRange, claim, underWay, comingUpIn }:
+ * `hours` is its size's estimate (null when closed), `closedOn` the close date, `closedBy` the closing commit (the
+ * archive range's last sha; null for `plan only` or `(this commit)`) and `closedRange` the archive's range field as
+ * written (`sha..sha`, `(this commit)`, `plan only` or `deleted in <sha>`; null with no range at all) -- `closedBy`
+ * is the one sha callers already read; `closedRange` is the fuller field a diff needs to read the right commits
+ * (spec 96, A4). `claim` { who, mine, pr, held, wholeSpec } or null, `underWay` { since, hours, left } on the chunk
+ * marked here, `comingUpIn` hours on the ones the same loop holds after it. A chunk is claimed when a live claim, an
+ * open PR or a hold names it (or holds its whole spec); a stale claim leaves it open.
  */
 export function specData({ spec, title = '', file = null, closed, open, claims = {}, events = [], now = Date.now(), mine = () => false }) {
-  const chunks = closed.map((c) => ({ id: c.id, title: c.text, size: null, state: 'closed', hours: null, closedOn: c.day, closedBy: c.commit ?? null, claim: null, underWay: null, comingUpIn: null }));
+  const chunks = closed.map((c) => ({
+    id: c.id, title: c.text, size: null, state: 'closed', hours: null,
+    closedOn: c.day, closedBy: c.commit ?? null, closedRange: c.range ?? null,
+    claim: null, underWay: null, comingUpIn: null,
+  }));
   for (const w of walk({ spec, open, claims, events, now, mine })) {
     const { c, claim } = w;
     const live = Boolean(claim && (claim.held || claimState(claim, now) !== 'stale'));

@@ -171,7 +171,7 @@ describe('the data (--json)', () => {
 
   it('lists every chunk with its state: closed, claimed (live claim or PR) or open (none, or a stale claim)', () => {
     assert.deepEqual(data.chunks.map((c) => `${c.id}:${c.state}`), ['07.1:closed', '07.2:claimed', '07.3:claimed', '07.4:open', '07.5:claimed', '07.6:open']);
-    assert.deepEqual(byId['07.1'], { id: '07.1', title: 'Search box renders', size: null, state: 'closed', hours: null, closedOn: '2026-10-20', closedBy: 'ec8af4d', claim: null, underWay: null, comingUpIn: null });
+    assert.deepEqual(byId['07.1'], { id: '07.1', title: 'Search box renders', size: null, state: 'closed', hours: null, closedOn: '2026-10-20', closedBy: 'ec8af4d', closedRange: null, claim: null, underWay: null, comingUpIn: null });
     assert.equal(byId['07.6'].claim, null);
   });
 
@@ -179,6 +179,14 @@ describe('the data (--json)', () => {
     const archive = '- 2026-10-21 · 39.4 · x · plan only\n- 2026-10-22 · 39.5 · y · a1b2c3d..ec8af4d\n- 2026-10-22 · 39.6 · z · (this commit)';
     const d = specData({ spec: '39', closed: closedChunks(archive, '39'), open: [], now });
     assert.deepEqual(d.chunks.map((c) => [c.id, c.closedOn, c.closedBy]), [['39.4', '2026-10-21', null], ['39.5', '2026-10-22', 'ec8af4d'], ['39.6', '2026-10-22', null]]);
+  });
+
+  it("carries the archive's range field in full (closedRange), the one a diff needs to read the right commits", () => {
+    const archive = '- 2026-10-21 · 39.4 · x · plan only\n- 2026-10-22 · 39.5 · y · a1b2c3d..ec8af4d\n- 2026-10-22 · 39.6 · z · (this commit)\n- 2026-10-22 · 39.7 · w · 91beab70';
+    const d = specData({ spec: '39', closed: closedChunks(archive, '39'), open: [], now });
+    assert.deepEqual(d.chunks.map((c) => [c.id, c.closedRange]), [
+      ['39.4', 'plan only'], ['39.5', 'a1b2c3d..ec8af4d'], ['39.6', '(this commit)'], ['39.7', '91beab70'],
+    ]);
   });
 
   it('counts, percent, the estimate left and the chunk under way', () => {

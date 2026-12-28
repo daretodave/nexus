@@ -51,6 +51,13 @@ export function closedLabel(closedOn, closedBy) {
   return [day, sha].filter(Boolean).join(' · ') || null;
 }
 
+/** The archive's two shapes that name no commit at all: nothing for a Changes view to open (spec 96, A4). */
+const NO_COMMIT_RANGE = new Set(['plan only', '(this commit)']);
+
+/** Whether a closed chunk's archive range names an actual commit (progress.mjs's RANGE: a sha, `sha..sha` or
+ * `deleted in <sha>` all do; `plan only` and `(this commit)` never do) -- the Plan only offers to open the ones it does. */
+export const openableRange = (range) => !!range && !NO_COMMIT_RANGE.has(String(range));
+
 /** Flatten the plan to { specs, chunks, order, asap, held } with one spelling. */
 export function normalizePlan(plan) {
   if (!plan) return null;
@@ -77,6 +84,8 @@ export function normalizePlan(plan) {
       asap: !!c.asap || asapIds.has(String(c.id)) || asapIds.has(c.spec),
       laneHeld: heldIds.has(String(c.id)) || heldIds.has(c.spec),
       plotted: c.plotted === true ? 'main' : (c.plotted || null), landed: c.landed || (closed ? closedLabel(c.closedOn, c.closedBy) : null), ai: !!c.ai,
+      // The archive's range field in full (spec 96, A4): a closed chunk's own commits, for the Plan's Changes view.
+      range: closed ? (c.closedRange ?? c.range ?? null) : null,
       // The secret gate (spec 42): the names a chunk waits on; it parks as needs secret until they are set.
       needsSecret: !closed && Array.isArray(c.needsSecret) ? c.needsSecret.map(String) : [],
     };
@@ -198,6 +207,8 @@ export function rowModel(c, covered, ui) {
     id: c.id, t: c.t, size: c.size, spec: c.spec, ai: !!c.ai, plotted: !!c.plotted && !closed,
     plottedLabel: c.plotted === 'main' ? 'just plotted · on main' : `just plotted · plan PR ${c.plotted}`,
     state, closed, bloom: !!c.bloom, delay: c.delay, relit: !!c.relit,
+    // A closed chunk's range, only when it names a commit worth opening (spec 96, A4): the Plan's Changes view.
+    openRange: closed && openableRange(c.range) ? c.range : null,
     covered: !!(cl && cl.via), hover: pop === c.id,
     stateLabel: held ? 'held' : needs ? 'needs secret' : LAB[c.state],
     claim: cl,
