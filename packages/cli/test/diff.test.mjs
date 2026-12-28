@@ -145,3 +145,27 @@ test('GET /api/sessions/:id/diff serves the home session\'s own changes; an unkn
     await app.close();
   }
 });
+
+test('sessionDiff: a renamed-and-edited file finds its before content at the OLD path, not the new one', async () => {
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-cli-diff-rename-')));
+  const root = path.join(base, 'repo');
+  fs.mkdirSync(root);
+  sh(root, 'init', '-q', '-b', 'main');
+  sh(root, 'config', 'user.email', 't@example.com');
+  sh(root, 'config', 'user.name', 'T');
+  write(path.join(root, 'old.txt'), 'line1\nline2\nline3\nline4\nline5\n');
+  sh(root, 'add', '-A');
+  sh(root, 'commit', '-q', '-m', 'feat: old');
+
+  sh(root, 'mv', 'old.txt', 'new.txt');
+  write(path.join(root, 'new.txt'), 'line1\nCHANGED\nline3\nline4\nline5\n');
+  sh(root, 'add', '-A');
+  sh(root, 'commit', '-q', '-m', 'feat: rename and edit');
+
+  const files = await sessionDiff(root, 'HEAD~1');
+  const renamed = files.find((f) => f.path === 'new.txt');
+  assert.ok(renamed, 'new.txt shows up in the changed files');
+  assert.equal(renamed.status, 'renamed');
+  assert.equal(renamed.before.trim(), 'line1\nline2\nline3\nline4\nline5', 'before is the old path\'s content at base, not empty');
+  assert.equal(renamed.after, 'line1\nCHANGED\nline3\nline4\nline5\n');
+});

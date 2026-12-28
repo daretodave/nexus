@@ -14,15 +14,20 @@ export const FILE_CAP = 300;
 
 const STATUS = { A: 'added', C: 'added', M: 'modified', T: 'modified', D: 'deleted', R: 'renamed', U: 'modified' };
 
-/** `git diff --name-status` output -> [{ path, status }] (a rename's path is its new path). */
+/**
+ * `git diff --name-status` output -> [{ path, status, fromPath }] (a rename's or copy's
+ * `path` is its new path; `fromPath` carries the old path along so a before-lookup can
+ * find the content where it actually lived at `base`, not at the new path).
+ */
 function parseNameStatus(out) {
   const rows = [];
   for (const line of String(out || '').split(/\r?\n/)) {
     if (!line) continue;
     const cols = line.split('\t');
     const status = STATUS[cols[0][0]] || 'modified';
-    const p = cols[0][0] === 'R' || cols[0][0] === 'C' ? cols[2] : cols[1];
-    if (p) rows.push({ path: p, status });
+    const isRenameOrCopy = cols[0][0] === 'R' || cols[0][0] === 'C';
+    const p = isRenameOrCopy ? cols[2] : cols[1];
+    if (p) rows.push({ path: p, status, fromPath: isRenameOrCopy ? cols[1] : undefined });
   }
   return rows;
 }
@@ -41,23 +46,25 @@ export async function changedFiles(cwd, base) {
     git(cwd, ['ls-files', '--others', '--exclude-standard']),
   ]);
   const byPath = new Map();
-  for (const r of parseNameStatus(committed.ok ? committed.out : '')) byPath.set(r.path, r.status);
-  for (const r of parseNameStatus(uncommitted.ok ? uncommitted.out : '')) byPath.set(r.path, r.status);
+  for (const r of parseNameStatus(committed.ok ? committed.out : '')) byPath.set(r.path, { status: r.status, fromPath: r.fromPath });
+  for (const r of parseNameStatus(uncommitted.ok ? uncommitted.out : '')) byPath.set(r.path, { status: r.status, fromPath: r.fromPath });
   for (const p of String(untracked.ok ? untracked.out : '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) {
-    if (!byPath.has(p)) byPath.set(p, 'added');
+    if (!byPath.has(p)) byPath.set(p, { status: 'added', fromPath: undefined });
   }
-  return [...byPath.entries()].map(([p, status]) => ({ path: p, status }));
+  return [...byPath.entries()].map(([p, { status, fromPath }]) => (fromPath ? { path: p, status, fromPath } : { path: p, status }));
 }
 
 /**
  * { before, after } text for one file at `filePath` in `cwd`, against `base`. `before` is
  * the file's content at the base ref (`git show <base>:<path>`), empty when it did not
- * exist there (added since). `after` is simply the file's current content on disk, empty
+ * exist there (added since). For a renamed file, that content lived under its old path at
+ * `base`, not the new one -- `fromPath` (from `changedFiles`' own rename detection) is
+ * looked up instead when given. `after` is simply the file's current content on disk, empty
  * when it is gone now (deleted) -- this is what folds a committed-then-further-edited
  * change into one correct diff, with no need to diff committed and uncommitted apart.
  */
-export async function fileDiffText(cwd, base, filePath) {
-  const shown = await git(cwd, ['show', `${base}:${filePath}`]);
+export async function fileDiffText(cwd, base, filePath, fromPath) {
+  const shown = await git(cwd, ['show', `${base}:${fromPath || filePath}`]);
   const before = shown.ok ? shown.out : '';
   let after = '';
   try { after = fs.readFileSync(path.join(cwd, filePath), 'utf8'); } catch { /* deleted: after stays empty */ }
@@ -88,7 +95,7 @@ export function foldOf(filePath, content = '') {
 export async function sessionDiff(cwd, base) {
   const files = (await changedFiles(cwd, base)).slice(0, FILE_CAP);
   return Promise.all(files.map(async (f) => {
-    const { before, after } = await fileDiffText(cwd, base, f.path);
+    const { before, after } = await fileDiffText(cwd, base, f.path, f.fromPath);
     return { ...f, before, after, fold: foldOf(f.path, after || before) };
   }));
 }
