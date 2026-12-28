@@ -35,10 +35,6 @@ reads the diff.
 
 ## Acceptance
 
-- **A1** A hosted session with three changed files shows all
-  three, with added and removed lines.
-- **A2** An uncommitted change appears within one poll of being
-  written.
 - **A3** A comment on a line reaches the session with its file,
   line and code, and its state is shown.
 - **A4** A closed chunk's range opens from the Plan and shows
@@ -50,20 +46,11 @@ reads the diff.
 - How large a diff may be before the view opens on a summary.
 
 ## Chunks
-Measure: 5 open · 0 closed · next A6
+Measure: 3 open · 2 closed · next A6
 
-- [ ] **96.1** A read-only Changes view shows a hosted
-  session's committed and uncommitted diff · L · closes A1,
-  A2 · needs —
-  - Files group by acceptance ID when the builder has said
-    which file meets which, else by folder; tests, generated
-    files and lockfiles fold first.
-  - Syntax colours reuse the transcript's existing
-    highlighting.
 - [ ] **96.2** A vault value in a changed file's diff is
-  masked · S · closes A5 · needs 96.1
+  masked · S · closes A5 · needs —
 - [ ] **96.3** A line comment reaches the session as an owner
-  line and shows sent, seen, applied · M · closes A3 · needs
-  96.1
+  line and shows sent, seen, applied · M · closes A3 · needs —
 - [ ] **96.4** A closed chunk's archive line opens its range
-  in the same view · S · closes A4 · needs 96.1
+  in the same view · S · closes A4 · needs —
