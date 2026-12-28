@@ -7,8 +7,11 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { changedFiles, fileDiffText, foldOf, sessionDiff } from '../server/diff.mjs';
 import { startServer } from '../server/server.mjs';
+
+const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 const sh = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const write = (f, text) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
@@ -189,4 +192,47 @@ test('fileDiffText: a committed symlink never leaks its target\'s content, even 
 
   const { after } = await fileDiffText(root, 'HEAD~1', 'link.txt');
   assert.doesNotMatch(after, /TOP SECRET/, 'the symlink target\'s content never surfaces through the diff');
+});
+
+test('GET /api/sessions/:id/diff masks a vault value in a changed file\'s before/after text (A5)', async () => {
+  // Test value only: secret-shaped (8+ characters, not one plain word), never a real token.
+  const GH = 'ghp_TESTONLY_a1b2c3d4e5f6g7h8';
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-cli-diff-vault-')));
+  const root = path.join(base, 'repo');
+  fs.mkdirSync(root);
+  sh(root, 'init', '-q', '-b', 'main');
+  sh(root, 'config', 'user.email', 't@example.com');
+  sh(root, 'config', 'user.name', 'T');
+  // The kit's own secrets scripts, so the server recognises this repo as having a vault at all.
+  fs.cpSync(path.join(KIT, 'templates', 'scripts'), path.join(root, 'scripts'), { recursive: true });
+  write(path.join(root, '.gitignore'), '.env\n.env.workspace\n.nexus/\n.owner\n');
+  write(path.join(root, 'tracked.txt'), 'before\n');
+  sh(root, 'add', '-A');
+  sh(root, 'commit', '-q', '-m', 'feat: first');
+
+  // The vault file: untracked (gitignored), never committed, like a real local .env. No manifest declares the name --
+  // vaultValues picks up any name the .env file holds regardless (secrets-vault.mjs's status()).
+  write(path.join(root, '.env'), `GH_TOKEN=${GH}\n`);
+  // An edited tracked file whose new content holds the secret (before/after differ) and a newly added file that
+  // holds nothing but the secret (status 'added', before is empty, after is all secret).
+  write(path.join(root, 'tracked.txt'), `after ${GH} end\n`);
+  write(path.join(root, 'added.txt'), `${GH}\n`);
+
+  const app = await startServer({ repo: root, provider: fakeProvider(), pollRuns: false, dist: path.join(os.tmpdir(), 'nexus-cli-no-dist') });
+  try {
+    const r = await req(app.port, app.token, '/api/sessions/main/diff');
+    assert.equal(r.status, 200);
+    const raw = JSON.stringify(r.data);
+    assert.ok(!raw.includes(GH), 'the raw vault value never reaches the response');
+    assert.match(raw, /\[secret GH_TOKEN\]/, 'the vault value is masked by name in its place');
+
+    const byPath = Object.fromEntries(r.data.files.map((f) => [f.path, f]));
+    assert.equal(byPath['tracked.txt'].status, 'modified');
+    assert.equal(byPath['tracked.txt'].before.trim(), 'before');
+    assert.equal(byPath['tracked.txt'].after, 'after [secret GH_TOKEN] end\n');
+    assert.equal(byPath['added.txt'].status, 'added');
+    assert.equal(byPath['added.txt'].after, '[secret GH_TOKEN]\n');
+  } finally {
+    await app.close();
+  }
 });
