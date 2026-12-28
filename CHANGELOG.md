@@ -9,6 +9,10 @@
 > it touched. Surfaced at upgrade time — see
 > `playbooks/upgrade.md`.
 
+- templates/skills/undo.md: new — `/undo <NN.k> <reason>`
+  reverts a shipped chunk's archive range as one commit and
+  puts it back in its spec, gated and landed per owner mode
+  (2026-12-28, 97.1).
 - templates/scripts/bootstrap.mjs: LOOP_FILES installs
   scripts/cloud/cause.mjs too, now that march.yml and night.yml
   both call it directly (2026-12-23, 91.2).
