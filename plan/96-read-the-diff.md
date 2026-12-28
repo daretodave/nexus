@@ -39,17 +39,14 @@ reads the diff.
   line and code, and its state is shown.
 - **A4** A closed chunk's range opens from the Plan and shows
   the same files git does.
-- **A5** A vault value in a changed file is masked.
 
 ## Open questions
 
 - How large a diff may be before the view opens on a summary.
 
 ## Chunks
-Measure: 3 open · 2 closed · next A6
+Measure: 2 open · 3 closed · next A6
 
-- [ ] **96.2** A vault value in a changed file's diff is
-  masked · S · closes A5 · needs —
 - [ ] **96.3** A line comment reaches the session as an owner
   line and shows sent, seen, applied · M · closes A3 · needs —
 - [ ] **96.4** A closed chunk's archive line opens its range
