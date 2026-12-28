@@ -1,9 +1,62 @@
 # Critique — external-observer findings
 
 > Last pass: 2026-12-28
-> Pass count: 62
+> Pass count: 63
 
 ## Pending
+
+### [ ] [HIGH] templates/claude/settings.json:116-117 — the deny list's `Read(.env.*)` glob also blocks reading `.env.example`, contradicting guard.mjs's own carve-out
+- category: instruction-drift
+- observation: `.claude/hooks/guard.mjs` deliberately exempts
+  `.env.example` from its vault-file blocking (`VAULT_FILES =
+  ['.env', '.env.workspace']`; a passing test case reads
+  `.env.example` via the Read tool) — the intent is clearly
+  that `.env.example` is a harmless template, safe to read and
+  edit. But the shipped `templates/claude/settings.json` (and
+  this repo's own `.claude/settings.json`) denies
+  `Read(.env.*)`, a glob that also matches `.env.example`. That
+  declarative deny rule is enforced independently of
+  guard.mjs's logic, so a Claude Code session following this
+  template is blocked from reading `.env.example` even though
+  the hook that's supposed to gate vault access explicitly
+  allows it. `playbooks/new-project.md` §4 copies
+  `templates/claude` → `.claude` before running its own
+  documented placeholder-sweep one-liner over `.env.example`;
+  an agent that tries to `Read` the file first (e.g. to confirm
+  the sweep worked) hits "blocked by a deny rule" on a file the
+  kit's own hook says is safe.
+- evidence: `templates/claude/settings.json:116-117` (`"Read(.env)"`,
+  `"Read(.env.*)"`) vs `.claude/hooks/guard.mjs:274`
+  (`VAULT_FILES = ['.env', '.env.workspace']`) and the passing
+  test at `.claude/hooks/guard.mjs:1279`
+  (`Read` of `.env.example` → `null`, i.e. allowed).
+- suggested fix: narrow the deny glob to the files guard.mjs
+  actually treats as vault files — `"Read(.env)"`,
+  `"Read(.env.workspace)"`, `"Read(**/.env)"`,
+  `"Read(**/.env.workspace)"` — dropping the blanket
+  `"Read(.env.*)"` entry, in both
+  `templates/claude/settings.json` and `.claude/settings.json`.
+- source: dry-run
+
+### [ ] [LOW] templates/plan/bearings.md:126 — the Stack table's "Hosting" example cell leaves a stray `<plugin if any>` fragment once the tracked placeholder resolves
+- category: placeholder
+- observation: the row reads `| Hosting | <HOSTING_PROVIDER>
+  with <plugin if any> | <reason> |`. `<HOSTING_PROVIDER>` is a
+  tracked token (`scripts/adopt-dryrun.mjs`'s `SWEPT_TOKENS`)
+  that an adopter's sweep resolves, but `<plugin if any>` is
+  illustrative prose in the same bracket style, not a tracked
+  token — so the sweep leaves a dangling "Netlify with `<plugin
+  if any>`" in the committed `bearings.md`, and
+  `adopt-dryrun.mjs`'s unresolved-token check never flags it
+  because it isn't on the tracked list.
+- evidence: `templates/plan/bearings.md:126`; tracked tokens at
+  `scripts/adopt-dryrun.mjs:38-40` (`SWEPT_TOKENS`, no entry
+  for `<plugin if any>`).
+- suggested fix: drop the bracketed example from the template
+  cell (e.g. "Hosting | `<HOSTING_PROVIDER>` | `<reason>`" with
+  the plugin caveat moved to prose above the table), so nothing
+  bracket-shaped survives the sweep by default.
+- source: dry-run
 
 ### [ ] [MED] README.md:87-94 — "Skip it — or use a playbook instead" conflates two different outcomes in one undifferentiated bullet list
 - category: comprehension
