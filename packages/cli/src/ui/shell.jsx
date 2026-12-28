@@ -53,6 +53,7 @@ const RAIL = [
   { id: 'heads', label: 'Heads-down', icon: 'terminal', cockpitIcon: 'terminalBox' },
   { id: 'inbox', label: 'Oversight', icon: 'inbox', cockpitIcon: 'inbox2', badge: true },
   { id: 'board', label: 'Plan', icon: 'list', cockpitIcon: 'list2' },
+  { id: 'away', label: 'Away', icon: 'moonNight', cockpitIcon: 'moonNight' },
   { id: 'cloud', label: 'Cloud', icon: 'cloud', cockpitIcon: 'cloud2' },
   { id: 'git', label: 'Git', icon: 'git', cockpitIcon: 'branch' },
   { id: 'vault', label: 'Vault', icon: 'key', cockpitIcon: 'key', vault: true },
