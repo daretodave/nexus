@@ -26,10 +26,6 @@ line goes; each line is a lock that times out, so it carries
 `since:`, `until:` and `max_age:`):
 
 - **73.1** · needs the owner at a terminal: `/doctor prompt-audit` is typed by a person, no cloud tick can run it · since: 2026-12-23 · until: the owner runs it on this repo · max_age: 14d
-- 113 · auto-promoted, veto until 2026-12-25 (#216) · max_age: 2d · fallback: release
-- 114 · auto-promoted, veto until 2026-12-25 (#217) · max_age: 2d · fallback: release
-- 115 · auto-promoted, veto until 2026-12-25 (#218) · max_age: 2d · fallback: release
-- 116 · auto-promoted, veto until 2026-12-25 (#219) · max_age: 2d · fallback: release
 
 ## Specs
 
