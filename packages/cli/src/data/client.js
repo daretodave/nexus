@@ -104,6 +104,8 @@ export const server = {
   /** One image for an answer { name, mediaType, data } -> { file, name, mediaType, demo? }. */
   uploadAnswerImage: (img) => api('/api/oversight/uploads', img),
   announce: (text) => api('/api/announce', { text }),
+  /** POST /api/sessions/:id/steer { text, kind? }: an owner line aimed at one session (a tug, or — with no kind — a line comment), tracked sent -> seen -> applied (tugs.mjs). */
+  steer: (id, text) => api(`/api/sessions/${encodeURIComponent(id)}/steer`, { text }),
   claims: () => api('/api/claims'),
   releaseClaim: (id) => api('/api/claims/release', { id }),
   /** POST /api/claims/(claim|release|hold|unhold|assign|reassign|request) { id, session?, to?, login?, title? }: the repo's claims CLI as the acting session. */
