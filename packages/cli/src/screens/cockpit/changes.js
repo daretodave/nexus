@@ -39,3 +39,16 @@ export function foldedSummary(folded) {
   const kinds = [...new Set((folded || []).map((f) => f.fold))].map((k) => FOLD_WORDS[k] || k);
   return `${kinds.join(', ') || 'folded'} · ${folded?.length || 0}`;
 }
+
+/** The single-line owner line a comment on one diff line sends: the file, its 1-based line, the quoted
+ * source (collapsed to one line, as the board line will collapse it anyway) and the comment itself. */
+export function commentLine(file, line, quoted, text) {
+  const q = String(quoted || '').trim().replace(/\s+/g, ' ');
+  return `${file}:${line}${q ? ` \`${q}\`` : ''} — ${String(text || '').trim()}`;
+}
+
+/** The newest tug (server/tugs.mjs shape) whose `text` is exactly `composed`, or null: how a just-sent comment's
+ * delivery state (sent/seen/applied) is found again in the session's polled tugs list. */
+export function commentTug(tugs, composed) {
+  return (Array.isArray(tugs) ? tugs : []).find((t) => t && t.text === composed) || null;
+}
