@@ -8,9 +8,26 @@
 ## Pending
 
 ### [ ] [score 4.8] heartbeat's cadence check counts a quota-gate-skipped tick as a successful run, so a stuck gate stays invisible
-- proposed: 2026-11-05 (digest); re-evidenced 2026-12-23 (digest)
+- proposed: 2026-11-05 (digest); re-evidenced 2026-12-23 (digest), 2026-12-28 (digest)
 - kind: guard
 - re-evidence:
+  - 2026-12-28 · digest · same blind spot, now on march.yml
+    instead of night.yml: eight straight scheduled ticks
+    (2026-12-26T01:09Z through 2026-12-28T01:03Z, every ~6-8h)
+    each logged `no-op reason: quota (seven_day utilization
+    0.92 is at or above NEXUS_QUOTA_MAX 0.8 (a scheduled
+    run))` and concluded `success`; `gh run list --workflow
+    heartbeat` shows three green runs inside that exact window
+    (2026-12-27T13:13, 22:14, 2026-12-28T06:26), none of them
+    surfacing the ~2.3-day march silence. This run's cached
+    reading was genuinely live the whole time (window reset
+    2026-12-28T08:00Z, so `cc63b38`'s stale-fail-open never
+    had to fire until the 11:24 tick, which worked correctly
+    and unblocked the chain that shipped 95.3-95.4 and all of
+    96) — so this is not the original bug recurring, just the
+    same "success hides skipped work" shape the detection gap
+    below still doesn't catch, bounded this time by the
+    quota's own weekly reset rather than a stuck cache.
   - 2026-12-23 · digest · a fresh, distinct recurrence: night.yml
     skipped the quota gate on 2026-12-19 and 2026-12-20
     (`seven_day` utilization 0.86 ≥ the 0.8 `NEXUS_QUOTA_MAX`),

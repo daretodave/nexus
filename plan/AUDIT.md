@@ -1,10 +1,35 @@
 # Kit audit
 
-> Last pass: 2026-12-23
-> Pass count: 159
+> Last pass: 2026-12-28
+> Pass count: 160
 > Bias: ui
 
 ## Pending
+
+### [ ] [HIGH, 7.2] templates/claude/settings.json:75-76, .claude/settings.json:116-117 — the deny list's `Read(.env.*)` glob also blocks reading `.env.example`, contradicting guard.mjs's own carve-out
+- category: instruction-drift
+- impact: 8, ease: 9
+- evidence: `.claude/hooks/guard.mjs:274`'s `VAULT_FILES =
+  ['.env', '.env.workspace']` deliberately exempts
+  `.env.example` from vault-file blocking (a passing test at
+  `.claude/hooks/guard.mjs:1279` reads it via the Read tool and
+  gets `null`, i.e. allowed) — but `templates/claude/
+  settings.json:75-76` and this repo's own
+  `.claude/settings.json:116-117` both deny `Read(.env.*)`, a
+  glob that also matches `.env.example`. `playbooks/
+  new-project.md` §4 copies `templates/claude` → `.claude`
+  before running its own documented placeholder-sweep
+  one-liner over `.env.example`; an agent that tries to `Read`
+  the file first (to confirm the sweep worked) hits "blocked
+  by a deny rule" on a file the kit's own hook says is safe.
+  Confirmed present at these exact lines this tick.
+- next: narrow the deny glob in both
+  `templates/claude/settings.json` and `.claude/settings.json`
+  to the files guard.mjs actually treats as vault files —
+  `"Read(.env)"`, `"Read(.env.workspace)"`, `"Read(**/.env)"`,
+  `"Read(**/.env.workspace)"` — dropping the blanket
+  `"Read(.env.*)"` entry.
+- source: plan/CRITIQUE.md (Pending, pass 63, filed today)
 
 ### [ ] [MED, 5.6] templates/.github/CLOUD_LOOP.md:583 — the failure table never names the five causes spec 91 shipped, only "Tick hit a real error"
 - category: freshness
