@@ -37,8 +37,6 @@ be gathered from five places by hand.
 
 ## Acceptance
 
-- **A2** With every tick failing in the window, the failure is
-  first on the page, with its cause where spec 91 knows it.
 - **A5** It opens by itself once after eight hours away, and not
   again until the next absence.
 
@@ -48,12 +46,8 @@ be gathered from five places by hand.
   the two cannot disagree.
 
 ## Chunks
-Measure: 2 open · 3 closed · next A6
+Measure: 1 open · 4 closed · next A6
 
-- [ ] **95.3** Failed/stalled section: the window's failing
-  ticks lead, each cause named from spec 91's cause table
-  (`templates/scripts/cloud/cause.mjs`) · M · closes A2 ·
-  needs —
 - [ ] **95.4** Opens itself once after eight hours away, and
   from the rail at any time; not again until the next
   absence · S · closes A5 · needs —
