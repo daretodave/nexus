@@ -1,0 +1,29 @@
+/* The cockpit's Changes view (src/screens/cockpit/ChangesView.jsx): a small modal over the cockpit, mirroring
+   change-feed.css's own scrim/modal shape. Theme tokens only, so day and night both hold. */
+
+.chg-scrim {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 48px 16px 24px;
+  background: color-mix(in oklab, var(--bg) 55%, transparent); -webkit-backdrop-filter: var(--blur-1); backdrop-filter: var(--blur-1);
+  animation: chg-fade 160ms var(--ease-settle) both;
+}
+.chg-modal {
+  width: 100%; max-width: 860px; max-height: min(760px, calc(100vh - 72px)); display: flex; flex-direction: column;
+  border-radius: 16px; background: var(--overlay); -webkit-backdrop-filter: var(--blur-2); backdrop-filter: var(--blur-2);
+  box-shadow: var(--e-3), inset 0 0 0 1px var(--line); color: var(--text);
+  animation: chg-rise 220ms var(--ease-settle) both;
+}
+@keyframes chg-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chg-rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.chg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 18px 12px 22px; border-bottom: 1px solid var(--line); }
+.chg-title { margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 22px; font-weight: 600; }
+.chg-sub { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--text-2); }
+.chg-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 22px 18px; display: flex; flex-direction: column; gap: 18px; }
+.chg-folder-h { position: sticky; top: 0; z-index: 1; margin: 0 0 6px; padding: 10px 0 4px; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); background: var(--overlay); }
+.chg-folder .code-diff + .code-diff, .chg-folder .diff + .diff { margin-top: 10px; }
+.chg-folded { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.chg-folded > summary { cursor: pointer; font-size: 12px; line-height: 16px; color: var(--text-3); list-style: none; }
+.chg-folded > summary::-webkit-details-marker { display: none; }
+.chg-folded > summary::before { content: '▸'; display: inline-block; margin-right: 6px; transition: transform var(--dur-snap) var(--ease-snap); }
+.chg-folded[open] > summary::before { transform: rotate(90deg); }
+.chg-folded[open] > summary { margin-bottom: 10px; }
+.chg-empty { margin: 18px 0; font-size: 13px; line-height: 18px; color: var(--text-2); }

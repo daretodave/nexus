@@ -10,6 +10,7 @@ import {
 import { PATHS } from '../../routes.js';
 import { switcherMenu, swDesc } from './switcher.js';
 import ModelBadge from './ModelBadge.jsx';
+import ChangesView from './ChangesView.jsx';
 import '../../styles/model.css';
 
 /** Close a popover on an outside click or Escape. */
@@ -53,12 +54,13 @@ const RUN_MODES = [
  * onPick } for a session this server runs (null: a terminal session, no badge).
  */
 export default function CockpitTop({
-  session, sessions, repo, git, branch, owner, runMode, onRunMode, loop, pause, onPause, model,
+  session, sessions, repo, git, branch, owner, runMode, onRunMode, loop, pause, onPause, model, hosted,
 }) {
   const nav = useNavigate();
   const [sw, setSw] = useState(false);
   const [rm, setRm] = useState(false);
   const [gitOpen, setGitOpen] = useState(false);
+  const [changesOpen, setChangesOpen] = useState(false);
   const swRef = useDismiss(sw, () => setSw(false));
   const rmRef = useDismiss(rm, () => setRm(false));
   const gitRef = useDismiss(gitOpen, () => setGitOpen(false));
@@ -112,6 +114,11 @@ export default function CockpitTop({
       ) : null}
       <span className="tb-spacer" />
       <ModeChip owner={owner} />
+      {hosted ? (
+        <button className="btn btn-s" type="button" aria-haspopup="dialog" aria-expanded={changesOpen} onClick={() => setChangesOpen(true)}>
+          <Icon name="commit" size={14} /><span className="tb-long">Changes</span>
+        </button>
+      ) : null}
       {model ? <ModelBadge {...model} /> : null}
       <span ref={rmRef} style={{ position: 'relative', display: 'inline-flex' }}>
         <button className="btn btn-s" type="button" aria-label={`Run mode: ${mode.label.toLowerCase()}`} aria-haspopup="menu" aria-expanded={rm} onClick={() => setRm((o) => !o)}>
@@ -130,6 +137,7 @@ export default function CockpitTop({
       </span>
       {loop ? <LoopStatus paused={loop.paused}>{loop.text}</LoopStatus> : null}
       <PauseBtn state={pause.state} sub={pause.sub} subLong onClick={onPause} />
+      {changesOpen ? <ChangesView sessionId={session.id} onClose={() => setChangesOpen(false)} /> : null}
     </Topbar>
   );
 }
