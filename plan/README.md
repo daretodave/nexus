@@ -32,7 +32,6 @@ line goes; each line is a lock that times out, so it carries
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 96 | Read what an agent changed, where it changed it | [96-read-the-diff.md](96-read-the-diff.md) | planned | Not chunked yet. |
 | 97 | Undo a chunk | [97-undo-a-chunk.md](97-undo-a-chunk.md) | planned | Not chunked yet. |
 | 98 | Answer the loop from your phone | [98-answer-by-phone.md](98-answer-by-phone.md) | planned | Not chunked yet. |
 | 101 | A second reader signs every chunk | [101-second-reader.md](101-second-reader.md) | planned | Not chunked yet. |

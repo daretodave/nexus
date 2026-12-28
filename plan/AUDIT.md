@@ -183,6 +183,30 @@
   own logic.
 - source: spec 95 close (95.4)
 
+### [ ] [LOW, 1.5] plan/96-read-the-diff.md (deleted) — no cap on how large a diff may be before the Changes view opens on a summary instead
+- category: coverage
+- impact: 3, ease: 5
+- evidence: spec 96 shipped the Changes view itself (96.1), a
+  vault-value mask in it (96.2), a line comment reaching the
+  session with its tug state (96.3) and the same view opening
+  read-only from a closed chunk's own archive line (96.4) —
+  every Design bullet its Acceptance named. Its Open questions
+  section asked a second thing none of 96.1-96.4 ever answered:
+  "how large a diff may be before the view opens on a summary."
+  `diff.mjs`'s `FILE_CAP` (300 files) already stops a huge diff
+  from hanging the view, but a diff under that file count with
+  enormous individual files still renders in full; no A-ID or
+  chunk was ever written for a size-based summary before the
+  spec closed complete on 2026-12-28.
+- next: a candidate (or a direct `/plot`) for a byte-size (or
+  line-count) threshold per file, or across the whole diff,
+  past which the Changes view opens on a summary (file list +
+  diffstat) instead of every line rendered. Not urgent — FILE_CAP
+  already bounds the pathological case (a huge monorepo diff);
+  this only affects the rarer case of one or a few very large
+  files inside an otherwise normal-sized change.
+- source: spec 96 close (96.4)
+
 ### [user-issue #220] [HIGH] "packages/cli test suite: 39 pre-existing failures from safe.bareRepository=explicit" open past the 12h SLA
 - category: external-issue
 - impact: 8

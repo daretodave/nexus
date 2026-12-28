@@ -387,3 +387,5 @@ still pending at the move and live on as specs.
 - 2026-12-28 · 96.1 · A read-only Changes view shows a session's diff · e53dbc40..d4dc7305
 - 2026-12-28 · 96.2 · A vault value in a changed file's diff is masked · d6ef7797..d6ef7797
 - 2026-12-28 · 96.3 · A line comment reaches the session and shows its state · f655db68..931e4d3a
+- 2026-12-28 · 96.4 · A closed chunk's archive line opens its range, read-only · 7c7bfcbb..95a16325
+- 2026-12-28 · 96 · spec complete: a Changes view in the cockpit shows a session's real changes, committed or not, with the transcript's own syntax colours (96.1), masks a vault value found in one (96.2), carries a line comment back to the session with its tug state (96.3), and now opens the same view read-only from a closed chunk's own archive line (96.4) — the Design's open question (how large a diff may be before the view opens on a summary instead) was never built or given an A-ID, left for `/expand` as an AUDIT row rather than built speculatively here · deleted in (this commit)
