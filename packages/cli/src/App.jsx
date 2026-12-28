@@ -12,6 +12,7 @@ import { openQuestions } from '../shared/needs.mjs';
 import { useTabSignal } from './ui/tab-signal.js';
 import { useAskNotify } from './ui/ask-notify.js';
 import { PATHS } from './routes.js';
+import { awayDue, markSeen, readLastSeen } from './screens/away/model.js';
 // Every screen is its own chunk, fetched when its route first renders, so
 // the first paint loads the shell and one screen, not all ten. Once the
 // first screen is up, the rest are fetched in the background, so moving
@@ -91,16 +92,27 @@ function usePrefetchScreens() {
  * Only the first arrival per page load: the rail's Fleet item still works.
  */
 let sentToOnboarding = false;
+// While you were away (spec 95.4, closes A5): once per page load, an already-onboarded install sitting at the
+// fleet root with a stale enough "last seen" mark lands on /away instead -- but only once onboarding/make has
+// had its own say (that redirect always wins), and from the rail at any other time.
+let awayAutoOpened = false;
 function Home({ app }) {
   const loc = useLocation();
   const [first] = useState(() => !sentToOnboarding);
+  const [firstAway] = useState(() => !awayAutoOpened);
   // An empty folder opens on the one question that matters, and a folder that holds an idea opens on it.
   const make = app.data?.make;
   const onboarded = !!app.data?.prefs?.onboarded;
   const to = make?.made || (!onboarded && make?.kind === 'new') ? PATHS.make : onboarded ? null : PATHS.onboarding();
   const go = first && app.status === 'ready' && to && loc.pathname === PATHS.fleet;
+  // Home() "settles" once per page load: ready, onboarded, sitting at the fleet root, and onboarding/make didn't
+  // already claim this arrival. That is also the moment the "last seen" mark advances, win or lose the redirect.
+  const settled = !go && firstAway && app.status === 'ready' && onboarded && loc.pathname === PATHS.fleet;
+  const awayGo = settled && awayDue(readLastSeen());
   useEffect(() => { if (app.status === 'ready') sentToOnboarding = true; }, [app.status]);
+  useEffect(() => { if (settled) { awayAutoOpened = true; markSeen(); } }, [settled]);
   if (go) return <Navigate to={to} replace />;
+  if (awayGo) return <Navigate to={PATHS.away} replace />;
   return <Fleet />;
 }
 
