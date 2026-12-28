@@ -327,7 +327,7 @@ export default function Cockpit() {
     <CockpitTop
       session={session} sessions={sessions} repo={ledger?.repo || listed?.repo || info.name || shell.repo} git={ledger?.git || listed?.git || null}
       branch={known.current?.branch || info.branch} owner={owner} runMode={runMode} onRunMode={setRunMode} loop={loop} pause={pause} onPause={togglePause} model={modelBadge}
-      hosted={hosted}
+      hosted={hosted} tugs={ledger?.tugs}
     />
   );
 

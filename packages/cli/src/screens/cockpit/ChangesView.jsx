@@ -6,30 +6,55 @@
 // read, so an uncommitted edit shows up within one poll (A2). Shape mirrors FeedModal's
 // own overlay (ui/change-feed.jsx): a portal, role="dialog", a focus trap, Esc and an
 // outside click close it.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DiffView } from '../../ui/code.jsx';
 import { Icon } from '../../ui/icons.jsx';
-import { useSessionDiff } from '../../data/index.js';
-import { foldedSummary, groupChanges } from './changes.js';
+import { server, useSessionDiff } from '../../data/index.js';
+import { commentLine, commentTug, foldedSummary, groupChanges } from './changes.js';
 import '../../styles/changes.css';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** The one collapsed group for tests, lockfiles and generated files -- closed by default, with a count. */
-function FoldedGroup({ files }) {
+function FoldedGroup({ files, diffProps }) {
   if (!files.length) return null;
   return (
     <details className="chg-folded">
       <summary>{foldedSummary(files)}</summary>
-      {files.map((f) => <DiffView key={f.path} file={f.path} before={f.before} after={f.after} />)}
+      {files.map((f) => <DiffView key={f.path} file={f.path} before={f.before} after={f.after} {...diffProps(f.path)} />)}
     </details>
   );
 }
 
-export default function ChangesView({ sessionId, onClose }) {
+export default function ChangesView({ sessionId, tugs, onClose }) {
   const ref = useRef(null);
   const res = useSessionDiff(sessionId);
+  // Comments sent in this view's lifetime (spec 96.3, A3): a line comment is an owner line, the same mechanism
+  // the Tug oversight feature already uses; its delivery state (sent/seen/applied) is found again in `tugs`.
+  const [sent, setSent] = useState([]);
+
+  function handleComment(file, line, quoted, text) {
+    const composed = commentLine(file, line, quoted, text);
+    setSent((s) => [...s, { file, line, composed }]);
+    server.steer(sessionId, composed).catch(() => {}); // best-effort: its state (or absence) is what shows
+  }
+
+  const commentsFor = (path) => {
+    const mine = sent.filter((s) => s.file === path);
+    if (!mine.length) return undefined;
+    const m = new Map();
+    for (const s of mine) {
+      const t = commentTug(tugs, s.composed);
+      m.set(s.line, { text: s.composed, state: t?.state || 'sent' });
+    }
+    return m;
+  };
+  const diffProps = (path) => ({
+    onComment: (line, quoted, text) => handleComment(path, line, quoted, text),
+    draftKeyPrefix: `chg:${sessionId}:${path}`,
+    commentsByLine: commentsFor(path),
+  });
 
   useEffect(() => {
     const box = ref.current;
@@ -59,10 +84,10 @@ export default function ChangesView({ sessionId, onClose }) {
               {sections.map((s) => (
                 <section key={s.folder || '(root)'} className="chg-folder" aria-label={s.label}>
                   <h3 className="chg-folder-h">{s.label}</h3>
-                  {s.files.map((f) => <DiffView key={f.path} file={f.path} before={f.before} after={f.after} />)}
+                  {s.files.map((f) => <DiffView key={f.path} file={f.path} before={f.before} after={f.after} {...diffProps(f.path)} />)}
                 </section>
               ))}
-              <FoldedGroup files={folded} />
+              <FoldedGroup files={folded} diffProps={diffProps} />
             </>
           );
 

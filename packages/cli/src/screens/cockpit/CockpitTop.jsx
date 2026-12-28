@@ -51,10 +51,11 @@ const RUN_MODES = [
 /**
  * session: { id, name, kind }; sessions: the fleet (or null when the server
  * cannot list them); git: the ledger's git (null: only the branch is known); model: { model, effort, pending, view,
- * onPick } for a session this server runs (null: a terminal session, no badge).
+ * onPick } for a session this server runs (null: a terminal session, no badge); tugs: the session's own tugs
+ * (ledger.tugs), threaded into the Changes view so a line comment's delivery state shows (spec 96.3, A3).
  */
 export default function CockpitTop({
-  session, sessions, repo, git, branch, owner, runMode, onRunMode, loop, pause, onPause, model, hosted,
+  session, sessions, repo, git, branch, owner, runMode, onRunMode, loop, pause, onPause, model, hosted, tugs,
 }) {
   const nav = useNavigate();
   const [sw, setSw] = useState(false);
@@ -137,7 +138,7 @@ export default function CockpitTop({
       </span>
       {loop ? <LoopStatus paused={loop.paused}>{loop.text}</LoopStatus> : null}
       <PauseBtn state={pause.state} sub={pause.sub} subLong onClick={onPause} />
-      {changesOpen ? <ChangesView sessionId={session.id} onClose={() => setChangesOpen(false)} /> : null}
+      {changesOpen ? <ChangesView sessionId={session.id} tugs={tugs} onClose={() => setChangesOpen(false)} /> : null}
     </Topbar>
   );
 }
