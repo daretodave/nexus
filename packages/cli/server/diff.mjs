@@ -61,13 +61,19 @@ export async function changedFiles(cwd, base) {
  * `base`, not the new one -- `fromPath` (from `changedFiles`' own rename detection) is
  * looked up instead when given. `after` is simply the file's current content on disk, empty
  * when it is gone now (deleted) -- this is what folds a committed-then-further-edited
- * change into one correct diff, with no need to diff committed and uncommitted apart.
+ * change into one correct diff, with no need to diff committed and uncommitted apart. A
+ * symlink's "after" is never read off disk as text: `lstat` (which, unlike `stat`, does not
+ * follow a symlink) gates that, so a symlink pointing outside the worktree can never leak
+ * its target's content through this read-only view.
  */
 export async function fileDiffText(cwd, base, filePath, fromPath) {
   const shown = await git(cwd, ['show', `${base}:${fromPath || filePath}`]);
   const before = shown.ok ? shown.out : '';
   let after = '';
-  try { after = fs.readFileSync(path.join(cwd, filePath), 'utf8'); } catch { /* deleted: after stays empty */ }
+  try {
+    const full = path.join(cwd, filePath);
+    if (fs.lstatSync(full).isFile()) after = fs.readFileSync(full, 'utf8');
+  } catch { /* deleted, or not a regular file (e.g. a symlink): after stays empty */ }
   return { before, after };
 }
 

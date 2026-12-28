@@ -169,3 +169,24 @@ test('sessionDiff: a renamed-and-edited file finds its before content at the OLD
   assert.equal(renamed.before.trim(), 'line1\nline2\nline3\nline4\nline5', 'before is the old path\'s content at base, not empty');
   assert.equal(renamed.after, 'line1\nCHANGED\nline3\nline4\nline5\n');
 });
+
+test('fileDiffText: a committed symlink never leaks its target\'s content, even when the target lives outside the repo', async () => {
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-cli-diff-symlink-')));
+  const root = path.join(base, 'repo');
+  const secretFile = path.join(base, 'secret.txt');
+  write(secretFile, 'TOP SECRET squirrel launch codes\n');
+  fs.mkdirSync(root);
+  sh(root, 'init', '-q', '-b', 'main');
+  sh(root, 'config', 'user.email', 't@example.com');
+  sh(root, 'config', 'user.name', 'T');
+  write(path.join(root, 'keep.txt'), 'line1\n');
+  sh(root, 'add', '-A');
+  sh(root, 'commit', '-q', '-m', 'feat: first');
+
+  fs.symlinkSync(secretFile, path.join(root, 'link.txt'));
+  sh(root, 'add', '-A');
+  sh(root, 'commit', '-q', '-m', 'feat: add symlink');
+
+  const { after } = await fileDiffText(root, 'HEAD~1', 'link.txt');
+  assert.doesNotMatch(after, /TOP SECRET/, 'the symlink target\'s content never surfaces through the diff');
+});
