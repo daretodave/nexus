@@ -1,8 +1,11 @@
 // While you were away (spec 95.2, Design-only line, no A-ID): nextUp() reads GET /api/plan's raw shape
 // (server/plan.mjs boardFrom) for the chunk /next would build next. Pure rule only — no server, no fixture repo.
+//
+// Also 95.3 (closes A2): runsSince/isStalled/isFailedOrStalled/allFailing, the Failed/stalled section's own pure
+// rules over cloud-settings/rows.js's toRow() shape ({ id, state, startedAt, chips }) — no React, no fs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextUp } from '../src/screens/away/model.js';
+import { allFailing, isFailedOrStalled, isStalled, nextUp, runsSince } from '../src/screens/away/model.js';
 
 test('no plan at all: null, never a throw', () => {
   assert.equal(nextUp(null), null);
@@ -36,4 +39,51 @@ test('next[0] whose chunk is NOT in specs: title falls back to "", never throws'
 test('next[0] whose spec is not in specs at all: still answers with an empty title', () => {
   const plan = { available: true, specs: [], next: [{ id: '12.1', spec: '12', lane: 'anytime', eta: '1h' }] };
   assert.deepEqual(nextUp(plan), { id: '12.1', title: '', spec: '12' });
+});
+
+// ---- 95.3: Failed/stalled, A2 ------------------------------------------------
+
+const run = (id, state, startedAt, chips = []) => ({ id, state, startedAt, chips });
+
+test('runsSince keeps only runs whose startedAt is at or after the window', () => {
+  const runs = [
+    run('a', 'green', '2026-12-24T10:00:00Z'),
+    run('b', 'red', '2026-12-25T10:00:00Z'),
+    run('c', 'red', '2026-12-26T10:00:00Z'),
+  ];
+  const kept = runsSince(runs, Date.parse('2026-12-25T00:00:00Z'));
+  assert.deepEqual(kept.map((r) => r.id), ['b', 'c']);
+});
+
+test('isStalled: a running run with a "stalled" chip reads as stalled; a red or green run never does', () => {
+  assert.equal(isStalled(run('a', 'running', null, [{ kind: 'plain', label: 'stalled · queued over 2 min' }])), true);
+  assert.equal(isStalled(run('b', 'running', null, [{ kind: 'parked', label: 'stalled · Run /march · 34m 10s' }])), true);
+  assert.equal(isStalled(run('c', 'running', null, [{ kind: 'ci', state: 'running', label: 'running · build' }])), false);
+  assert.equal(isStalled(run('d', 'red', null, [{ kind: 'plain', label: 'stalled · queued over 2 min' }])), false);
+  assert.equal(isStalled(run('e', 'green', null)), false);
+  assert.equal(isStalled(null), false);
+});
+
+test('isFailedOrStalled: a red run or a stalled run both count; green/running/idle never do', () => {
+  assert.equal(isFailedOrStalled(run('a', 'red', null)), true);
+  assert.equal(isFailedOrStalled(run('b', 'running', null, [{ label: 'stalled · queued over 2 min' }])), true);
+  assert.equal(isFailedOrStalled(run('c', 'green', null)), false);
+  assert.equal(isFailedOrStalled(run('d', 'running', null)), false);
+  assert.equal(isFailedOrStalled(run('e', 'idle', null)), false);
+});
+
+test('A2: every run in the window failing reads as allFailing — the case that leads the page with its cause', () => {
+  assert.equal(allFailing([run('a', 'red', null), run('b', 'red', null)]), true);
+});
+
+test('allFailing: one green run among the reds means not every tick failed', () => {
+  assert.equal(allFailing([run('a', 'red', null), run('b', 'green', null)]), false);
+});
+
+test('allFailing: a stalled-but-running run is not itself a failure, so it is not "every tick failing" either', () => {
+  assert.equal(allFailing([run('a', 'red', null), run('b', 'running', null, [{ label: 'stalled · queued over 2 min' }])]), false);
+});
+
+test('allFailing: an empty window (nothing ran) is not "every tick failing" — nothing ran, so nothing failed', () => {
+  assert.equal(allFailing([]), false);
 });

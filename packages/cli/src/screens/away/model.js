@@ -39,6 +39,34 @@ export function fromInputValue(value) {
   return Number.isFinite(t) ? new Date(t).toISOString() : null;
 }
 
+// Failed/stalled (spec 95.3, closes A2): the cloud loop's own runs (cloud-settings/loop.js useLoop(), rows.js
+// toRow()) filtered to this page's own "since" window, pure rules only -- no React, no fs, so these read straight
+// off plain { state, startedAt, chips } objects in a test.
+
+/** Runs from `loop.runs` whose own startedAt falls at or after the window's `sinceMs`. */
+export function runsSince(runs, sinceMs) {
+  return (runs || []).filter((r) => Date.parse(r?.startedAt) >= sinceMs);
+}
+
+/** A run reads as stalled (rows.js toRow(): queued over 2 min, or a per-step stall) -- still running, not yet a
+ * failure, but not progress either. It belongs in this section same as a true failure (the chunk's own title is
+ * "Failed/stalled"), just never counts toward A2's "every tick failing". */
+export function isStalled(run) {
+  return run?.state === 'running' && (run?.chips || []).some((c) => /^stalled/.test(c?.label || ''));
+}
+
+/** A run that belongs in the Failed/stalled section at all: a true failure, or one that reads as stalled. */
+export function isFailedOrStalled(run) {
+  return run?.state === 'red' || isStalled(run);
+}
+
+/** A2: every run in the window is a true failure -- "with every tick failing in the window", the one case that
+ * leads the page with its cause. An empty window (no runs at all) is not "every tick failing": nothing ran, so
+ * nothing failed. A merely-stalled run does not count as a failure here either; only a true red one does. */
+export function allFailing(runs) {
+  return runs.length > 0 && runs.every((r) => r?.state === 'red');
+}
+
 /** The chunk /next would build next, from GET /api/plan's raw shape (order.mjs under it) -> { id, title, spec } | null. */
 export function nextUp(plan) {
   if (!plan || plan.available === false) return null;

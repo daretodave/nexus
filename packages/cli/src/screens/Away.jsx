@@ -6,8 +6,11 @@
 // grouped by spec, in the feed's own plain sentences where one matched, each with its commit — an empty window
 // says nothing shipped, and why. Then what comes next (Design, no A-ID), the chunk /next would build.
 //
-// No failed/stalled section, no auto-open after a long absence, no rail entry yet — those are 95.3-95.4.
-// No model call here, no score, no streak.
+// Failed/stalled (95.3, closes A2): the window's own cloud-loop runs (cloud-settings/loop.js useLoop(), the same
+// hook CloudLoop.jsx reads), filtered to this page's "since" window. Every run in the window failing leads the
+// whole page, above the headline, carrying the cause from spec 91's own cause table (CauseBanner, now shared via
+// cloud-settings/parts.jsx); some-but-not-all failing or stalled still shows the section, just lower, before what
+// shipped. No auto-open after a long absence, no rail entry yet — that is 95.4. No model call here, no score, no streak.
 import { useState } from 'react';
 import {
   Icon, ViewFrame, ViewHead, ViewTitle, InboxBtn, Empty, useShell,
@@ -15,10 +18,12 @@ import {
 import { useAway, useInbox, useOversight, usePlan } from '../data/index.js';
 import { ago } from './fleet/util.js';
 import { collect } from './headsdown-inbox/inboxModel.js';
+import { useLoop } from './cloud-settings/loop.js';
 import {
-  defaultSince, fromInputValue, nextUp, readSince, toInputValue, writeSince,
+  allFailing, defaultSince, fromInputValue, isFailedOrStalled, nextUp, readSince, runsSince, toInputValue, writeSince,
 } from './away/model.js';
 import { NeedsYouPanel } from './away/NeedsYouPanel.jsx';
+import { FailedPanel } from './away/FailedPanel.jsx';
 import '../styles/away.css';
 
 /** The headline card: the fresh digest's own words, its date when it is dead, or an honest "never one yet". */
@@ -81,6 +86,13 @@ export default function Away() {
   const { items: needsRaw } = collect({ inbox, live: shell.live || {}, oversight, now: Date.now() });
   const needsItems = needsRaw.filter((x) => !x.settled);
 
+  // Failed/stalled (95.3, closes A2): the loop's own runs, narrowed to this page's own window.
+  const loop = useLoop();
+  const sinceMs = Date.parse(since);
+  const windowRuns = runsSince(loop.runs, sinceMs);
+  const failedRuns = windowRuns.filter(isFailedOrStalled);
+  const everyRunFailed = allFailing(windowRuns);
+
   // What comes next (Design, no A-ID): the chunk /next would build, from order.mjs under GET /api/plan.
   const plan = usePlan();
   const next = nextUp(plan.status === 'ready' ? plan.data : null);
@@ -104,8 +116,10 @@ export default function Away() {
       </ViewHead>
       {loading ? null : (
         <>
+          {everyRunFailed ? <FailedPanel runs={failedRuns} cause={loop.cause} lead /> : null}
           <NeedsYouPanel items={needsItems} />
           <Headline headline={data?.headline} />
+          {!everyRunFailed ? <FailedPanel runs={failedRuns} cause={loop.cause} /> : null}
           {data?.empty
             ? <Empty sky="quiet" title="Nothing shipped" body={data.emptyReason} />
             : <div className="awy-groups">{(data?.shipped || []).map((g) => <SpecGroup key={g.spec} group={g} />)}</div>}

@@ -61,3 +61,18 @@
 
 /* What comes next (Design, no A-ID): one plain line at the foot of the page. */
 .awy-next { margin: 16px 4px 0; color: var(--text-2); font-size: 13px; line-height: 20px; }
+
+/* Failed/stalled (95.3, closes A2): leads the page (above .awy-headline) when every run in the window failed,
+   carrying .cl-cause (styles/cloud-cause.css) above its own row list; otherwise sits lower, after the headline
+   and needs-you panel, before what shipped. Rows borrow .run-when's own chip shape from the Cloud loop board. */
+.awy-failed { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.awy-failed-h { padding: 0 4px; }
+.awy-failed-rows { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.awy-failed-row {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-failed) 24%, transparent);
+}
+.awy-failed-row:hover { background: color-mix(in oklab, var(--st-failed) 6%, transparent); }
+.awy-failed-body { min-width: 0; flex: 1; }
+.awy-failed-t { font-size: 13px; line-height: 19px; color: var(--text); overflow-wrap: anywhere; }
+.awy-failed-d { font-size: 12px; line-height: 16px; color: var(--text-2); overflow-wrap: anywhere; }
