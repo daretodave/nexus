@@ -158,6 +158,40 @@
   own logic.
 - source: spec 95 close (95.4)
 
+### [user-issue #220] [HIGH] "packages/cli test suite: 39 pre-existing failures from safe.bareRepository=explicit" open past the 12h SLA
+- category: external-issue
+- impact: 8
+- ease: 5
+- evidence: issue #220 opened 2026-12-24, open 88h with no row in the queue; the SLA is 12h (sla_hours in plan/bearings.md).
+- next: /triage routes it (a bug goes to /bug); reference #220 in the commit body.
+- generator: issue-age · filed 2026-12-28
+
+### [user-issue #221] [HIGH] "packages/cli test/idea.test.mjs: ambient GIT_AUTHOR_NAME/EMAIL leaks into a commit the test expects to carry a fake i..." open past the 12h SLA
+- category: external-issue
+- impact: 8
+- ease: 5
+- evidence: issue #221 opened 2026-12-24, open 88h with no row in the queue; the SLA is 12h (sla_hours in plan/bearings.md).
+- next: /triage routes it (a bug goes to /bug); reference #221 in the commit body.
+- generator: issue-age · filed 2026-12-28
+
+### [cli-deps] [MED] @fontsource/fira-sans 5.3.0 -> 6.0.1 in packages/cli
+- category: freshness
+- impact: 4
+- ease: 5
+- evidence: npm outdated in packages/cli: @fontsource/fira-sans (devDependencies) pins 5.3.0, latest 6.0.1, a breaking release ahead.
+- next: bump @fontsource/fira-sans at packages/cli/package.json:36 to 6.0.1, read its release notes for what broke, npm install in packages/cli; then npm test and npm run build there.
+- gate: npm --prefix packages/cli test
+- generator: cli-deps · filed 2026-12-28
+
+### [cli-deps] [MED] @fontsource/jetbrains-mono 5.3.0 -> 6.0.1 in packages/cli
+- category: freshness
+- impact: 4
+- ease: 5
+- evidence: npm outdated in packages/cli: @fontsource/jetbrains-mono (devDependencies) pins 5.3.0, latest 6.0.1, a breaking release ahead.
+- next: bump @fontsource/jetbrains-mono at packages/cli/package.json:37 to 6.0.1, read its release notes for what broke, npm install in packages/cli; then npm test and npm run build there.
+- gate: npm --prefix packages/cli test
+- generator: cli-deps · filed 2026-12-28
+
 ## Done
 
 ### [x] [MED, 4.2] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them — this commit
