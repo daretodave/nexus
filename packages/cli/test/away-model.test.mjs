@@ -5,7 +5,7 @@
 // rules over cloud-settings/rows.js's toRow() shape ({ id, state, startedAt, chips }) — no React, no fs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allFailing, isFailedOrStalled, isStalled, nextUp, runsSince } from '../src/screens/away/model.js';
+import { allFailing, awayDue, isFailedOrStalled, isStalled, nextUp, runsSince } from '../src/screens/away/model.js';
 
 test('no plan at all: null, never a throw', () => {
   assert.equal(nextUp(null), null);
@@ -86,4 +86,31 @@ test('allFailing: a stalled-but-running run is not itself a failure, so it is no
 
 test('allFailing: an empty window (nothing ran) is not "every tick failing" — nothing ran, so nothing failed', () => {
   assert.equal(allFailing([]), false);
+});
+
+// ---- 95.4: auto-open, A5 -----------------------------------------------------
+
+const EIGHT_HOURS = 8 * 60 * 60 * 1000;
+
+test('awayDue: no mark at all (null) is never due — that is onboarding\'s moment, not this page\'s', () => {
+  assert.equal(awayDue(null, Date.now()), false);
+  assert.equal(awayDue(undefined, Date.now()), false);
+  assert.equal(awayDue('', Date.now()), false);
+});
+
+test('awayDue: a mark well under eight hours old is not due', () => {
+  const now = Date.parse('2026-12-28T12:00:00Z');
+  const lastSeen = new Date(now - (EIGHT_HOURS - 60000)).toISOString();
+  assert.equal(awayDue(lastSeen, now), false);
+});
+
+test('awayDue: a mark exactly eight hours old, or older, is due', () => {
+  const now = Date.parse('2026-12-28T12:00:00Z');
+  assert.equal(awayDue(new Date(now - EIGHT_HOURS).toISOString(), now), true);
+  assert.equal(awayDue(new Date(now - EIGHT_HOURS - 60000).toISOString(), now), true);
+});
+
+test('awayDue: an unparseable mark is never due, never a throw', () => {
+  assert.equal(awayDue('not a date', Date.now()), false);
+  assert.equal(awayDue('2026-99-99T99:99:99Z', Date.now()), false);
 });

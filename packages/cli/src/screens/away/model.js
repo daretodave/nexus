@@ -76,3 +76,32 @@ export function nextUp(plan) {
   const chunk = spec?.chunks?.find((c) => String(c.id) === String(n.id));
   return { id: String(n.id), title: chunk?.title || '', spec: String(n.spec) };
 }
+
+// Auto-open (spec 95.4, closes A5): a separate mark from "since" above (`nexus-away-since` is the owner's own
+// moved window; this one tracks the last time the app was known open on this machine, so App.jsx can decide
+// whether to send the owner here on its own). Pure rule only -- App.jsx owns the actual <Navigate>.
+const LAST_SEEN_KEY = 'nexus-last-seen';
+
+/** Away is due once eight hours have passed since the last mark. */
+export const AWAY_AUTO_OPEN_GAP_MS = 8 * 60 * 60 * 1000;
+
+/** The kept "last seen" mark, or null (never marked, or storage blocked). */
+export function readLastSeen() {
+  try {
+    const v = localStorage.getItem(LAST_SEEN_KEY);
+    return v && Number.isFinite(Date.parse(v)) ? v : null;
+  } catch { return null; }
+}
+
+/** Mark this machine as seen now; a blocked store still lets the page work for this load. */
+export function markSeen(now = Date.now()) {
+  try { localStorage.setItem(LAST_SEEN_KEY, new Date(now).toISOString()); } catch { /* this load only */ }
+}
+
+/** Whether the away page should open itself: a real mark, at least `AWAY_AUTO_OPEN_GAP_MS` old. No mark at all
+ * (first-ever run) is never due -- that is onboarding's moment, not this page's. */
+export function awayDue(lastSeenIso, now = Date.now()) {
+  const t = Date.parse(lastSeenIso || '');
+  if (!Number.isFinite(t)) return false;
+  return now - t >= AWAY_AUTO_OPEN_GAP_MS;
+}
