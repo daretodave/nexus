@@ -52,4 +52,18 @@ reads the diff.
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **96.1** A read-only Changes view shows a hosted
+  session's committed and uncommitted diff · L · closes A1,
+  A2 · needs —
+  - Files group by acceptance ID when the builder has said
+    which file meets which, else by folder; tests, generated
+    files and lockfiles fold first.
+  - Syntax colours reuse the transcript's existing
+    highlighting.
+- [ ] **96.2** A vault value in a changed file's diff is
+  masked · S · closes A5 · needs 96.1
+- [ ] **96.3** A line comment reaches the session as an owner
+  line and shows sent, seen, applied · M · closes A3 · needs
+  96.1
+- [ ] **96.4** A closed chunk's archive line opens its range
+  in the same view · S · closes A4 · needs 96.1
