@@ -1,9 +1,29 @@
 # Critique — external-observer findings
 
-> Last pass: 2026-12-25
-> Pass count: 61
+> Last pass: 2026-12-28
+> Pass count: 62
 
 ## Pending
+
+### [ ] [MED] README.md:87-94 — "Skip it — or use a playbook instead" conflates two different outcomes in one undifferentiated bullet list
+- category: comprehension
+- observation: the header promises two distinct exits ("skip it"
+  entirely vs. "use a playbook instead of the fast path"), but
+  the five conditions that follow (exploratory product,
+  security-critical paths, no spec yet, multi-developer flux,
+  skeptical of unattended adoption) are given as one flat list
+  with no marker for which exit each implies. "No spec yet"
+  clearly means "use the pre-spec playbook," not "skip nexus" —
+  but "exploratory product needing human input per decision"
+  reads like a full skip, and a first-time reader has no way to
+  tell them apart without already knowing the answer.
+- evidence: README.md:87-94 (the bulleted "Skip it — or use a
+  playbook instead... when:" paragraph).
+- suggested fix: split into two bullets under the header — one
+  for conditions meaning "skip nexus entirely," one for
+  conditions meaning "use playbook X instead of the TL;DR," each
+  with its own short pointer.
+- source: dry-run
 
 ### [ ] [MED] playbooks/existing-project.md:168, playbooks/upgrade.md:364, playbooks/windows-notes.md:31-35 — three files still say "eight placeholders," one despite `<PACKAGE_MANAGER>` being the ninth
 - category: instruction-drift
