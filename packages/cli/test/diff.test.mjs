@@ -8,7 +8,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { changedFiles, fileDiffText, foldOf, sessionDiff } from '../server/diff.mjs';
+import { changedFiles, fileDiffText, foldOf, parseRange, rangeDiff, sessionDiff } from '../server/diff.mjs';
 import { startServer } from '../server/server.mjs';
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -235,4 +235,78 @@ test('GET /api/sessions/:id/diff masks a vault value in a changed file\'s before
   } finally {
     await app.close();
   }
+});
+
+// --- a closed chunk's fixed range (spec 96.4, A4) ----------------------------------------------------------
+
+test('parseRange: the archive\'s four shapes -- two-dot for sha..sha, a single commit against its own parent, no commit for the other two', () => {
+  assert.deepEqual(parseRange('a1b2c3d..ec8af4d'), { from: 'a1b2c3d', to: 'ec8af4d' });
+  assert.deepEqual(parseRange('deleted in a1b2c3d'), { from: 'a1b2c3d^', to: 'a1b2c3d' });
+  assert.deepEqual(parseRange('a1b2c3d'), { from: 'a1b2c3d^', to: 'a1b2c3d' });
+  assert.equal(parseRange('plan only'), null, 'no commit at all: the Plan never offers this shape');
+  assert.equal(parseRange('(this commit)'), null);
+  assert.equal(parseRange(''), null);
+  assert.equal(parseRange(null), null);
+});
+
+/** Two commits: `from` before a chunk's own work, `to` its closing commit -- keep.txt modified, old.txt deleted, new.txt added. */
+function rangeFixture() {
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-cli-diff-range-')));
+  const root = path.join(base, 'repo');
+  fs.mkdirSync(root);
+  sh(root, 'init', '-q', '-b', 'main');
+  sh(root, 'config', 'user.email', 't@example.com');
+  sh(root, 'config', 'user.name', 'T');
+  write(path.join(root, 'keep.txt'), 'line1\nline2\n');
+  write(path.join(root, 'old.txt'), 'going away\n');
+  sh(root, 'add', '-A');
+  sh(root, 'commit', '-q', '-m', 'feat: before the chunk');
+  const from = sh(root, 'rev-parse', 'HEAD');
+  write(path.join(root, 'keep.txt'), 'line1\nCHANGED\n');
+  write(path.join(root, 'new.txt'), 'added by the chunk\n');
+  fs.rmSync(path.join(root, 'old.txt'));
+  sh(root, 'add', '-A');
+  sh(root, 'commit', '-q', '-m', 'feat: the chunk lands');
+  const to = sh(root, 'rev-parse', 'HEAD');
+  return { root, from, to };
+}
+
+test('rangeDiff: a sha..sha range reads two fixed commits -- modified, added and deleted, never the working tree', async () => {
+  const { root, from, to } = rangeFixture();
+  const d = await rangeDiff(root, `${from}..${to}`);
+  assert.equal(d.from, from);
+  assert.equal(d.to, to);
+  const byPath = Object.fromEntries(d.files.map((f) => [f.path, f]));
+  assert.deepEqual(Object.keys(byPath).sort(), ['keep.txt', 'new.txt', 'old.txt']);
+  assert.equal(byPath['keep.txt'].status, 'modified');
+  // Both sides come from `git show` here (never disk), which the no-shell git() runner trims -- unlike
+  // sessionDiff's `after`, a plain disk read that keeps its trailing newline.
+  assert.equal(byPath['keep.txt'].before.trim(), 'line1\nline2');
+  assert.equal(byPath['keep.txt'].after.trim(), 'line1\nCHANGED');
+  assert.equal(byPath['new.txt'].status, 'added');
+  assert.equal(byPath['new.txt'].before, '');
+  assert.equal(byPath['new.txt'].after.trim(), 'added by the chunk');
+  assert.equal(byPath['old.txt'].status, 'deleted');
+  assert.equal(byPath['old.txt'].before.trim(), 'going away');
+  assert.equal(byPath['old.txt'].after, '');
+
+  // A working tree edit past the closing commit never leaks into a fixed range's read: history alone, never disk.
+  write(path.join(root, 'keep.txt'), 'this edit happened after the chunk closed\n');
+  const again = await rangeDiff(root, `${from}..${to}`);
+  assert.equal(Object.fromEntries(again.files.map((f) => [f.path, f]))['keep.txt'].after.trim(), 'line1\nCHANGED', 'reads the commit, not the dirty disk');
+});
+
+test('rangeDiff: `deleted in <sha>` and a bare single sha both diff that commit against its own parent', async () => {
+  const { root, from, to } = rangeFixture();
+  const direct = await rangeDiff(root, `${from}..${to}`);
+  const viaDeleted = await rangeDiff(root, `deleted in ${to}`);
+  const viaBare = await rangeDiff(root, to);
+  assert.deepEqual(viaDeleted.files.map((f) => f.path).sort(), direct.files.map((f) => f.path).sort());
+  assert.deepEqual(viaBare.files.map((f) => f.path).sort(), direct.files.map((f) => f.path).sort());
+});
+
+test('rangeDiff: `plan only` and `(this commit)` name no commit at all -- null, never an empty diff', async () => {
+  const { root } = rangeFixture();
+  assert.equal(await rangeDiff(root, 'plan only'), null);
+  assert.equal(await rangeDiff(root, '(this commit)'), null);
 });

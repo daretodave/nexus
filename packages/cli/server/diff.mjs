@@ -3,6 +3,10 @@
 // classification (test, lockfile, generated) so the code that matters shows first. Git
 // only, through git.mjs's own `git(cwd, args)` runner (no shell); nothing here edits,
 // stages or merges anything -- read-only, full stop.
+//
+// A closed chunk has no live worktree to read (96.4, A4): `rangeDiff` answers the same
+// shape from its archive line's range alone, two fixed commits read with `git show`, never
+// the working tree or disk.
 import fs from 'node:fs';
 import path from 'node:path';
 import { git } from './git.mjs';
@@ -104,4 +108,62 @@ export async function sessionDiff(cwd, base) {
     const { before, after } = await fileDiffText(cwd, base, f.path, f.fromPath);
     return { ...f, before, after, fold: foldOf(f.path, after || before) };
   }));
+}
+
+// --- a closed chunk's fixed range (spec 96.4, A4): history alone, never the working tree ----------------------
+
+/**
+ * An archive line's range field (progress.mjs's own RANGE) turned into the two commits to diff, or null when the
+ * shape names no commit at all (`plan only`, `(this commit)`) -- there is nothing to read then, and the Plan does
+ * not offer the affordance for those two shapes. `sha..sha` diffs that exact pair: the two-dot form, the same tree-
+ * to-tree comparison as `git diff fromSha toSha`, is what's wanted here (never three-dot/merge-base, which is for
+ * comparing a moving branch against where it forked, not two commits a closed chunk's archive line already names
+ * outright). `deleted in <sha>` and a bare single sha (an older archive line with no range, just its closing commit)
+ * both name one commit with no second one to pair it against: the defensible read is that commit's own diff against
+ * its parent (`sha^..sha`), the same "what did this commit do" a reviewer would ask.
+ */
+export function parseRange(range) {
+  const two = /^([0-9a-f]{7,40})\.\.([0-9a-f]{7,40})$/.exec(String(range || '').trim());
+  if (two) return { from: two[1], to: two[2] };
+  const deleted = /^deleted in ([0-9a-f]{7,40})$/.exec(String(range || '').trim());
+  if (deleted) return { from: `${deleted[1]}^`, to: deleted[1] };
+  const one = /^[0-9a-f]{7,40}$/.exec(String(range || '').trim());
+  if (one) return { from: `${one[0]}^`, to: one[0] };
+  return null;
+}
+
+/** Every file that differs between `from` and `to` (git history alone, `git diff --name-status from..to`). */
+export async function rangeChangedFiles(cwd, from, to) {
+  const r = await git(cwd, ['diff', '--name-status', `${from}..${to}`]);
+  return parseNameStatus(r.ok ? r.out : '');
+}
+
+/**
+ * { before, after } for one file at `filePath`, read purely from the two commits (`git show <sha>:<path>`) -- never
+ * disk, so a closed chunk's view reads true history even when the working tree (or the worktree itself) has since
+ * moved on or is gone. `before` empty for a file added since `from`; `after` empty for one deleted by `to`.
+ */
+export async function rangeFileDiffText(cwd, from, to, filePath, fromPath) {
+  const [before, after] = await Promise.all([
+    git(cwd, ['show', `${from}:${fromPath || filePath}`]),
+    git(cwd, ['show', `${to}:${filePath}`]),
+  ]);
+  return { before: before.ok ? before.out : '', after: after.ok ? after.out : '' };
+}
+
+/**
+ * The read-only Changes view for a closed chunk's archive range (spec 96.4, A4): same shape as `sessionDiff`'s
+ * answer (status, before/after, fold), capped at FILE_CAP, but composed entirely from two fixed commits -- null
+ * when `range` names no commit (`plan only`, `(this commit)`), which the route turns into a 404.
+ */
+export async function rangeDiff(cwd, range) {
+  const shas = parseRange(range);
+  if (!shas) return null;
+  const { from, to } = shas;
+  const files = (await rangeChangedFiles(cwd, from, to)).slice(0, FILE_CAP);
+  const changed = await Promise.all(files.map(async (f) => {
+    const { before, after } = await rangeFileDiffText(cwd, from, to, f.path, f.fromPath);
+    return { ...f, before, after, fold: foldOf(f.path, after || before) };
+  }));
+  return { from, to, files: changed };
 }
