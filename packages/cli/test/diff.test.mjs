@@ -1,0 +1,99 @@
+// The cockpit's Changes view (spec 96, A1 + A2): a temp git repo and worktree, mirroring git.test.mjs's own
+// fixture style. diff.mjs is read-only: nothing here closes a worktree or writes a tracked file.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { changedFiles, fileDiffText, foldOf, sessionDiff } from '../server/diff.mjs';
+
+const sh = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const write = (f, text) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
+
+/**
+ * A worktree one commit ahead of base (keep.txt modified, added.txt added) plus one file only in
+ * the working tree, untracked (working.txt) -- A1's "three changed files", one of each kind.
+ */
+function fixture() {
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-cli-diff-')));
+  const root = path.join(base, 'repo');
+  const wt = path.join(base, 'wt1');
+  fs.mkdirSync(root);
+  sh(root, 'init', '-q', '-b', 'main');
+  sh(root, 'config', 'user.email', 't@example.com');
+  sh(root, 'config', 'user.name', 'T');
+  write(path.join(root, 'keep.txt'), 'line1\nline2\nline3\n');
+  sh(root, 'add', '-A');
+  sh(root, 'commit', '-q', '-m', 'feat: first');
+
+  sh(root, 'worktree', 'add', '-q', '-b', 'nexus/work-1', wt);
+  write(path.join(wt, 'keep.txt'), 'line1\nCHANGED\nline3\n');
+  write(path.join(wt, 'added.txt'), 'new file content\n');
+  sh(wt, 'add', '-A');
+  sh(wt, '-c', 'user.email=t@example.com', '-c', 'user.name=T', 'commit', '-q', '-m', 'feat: work');
+  write(path.join(wt, 'working.txt'), 'untracked content\n');
+  return { base, root, wt };
+}
+
+test('changedFiles: committed-ahead and uncommitted, de-duplicated and labelled (A1)', async () => {
+  const { wt } = fixture();
+  const files = await changedFiles(wt, 'main');
+  const byPath = Object.fromEntries(files.map((f) => [f.path, f.status]));
+  assert.deepEqual(Object.keys(byPath).sort(), ['added.txt', 'keep.txt', 'working.txt']);
+  assert.equal(byPath['keep.txt'], 'modified', 'a file changed by a commit beyond base');
+  assert.equal(byPath['added.txt'], 'added', 'a file added by a commit beyond base');
+  assert.equal(byPath['working.txt'], 'added', 'an untracked file seen only in the working tree');
+});
+
+test('fileDiffText: before is the content at base, after is what is on disk now, for each of the three kinds (A1)', async () => {
+  const { wt } = fixture();
+  const keep = await fileDiffText(wt, 'main', 'keep.txt');
+  assert.equal(keep.before.trim(), 'line1\nline2\nline3', 'before is the base commit\'s content');
+  assert.equal(keep.after, 'line1\nCHANGED\nline3\n', 'after is the current file on disk');
+
+  const added = await fileDiffText(wt, 'main', 'added.txt');
+  assert.equal(added.before, '', 'added since base: nothing to show before');
+  assert.equal(added.after, 'new file content\n');
+
+  const working = await fileDiffText(wt, 'main', 'working.txt');
+  assert.equal(working.before, '', 'never committed: nothing at base either');
+  assert.equal(working.after, 'untracked content\n');
+});
+
+test('sessionDiff composes status, before/after and fold for every changed file (A1)', async () => {
+  const { wt } = fixture();
+  const files = await sessionDiff(wt, 'main');
+  assert.equal(files.length, 3);
+  const byPath = Object.fromEntries(files.map((f) => [f.path, f]));
+  assert.equal(byPath['keep.txt'].fold, null, 'ordinary code shows first');
+  assert.equal(byPath['keep.txt'].after, 'line1\nCHANGED\nline3\n');
+  assert.equal(byPath['added.txt'].status, 'added');
+});
+
+test('an uncommitted edit between two reads shows the new content the second time (A2)', async () => {
+  const { wt } = fixture();
+  const first = await fileDiffText(wt, 'main', 'working.txt');
+  assert.equal(first.after, 'untracked content\n');
+  write(path.join(wt, 'working.txt'), 'edited after the first read\n');
+  const second = await fileDiffText(wt, 'main', 'working.txt');
+  assert.equal(second.after, 'edited after the first read\n', 'the second read sees the edit, no poll or timer needed');
+  assert.notEqual(first.after, second.after);
+});
+
+test('foldOf: tests, lockfiles and generated files fold; ordinary code does not', () => {
+  assert.equal(foldOf('src/widget.test.js'), 'test');
+  assert.equal(foldOf('src/widget.spec.ts'), 'test');
+  assert.equal(foldOf('test/helpers/thing.js'), 'test');
+  assert.equal(foldOf('packages/cli/tests/fixture.js'), 'test');
+  assert.equal(foldOf('package-lock.json'), 'lockfile');
+  assert.equal(foldOf('yarn.lock'), 'lockfile');
+  assert.equal(foldOf('pnpm-lock.yaml'), 'lockfile');
+  assert.equal(foldOf('Cargo.lock'), 'lockfile');
+  assert.equal(foldOf('vendor/thing.lock'), 'lockfile');
+  assert.equal(foldOf('dist/bundle.js'), 'generated');
+  assert.equal(foldOf('build/out.js'), 'generated');
+  assert.equal(foldOf('src/made.js', '// Generated by some-tool\nx'), 'generated');
+  assert.equal(foldOf('src/normal.js'), null);
+  assert.equal(foldOf('README.md'), null);
+});
