@@ -44,7 +44,7 @@ import { fleetRows, hasResumeSkill, inboxItems, ledgerFor, markEnded, parseParke
 import { buildAway } from './away.mjs';
 import { run as shRun, settle as settleChildren } from './sh.mjs';
 import { baseRef, createGitView } from './git.mjs';
-import { sessionDiff } from './diff.mjs';
+import { rangeDiff, sessionDiff } from './diff.mjs';
 import { pidAlive } from './instance.mjs';
 import { readRun, recentRuns } from './recover.mjs';
 import { claudeHome as defaultClaudeHome, worktreeDirs } from './sessions.mjs';
@@ -403,6 +403,19 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
     if (!cwd) return { base: null, cwd: null, files: [] };
     const base = out.git?.base || await baseRef(cwd);
     return { base, cwd, files: await sessionDiff(cwd, base) };
+  }
+
+  /**
+   * GET /api/diff?range=<range> (spec 96.4, A4): a closed chunk's archive line opens the same Changes view, read
+   * purely from its own commits -- never a live worktree, which a closed chunk has none of. `range` is the plan
+   * board's own `closedRange` field (progress.mjs's RANGE shapes); `rangeDiff` (diff.mjs) answers null for the two
+   * shapes that name no commit at all (`plan only`, `(this commit)`), which this route turns into 404 so the Plan
+   * knows not to have offered it. Reads the primary checkout's root: the commits a closed chunk named are in this
+   * repo's history regardless of which worktree (if any) happens to be checked out right now.
+   */
+  async function rangeDiffView(range) {
+    const root = await primaryRoot(repo);
+    return rangeDiff(root, range);
   }
 
   /** The tugs aimed at (or taken by) one session, newest first: the board's for a terminal one, its own stream's for one this server runs. */
@@ -1363,6 +1376,11 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
         case 'POST /api/announce': { const b = await body(req); const r = await steering.announce(b.text); return send(res, r.status, r); }
         case 'GET /api/claims': { const who = url.searchParams.get('session') || ''; return send(res, 200, await kept(`claims:${who}`, async () => listClaims(repo, await claimsCtx(who)))); }
         case 'GET /api/plan': { const mark = url.searchParams.get('mark') || ''; return send(res, 200, await kept(`plan:${mark}`, () => readPlan(repo, { mark: mark.split(',').filter(Boolean) }))); }
+        // A closed chunk's archive range, read the same way the Plan's Changes view reads a live session's diff (96.4, A4).
+        case 'GET /api/diff': {
+          const r = await rangeDiffView(url.searchParams.get('range') || '');
+          return r ? send(res, 200, r) : send(res, 404, { error: 'no commit to diff for this range' });
+        }
         case 'POST /api/plan/reorder': { const b = await body(req); return send(res, 200, await landReorder(repo, b, { owner: (await local.localView(repo)).effective, gh: reorderGh })); }
         // The improvement dial (spec 59, A4; improve.mjs): read with its overrides; a change lands as a pending file, as a reorder does.
         case 'GET /api/improve': return send(res, 200, await improveView(repo));

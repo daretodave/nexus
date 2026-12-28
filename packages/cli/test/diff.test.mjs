@@ -310,3 +310,22 @@ test('rangeDiff: `plan only` and `(this commit)` name no commit at all -- null, 
   assert.equal(await rangeDiff(root, 'plan only'), null);
   assert.equal(await rangeDiff(root, '(this commit)'), null);
 });
+
+test('GET /api/diff serves a closed chunk\'s fixed range; a range with no commit (plan only) answers 404', async () => {
+  const { root, from, to } = rangeFixture();
+  const app = await startServer({ repo: root, provider: fakeProvider(), pollRuns: false, dist: path.join(os.tmpdir(), 'nexus-cli-no-dist') });
+  try {
+    const r = await req(app.port, app.token, `/api/diff?range=${encodeURIComponent(`${from}..${to}`)}`);
+    assert.equal(r.status, 200);
+    const byPath = Object.fromEntries(r.data.files.map((f) => [f.path, f]));
+    assert.equal(byPath['keep.txt'].status, 'modified');
+    assert.equal(byPath['new.txt'].status, 'added');
+    assert.equal(byPath['old.txt'].status, 'deleted');
+
+    const missing = await req(app.port, app.token, `/api/diff?range=${encodeURIComponent('plan only')}`);
+    assert.equal(missing.status, 404);
+    assert.equal(missing.data.error, 'no commit to diff for this range');
+  } finally {
+    await app.close();
+  }
+});
