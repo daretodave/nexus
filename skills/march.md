@@ -120,6 +120,22 @@ give it a new `since:`. `ask` filed (or re-pinged weekly) the
 one `Lock past max_age: <slug>` issue, a needs-user ask; an
 ask whose lock is gone is closed.
 
+Then the durable-question mirror (spec 98): a question the
+loop cannot settle on its own — a `[needs-user-call]` row, or
+a spec's own "## Open questions" bullet — gets one GitHub
+issue, and a reply the owner left on one is read back:
+
+```bash
+node scripts/plan/durable-issues.mjs --write   # mirrors every open row as an issue; closes one whose row settled
+node scripts/plan/durable-replies.mjs --write  # reads the owner's newest reply (OWNER only); applies it and closes
+```
+
+Each prints what it did, one line per issue, or `clean`. A
+bare letter reply lands that issue's own lettered choice;
+anything else lands word for word (A2); any other commenter
+changes nothing (A3). Either script's action: gate, one
+commit (`plan: durable questions — <summary>`), land.
+
 Then the queue depth, only with `promote_queue_depth` above 0
 in `plan/bearings.md` (0, the default, leaves aged promotion
 to `/expand` alone); posture strict skips it:
@@ -314,6 +330,8 @@ plan/CRITIQUE.md                     # critique queue + rate-limit metadata
 plan/CANDIDATES.md             # expand output + rate-limit metadata
 node scripts/plan/promote.mjs sweep  # Step 0: veto or release auto-promoted Held specs
 node scripts/plan/locks.mjs sweep    # Step 0: locks past max_age relax or ask once
+node scripts/plan/durable-issues.mjs  # Step 0: mirror open durable questions as issues
+node scripts/plan/durable-replies.mjs # Step 0: apply the owner's reply to one, close it
 node scripts/plan/promote.mjs due    # Step 0: the depth promotion (promote_queue_depth above 0)
 node scripts/plan/lanes.mjs march pre|queue  # project lanes (skills/march.lanes.md)
 node scripts/plan/motion.mjs react    # Step 0.5: an open motion stall under stall_action promote

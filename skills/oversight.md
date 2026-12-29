@@ -57,6 +57,10 @@ misconfiguration (§6).
 10. `node scripts/plan/locks.mjs list` and the open
    `loop:lock` issues — every lock with its age; one past its
    time with no fallback has its one `Lock past max_age` ask.
+11. `node scripts/plan/durable-issues.mjs` and `node
+   scripts/plan/durable-replies.mjs` — open durable-question
+   mirrors (spec 98) and any owner reply on one, waiting to
+   apply (dry: neither writes here).
 
 ## 4. The briefing (~20 lines)
 
@@ -92,7 +96,15 @@ stale critique, gate additions). Plain text, no questions yet.
    scripts/plan/promote.mjs sweep --write` now) · bias
    (`> Bias: <dim>` in AUDIT) · prune
    (delete named rows) · answer `[needs-user-call]` rows
-   inline.
+   inline, including one already answered by the owner's
+   GitHub reply on its mirror issue (`node
+   scripts/plan/durable-issues.mjs --write` then `node
+   scripts/plan/durable-replies.mjs --write` — same two
+   commands `/march` Step 0 runs every tick; a bare letter
+   lands that issue's own lettered choice, anything else lands
+   word for word (A2), a non-owner comment changes nothing
+   (A3); each lands the row, comments on the mirror and closes
+   it, with or without a question asked this session).
 5. `node scripts/verify.mjs` → single commit
    `oversight: <summary>` with the literal Q&A in the body →
    push.
@@ -123,5 +135,7 @@ plan/README.md + plan/<NN>-*.md      # promote (new spec), unhold, split, drop t
 plan/AUDIT.md                        # bias line + durable rows
 plan/CANDIDATES.md             # promotion source
 gh issue list --label triage:needs-user
+node scripts/plan/durable-issues.mjs --write   # mirror open durable questions as issues
+node scripts/plan/durable-replies.mjs --write  # apply the owner's reply to one, close it
 git commit -m "oversight: <summary>"   # then land per owner mode (next/land.md §6)
 ```
