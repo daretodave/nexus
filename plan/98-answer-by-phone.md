@@ -54,4 +54,47 @@ already where the loop files its issues.
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **98.1** Mirror every open durable question as one
+  GitHub issue · M · closes A1, A4 · needs —
+  - Finds `[needs-user-call]` rows and spec "Open questions"
+    bullets across `plan/*.md` — the shape
+    `packages/cli/server/repo.mjs`'s `durableQuestions()`
+    already parses for the GUI, reread here standalone (no
+    CLI server to call into from a tick).
+  - One row → one issue, idempotent across ticks: find or
+    create by a dedicated label, the pattern
+    `templates/scripts/loop-issue.mjs`'s `spec-open` already
+    uses for spec mirrors.
+  - A row no longer open (closed by `/oversight`, the GUI
+    answer path, or any other skill) whose mirror issue is
+    still open → close it with a comment, the way
+    `scripts/generators/mirror-orphan.mjs` already closes a
+    mirror whose source is gone.
+  - Issue body: the question, why it matters (the row's own
+    category or evidence line, when it has one), lettered
+    choices with the row's own suggested fix as the
+    recommended one, and what happens if nobody answers (it
+    stays open; the loop keeps whatever default it already
+    would).
+- [ ] **98.2** Read the owner's reply and apply it next tick ·
+  M · closes A2, A3 · needs 98.1
+  - Lists open mirror issues whose newest comment is not the
+    loop's own and comes from the repo's owner, by login and
+    author association — the same `gh api
+    repos/{owner}/{repo}/issues/<n>` read
+    `scripts/plan/support.mjs` already does to check who
+    commented.
+  - A letter maps to its issue's lettered choice; any other
+    words are kept verbatim as the answer. A comment from
+    anyone else changes nothing.
+  - `/march` and `/oversight` treat a found reply as that
+    row's answer, applied the way `/oversight` step 4 already
+    applies one, then the tick says what it did in one issue
+    comment and closes the issue.
+- [ ] **98.3** Refuse a reply that looks like a key · S ·
+  closes A5 · needs 98.2
+  - Before 98.2 reads a reply as an answer, a long,
+    high-entropy, space-free token in it is never applied.
+  - The tick's reply says to revoke it and use the vault
+    (`scripts/secrets-vault.mjs`), and never quotes the value
+    back.
