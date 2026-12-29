@@ -36,8 +36,6 @@ It is written for an incident, not for "I do not like that one".
 
 ## Acceptance
 
-- **A3** A chunk whose lines a later one changed is refused,
-  naming that chunk.
 - **A5** A range that holds a migration is refused with a
   pointer to the playbook.
 
@@ -47,14 +45,12 @@ It is written for an incident, not for "I do not like that one".
   request even in owner mode.
 
 ## Chunks
-Measure: 2 open · 3 closed · next A6
+Measure: 1 open · 4 closed · next A6
 
-- [ ] **97.2** A later chunk that touched the same lines
-  refuses the undo, naming it · S · closes A3 · needs —
 - [ ] **97.3** A range holding a migration refuses the undo,
   pointing to the recovery playbook · S · closes A5 · needs —
 - [ ] **97.4** An Undo button on a closed chunk's archive-range
   view (the Changes screen, 96.4) previews the revert — and
   runs the same conflict and migration guards — before
-  anything is written · M · partial A3, A5 · needs
-  97.2, 97.3
+  anything is written · M · partial A5 · needs
+  97.3
