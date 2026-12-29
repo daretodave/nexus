@@ -1,7 +1,9 @@
-// The durable-question reply reader (spec 98.2, A2 + A3): scripts/plan/durable-replies.mjs reads the newest comment
-// on each open loop:durable-question mirror, applies the owner's letter-or-words reply to the plan row it mirrors,
-// comments what it did and closes the issue — or does nothing when the newest comment is the loop's own, or isn't
-// the owner's. `gh` is never called for real: list/comments/close are injected.
+// The durable-question reply reader (spec 98, A2 + A3 + A5): scripts/plan/durable-replies.mjs reads the newest
+// comment on each open loop:durable-question mirror, applies the owner's letter-or-words reply to the plan row it
+// mirrors, comments what it did and closes the issue — or does nothing when the newest comment is the loop's own,
+// or isn't the owner's — or, when the reply looks like a secret (A5), refuses it: never applies it, never touches
+// the plan file, and posts one fixed, non-quoting comment pointing at scripts/secrets-vault.mjs instead. `gh` is
+// never called for real: list/comments/close/comment are injected.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,7 +16,9 @@ import {
   evaluate,
   isLoopComment,
   isOwnerComment,
+  looksLikeKey,
   main,
+  REFUSAL_COMMENT,
   settleFileText,
   settleLine,
   USAGE,
@@ -46,10 +50,53 @@ describe('durable-replies: isLoopComment / isOwnerComment', () => {
     assert.equal(isLoopComment(owner('B')), false);
   });
 
+  it('A5: a body opening "Refused:" is also the loop\'s own, so a refusal is never re-read as a fresh reply', () => {
+    assert.equal(isLoopComment(owner(REFUSAL_COMMENT)), true);
+    assert.equal(isLoopComment(owner('Refused: this reply looks like it contains a secret...')), true);
+  });
+
   it('only OWNER association passes isOwnerComment', () => {
     assert.equal(isOwnerComment(owner('B')), true);
     assert.equal(isOwnerComment(collaborator('B')), false);
     assert.equal(isOwnerComment({ login: 'x', association: 'MEMBER', body: 'B' }), false);
+  });
+});
+
+describe('durable-replies: looksLikeKey — A5, a reply shaped like a real secret', () => {
+  it('flags a realistic fake API-key shape (mixed case, digits, hyphens)', () => {
+    assert.equal(looksLikeKey('sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'), true);
+  });
+
+  it('flags a bare 40-char hex-looking token even though it only spans two character classes', () => {
+    assert.equal(looksLikeKey('a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0'), true);
+  });
+
+  it('flags a key-shaped token sitting inside an ordinary sentence, not just a bare reply', () => {
+    assert.equal(looksLikeKey('Oops, use this one instead: sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789 thanks'), true);
+  });
+
+  it('does not flag a bare letter reply', () => {
+    assert.equal(looksLikeKey('B'), false);
+    assert.equal(looksLikeKey('A.'), false);
+  });
+
+  it('does not flag an ordinary sentence', () => {
+    assert.equal(looksLikeKey("Actually, let's call it something else entirely, please."), false);
+  });
+
+  it('does not flag a plain long word with no digits', () => {
+    assert.equal(looksLikeKey('pneumonoultramicroscopicsilicovolcanoconiosis'), false);
+  });
+
+  it('avoided false positive: a long ordinary URL with a query string is not flagged', () => {
+    // A URL this long spans 3 classes (lowercase, digit, symbol) same as a real secret would, but it is
+    // deliberately exempted (the "://" guard) so a long link is never mistaken for a credential.
+    assert.equal(looksLikeKey('https://example.com/path/to/a/page?id=42&key=val&other=abc123def456'), false);
+  });
+
+  it('avoided false positive: a long hyphenated sentence with no spaces around punctuation is not flagged', () => {
+    // This spans 3 classes too (upper, lower, symbol) but carries no digit, which real secrets reliably do.
+    assert.equal(looksLikeKey('This-is-one-long-sentence-with-no-spaces-at-all-in-it.'), false);
   });
 });
 
@@ -184,6 +231,27 @@ describe('durable-replies: evaluate — one issue\'s newest comment, against the
     const r = evaluate(issue, [collaborator('ignore me'), owner('B')], questions);
     assert.equal(r.letter, 'B');
   });
+
+  it('A5: a key-shaped owner reply is refused, not applied — never the skip shape, never the apply shape', () => {
+    const fakeKey = 'sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789';
+    const r = evaluate(issue, [owner(fakeKey)], questions);
+    assert.equal(r.skip, undefined);
+    assert.equal(r.refuse, true);
+    assert.equal(r.number, 7);
+    // No field main() could mistake for something to write or apply.
+    assert.equal(r.file, undefined);
+    assert.equal(r.line, undefined);
+    assert.equal(r.letter, undefined);
+    assert.equal(r.answer, undefined);
+    assert.match(r.comment, /^Refused:/);
+    assert.ok(!r.comment.includes(fakeKey), 'the refusal comment must never quote the key back');
+  });
+
+  it('A5: a key-shaped reply never touches the plan row, even though evaluate() never writes files anyway', () => {
+    const fakeKey = 'sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789';
+    evaluate(issue, [owner(fakeKey)], questions);
+    assert.equal(questions[0].text, 'q\n- suggested fix: do X');
+  });
 });
 
 describe('durable-replies: main() — gh only through injected seams', () => {
@@ -313,5 +381,53 @@ describe('durable-replies: main() — gh only through injected seams', () => {
 
   it('exports a usage string', () => {
     assert.match(USAGE, /durable-replies\.mjs/);
+  });
+
+  it('A5 end to end, --write: a key-shaped reply posts the refusal comment, never closes, never writes the plan file, never quotes the key', () => {
+    const dir = tmp();
+    const fakeKey = 'sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789';
+    try {
+      writeFile(dir, 'plan/AUDIT.md', '## Open questions\n- [needs-user-call] pick a name\n');
+      const q = { file: 'plan/AUDIT.md', line: 2, text: 'pick a name' };
+      const issue = { number: 3, title: titleFor(q), state: 'OPEN', comments: [owner(fakeKey)] };
+      const logs = [];
+      const commentCalls = [];
+      const code = main(['--root', dir, '--write'], {
+        log: (l) => logs.push(l),
+        list: () => [issue],
+        close: () => { throw new Error('a refused reply must never close the issue'); },
+        comment: (number, text) => { commentCalls.push({ number, text }); },
+      });
+      assert.equal(code, 0);
+      assert.equal(commentCalls.length, 1);
+      assert.equal(commentCalls[0].number, 3);
+      assert.match(commentCalls[0].text, /^Refused:/);
+      assert.ok(commentCalls[0].text.includes('scripts/secrets-vault.mjs'));
+      assert.ok(!commentCalls[0].text.includes(fakeKey), 'the posted comment must never quote the key back');
+      assert.ok(!logs.join('\n').includes(fakeKey), 'the logged line must never quote the key back either');
+      assert.equal(fs.readFileSync(path.join(dir, 'plan/AUDIT.md'), 'utf8'), '## Open questions\n- [needs-user-call] pick a name\n');
+      assert.ok(logs.some((l) => l.startsWith('refused #3:')), logs.join('\n'));
+    } finally { rmrf(dir); }
+  });
+
+  it('A5 dry run: a key-shaped reply logs what it would refuse and writes/posts nothing', () => {
+    const dir = tmp();
+    const fakeKey = 'sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789';
+    try {
+      writeFile(dir, 'plan/AUDIT.md', '## Open questions\n- [needs-user-call] pick a name\n');
+      const q = { file: 'plan/AUDIT.md', line: 2, text: 'pick a name' };
+      const issue = { number: 3, title: titleFor(q), state: 'OPEN', comments: [owner(fakeKey)] };
+      const logs = [];
+      const code = main(['--root', dir], {
+        log: (l) => logs.push(l),
+        list: () => [issue],
+        close: () => { throw new Error('dry run must never close'); },
+        comment: () => { throw new Error('dry run must never post a comment'); },
+      });
+      assert.equal(code, 0);
+      assert.ok(logs.some((l) => l.startsWith('would refuse #3:')), logs.join('\n'));
+      assert.ok(!logs.join('\n').includes(fakeKey));
+      assert.equal(fs.readFileSync(path.join(dir, 'plan/AUDIT.md'), 'utf8'), '## Open questions\n- [needs-user-call] pick a name\n');
+    } finally { rmrf(dir); }
   });
 });
