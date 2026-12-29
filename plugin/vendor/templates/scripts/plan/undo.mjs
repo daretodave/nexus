@@ -9,8 +9,8 @@
 // two ways, both conservative (refuse by name rather than guess): no commit after the chunk's own range touches any
 // path that range touched, and the chunk's spec file (and, when it moved, plan/README.md's roadmap row and any
 // other spec whose `needs` named it) read today exactly as closing it would leave them — not one byte of drift from
-// anything else since. A conflict a later chunk's own change would need naming precisely, or a migration in the
-// range, are deliberately not this script's job (97.2, 97.3): it only refuses, plainly, when either shape shows up.
+// anything else since. A conflict names the later chunk precisely (97.2), and a migration anywhere in the range
+// refuses outright, pointing to the recovery playbook, rather than attempt to reverse one (97.3).
 //
 //   node scripts/plan/undo.mjs <chunk id> <reason...> [--no-commit]
 //
@@ -54,6 +54,18 @@ export function parseRange(field) {
 export function laterTouches(laterCommits, paths) {
   const set = new Set(paths);
   return laterCommits.filter((c) => c.files.some((f) => set.has(f)));
+}
+
+/** Whether `file` sits under a directory segment named "migrations" (any case, any depth): the convention every
+ * data-layer pattern in this kit uses (`customization/data-layer.md`) — `supabase/migrations/`, `prisma/migrations/`,
+ * a bare `migrations/`. 97.1's shape never reverses one; this only detects it so main() can refuse by name (97.3). */
+export function isMigrationPath(file) {
+  return /(^|\/)migrations\//i.test(file);
+}
+
+/** `paths` filtered to the ones `isMigrationPath` flags, in order — named in the refusal rather than just counted. */
+export function migrationPaths(paths) {
+  return paths.filter(isMigrationPath);
 }
 
 /** Every ARCHIVE.md line across every chunk id (not just one, unlike `archiveLines`) — the same shape, unscoped,
@@ -265,6 +277,13 @@ export function main(argv, { cwd = process.cwd() } = {}) {
 
   // Guard 1: nothing after the chunk's own range touches what it touched.
   const paths = git(['diff', '--name-only', `${range.first}^..${range.last}`], root).split('\n').filter(Boolean);
+
+  // Guard 0: a migration anywhere in the range is never reversed by this script — refuse by name, pointing to the
+  // recovery playbook, rather than attempt it (97.3; the Design's own words: "Does not reverse a database
+  // migration or a deploy; it says when a range holds one").
+  const migrations = migrationPaths(paths);
+  if (migrations.length) return refuse(`${id}'s range holds a migration (${migrations.join(', ')}) — this script never reverses one; see playbooks/recovery.md to roll it back by hand`);
+
   const laterShas = git(['log', '--format=%H', `${range.last}..HEAD`], root).split('\n').filter(Boolean);
   const laterCommits = laterShas.map((sha) => ({
     sha,
