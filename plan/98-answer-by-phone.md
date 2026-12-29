@@ -37,9 +37,6 @@ already where the loop files its issues.
 
 ## Acceptance
 
-- **A2** The owner's "B" is applied at the next tick, with the
-  exchange kept in the commit body.
-- **A3** The same comment from anyone else changes nothing.
 - **A5** A comment that looks like a key is not applied; the
   reply says to revoke it and use the vault.
 
@@ -47,30 +44,16 @@ already where the loop files its issues.
 
 - Whether an adopter's public repo should be able to keep these
   private, and where they would go.
-- Whether `scripts/plan/durable-issues.mjs` gets its own
-  `skills/march.md` step, or is wired in together with 98.2's
-  reply-reading step — left for 98.2's builder to decide.
+- Settled: wired in together, as one Step 0 paragraph in
+  `skills/march.md` (98.2) running both
+  `durable-issues.mjs --write` and `durable-replies.mjs
+  --write` in sequence.
 
 ## Chunks
-Measure: 3 open · 2 closed · next A6
+Measure: 1 open · 4 closed · next A6
 
-- [ ] **98.2** Read the owner's reply and apply it next tick ·
-  M · closes A2, A3 · needs —
-  - Lists open mirror issues whose newest comment is not the
-    loop's own and comes from the repo's owner, by login and
-    author association — the same `gh api
-    repos/{owner}/{repo}/issues/<n>` read
-    `scripts/plan/support.mjs` already does to check who
-    commented.
-  - A letter maps to its issue's lettered choice; any other
-    words are kept verbatim as the answer. A comment from
-    anyone else changes nothing.
-  - `/march` and `/oversight` treat a found reply as that
-    row's answer, applied the way `/oversight` step 4 already
-    applies one, then the tick says what it did in one issue
-    comment and closes the issue.
 - [ ] **98.3** Refuse a reply that looks like a key · S ·
-  closes A5 · needs 98.2
+  closes A5 · needs —
   - Before 98.2 reads a reply as an answer, a long,
     high-entropy, space-free token in it is never applied.
   - The tick's reply says to revoke it and use the vault
