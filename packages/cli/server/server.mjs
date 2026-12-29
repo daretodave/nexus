@@ -45,6 +45,7 @@ import { buildAway } from './away.mjs';
 import { run as shRun, settle as settleChildren } from './sh.mjs';
 import { baseRef, createGitView } from './git.mjs';
 import { rangeDiff, sessionDiff } from './diff.mjs';
+import { CHUNK_ID_RE, previewUndo } from './undo.mjs';
 import { pidAlive } from './instance.mjs';
 import { readRun, recentRuns } from './recover.mjs';
 import { claudeHome as defaultClaudeHome, worktreeDirs } from './sessions.mjs';
@@ -416,6 +417,17 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
   async function rangeDiffView(range) {
     const root = await primaryRoot(repo);
     return rangeDiff(root, range);
+  }
+
+  /**
+   * GET /api/plan/undo/preview?id=<chunk id> (spec 97.4): the Changes view's "Preview undo" button on a closed
+   * chunk's archive-range view -- the same conflict and migration guards `/undo` itself runs (97.2, 97.3), read
+   * purely from history, before anything is written. Reads the primary checkout's root, same reasoning as
+   * rangeDiffView: a closed chunk's commits are in this repo's history regardless of which worktree is live.
+   */
+  async function undoPreviewView(id) {
+    const root = await primaryRoot(repo);
+    return previewUndo(root, id);
   }
 
   /** The tugs aimed at (or taken by) one session, newest first: the board's for a terminal one, its own stream's for one this server runs. */
@@ -1380,6 +1392,13 @@ export async function startServer({ repo, port = 0, token = crypto.randomBytes(2
         case 'GET /api/diff': {
           const r = await rangeDiffView(url.searchParams.get('range') || '');
           return r ? send(res, 200, r) : send(res, 404, { error: 'no commit to diff for this range' });
+        }
+        // The Changes view's "Preview undo" (spec 97.4): a guard-only dry run of /undo <id>, never a write.
+        case 'GET /api/plan/undo/preview': {
+          const id = url.searchParams.get('id') || '';
+          if (!CHUNK_ID_RE.test(id)) return send(res, 400, { error: 'bad chunk id' });
+          const r = await undoPreviewView(id);
+          return r.available === false ? send(res, 404, { error: 'no undo script available in this repo' }) : send(res, 200, r);
         }
         case 'POST /api/plan/reorder': { const b = await body(req); return send(res, 200, await landReorder(repo, b, { owner: (await local.localView(repo)).effective, gh: reorderGh })); }
         // The improvement dial (spec 59, A4; improve.mjs): read with its overrides; a change lands as a pending file, as a reorder does.
