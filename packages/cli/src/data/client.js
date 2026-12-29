@@ -86,6 +86,9 @@ export const server = {
   serverInfo: () => api('/api/server'),
   /** GET /api/tool: an open tool row's fuller call ({ input, clipped, output }); the transcript carries a preview. */
   toolDetail: (session, id) => api(`/api/tool?id=${encodeURIComponent(id)}${session ? `&session=${encodeURIComponent(session)}` : ''}`),
+  /** GET /api/plan/undo/preview?id=: a closed chunk's "Preview undo" (spec 97.4) -- { ok: true, range, files, commits } once the
+   * migration and conflict guards clear, or { ok: false, reason } when either refuses it. One-off, on a button click, never polled. */
+  undoPreview: (id) => api(`/api/plan/undo/preview?id=${encodeURIComponent(id)}`),
   answerAsk: (id, answers) => api(`/api/ask/${encodeURIComponent(id)}`, { answers }),
   answerPermission: (id, allow, always = false) => api(`/api/permission/${encodeURIComponent(id)}`, { allow, always }),
   oversight: () => api('/api/oversight'),

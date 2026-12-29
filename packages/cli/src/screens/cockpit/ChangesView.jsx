@@ -7,6 +7,10 @@
 // comment affordance (spec 96.3, A3); a closed chunk has no session to send a comment to, so it never does (A4's
 // own HOW is explicit: read-only, full stop). Shape mirrors FeedModal's own overlay (ui/change-feed.jsx): a
 // portal, role="dialog", a focus trap, Esc and an outside click close it.
+//
+// A closed chunk's range also offers "Preview undo" (spec 97.4): on click, not on open, it asks the server the
+// same migration and conflict guards `/undo` itself runs (server/undo.mjs previewUndo) and shows the verdict
+// inline -- never a write, never the revert itself, which stays out of scope for this view entirely.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DiffView } from '../../ui/code.jsx';
@@ -28,7 +32,7 @@ function FoldedGroup({ files, diffProps }) {
   );
 }
 
-export default function ChangesView({ sessionId, range, tugs, onClose }) {
+export default function ChangesView({ sessionId, range, chunkId, tugs, onClose }) {
   const ref = useRef(null);
   const live = !!sessionId;
   const liveRes = useSessionDiff(live ? sessionId : null);
@@ -38,6 +42,18 @@ export default function ChangesView({ sessionId, range, tugs, onClose }) {
   // the Tug oversight feature already uses; its delivery state (sent/seen/applied) is found again in `tugs`.
   // A closed chunk (no sessionId) never collects any: diffProps below hands DiffView no onComment at all for it.
   const [sent, setSent] = useState([]);
+  // The Undo preview (spec 97.4): never fires on open -- only on the button click. `{ status: 'loading'|'ok'|'refused'|'error', ... }`.
+  const [undo, setUndo] = useState(null);
+
+  async function previewUndo() {
+    setUndo({ status: 'loading' });
+    try {
+      const r = await server.undoPreview(chunkId);
+      setUndo(r.ok ? { status: 'ok', data: r } : { status: 'refused', data: r });
+    } catch (e) {
+      setUndo({ status: 'error', error: e.message });
+    }
+  }
 
   function handleComment(file, line, quoted, text) {
     const composed = commentLine(file, line, quoted, text);
@@ -106,6 +122,19 @@ export default function ChangesView({ sessionId, range, tugs, onClose }) {
           <div>
             <h2 id="chg-title" className="chg-title">Changes</h2>
             <p className="chg-sub">{sub}</p>
+            {!live && chunkId ? (
+              <div className="chg-undo">
+                <button type="button" className="btn btn-s btn-ghost" onClick={previewUndo} disabled={undo?.status === 'loading'} aria-busy={undo?.status === 'loading' || undefined}>
+                  <Icon name="undo" size={14} />Preview undo
+                </button>
+                {undo?.status === 'loading' ? <p className="chg-undo-status">Checking…</p> : null}
+                {undo?.status === 'ok' ? (
+                  <p className="chg-undo-status">Safe to undo — would revert {undo.data.commits} {undo.data.commits === 1 ? 'commit' : 'commits'} across {undo.data.files.length} {undo.data.files.length === 1 ? 'file' : 'files'}.</p>
+                ) : null}
+                {undo?.status === 'refused' ? <p className="chg-undo-warn">{undo.data.reason}</p> : null}
+                {undo?.status === 'error' ? <p className="chg-undo-warn">Could not check: {undo.error}</p> : null}
+              </div>
+            ) : null}
           </div>
           <button type="button" className="btn btn-s btn-icon chg-close" onClick={onClose} aria-label="Close Changes"><Icon name="x" size={14} /></button>
         </div>

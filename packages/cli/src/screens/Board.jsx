@@ -486,7 +486,7 @@ export default function Board() {
       </div>
       <span role="status" aria-live="polite" style={SR_ONLY}>{gripSays(grab)}</span>
       <ToastHost toasts={toasts.map((t) => ({ ...t, onDismiss: () => setToasts((l) => l.filter((x) => x.id !== t.id)) }))} />
-      {changes ? <ChangesView range={changes.range} onClose={() => setChanges(null)} /> : null}
+      {changes ? <ChangesView range={changes.range} chunkId={changes.id} onClose={() => setChanges(null)} /> : null}
     </ViewFrame>
   );
 }

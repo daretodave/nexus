@@ -27,3 +27,8 @@
 .chg-folded[open] > summary::before { transform: rotate(90deg); }
 .chg-folded[open] > summary { margin-bottom: 10px; }
 .chg-empty { margin: 18px 0; font-size: 13px; line-height: 18px; color: var(--text-2); }
+
+/* "Preview undo" (spec 97.4): a closed chunk's guard-only dry run, shown beside the title -- never auto-fired. */
+.chg-undo { margin-top: 10px; }
+.chg-undo-status { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--text-2); }
+.chg-undo-warn { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--st-blocked); }
