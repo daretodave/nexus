@@ -391,3 +391,4 @@ still pending at the move and live on as specs.
 - 2026-12-28 · 96 · spec complete: a Changes view in the cockpit shows a session's real changes, committed or not, with the transcript's own syntax colours (96.1), masks a vault value found in one (96.2), carries a line comment back to the session with its tug state (96.3), and now opens the same view read-only from a closed chunk's own archive line (96.4) — the Design's open question (how large a diff may be before the view opens on a summary instead) was never built or given an A-ID, left for `/expand` as an AUDIT row rather than built speculatively here · deleted in (this commit)
 - 2026-12-28 · 97.1 · /undo <NN.k> <reason> reverts a chunk's range, gated · 3a8928ad..fcae13d7
 - 2026-12-29 · 97.2 · Undo's conflict refusal names the later chunk, not its sha · 5cfe1535..100de70a
+- 2026-12-29 · 97.3 · A range holding a migration refuses the undo, by name · a77aa3a8..f3e97d3c
