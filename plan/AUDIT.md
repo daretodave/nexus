@@ -207,6 +207,32 @@
   files inside an otherwise normal-sized change.
 - source: spec 96 close (96.4)
 
+### [ ] [LOW, 1.5] plan/97-undo-a-chunk.md (deleted) — whether undoing a contributor's chunk should open a pull request even in owner mode was never answered
+- category: coverage
+- impact: 3, ease: 5
+- evidence: spec 97 shipped `/undo <NN.k> <reason>` reverting a
+  chunk's archived range as one new commit (97.1), a later
+  chunk's refusal by name when it touched the same lines
+  (97.2), a migration range's refusal pointing to the recovery
+  playbook (97.3), and the Changes screen's read-only preview
+  of those same guards before anything is written (97.4) —
+  every Design bullet its Acceptance named (A1-A5). Its Open
+  questions section asked a second thing none of 97.1-97.4 ever
+  answered: "whether undoing a contributor's chunk should open
+  a pull request even in owner mode." `skills/undo.md`'s own
+  Step 5 (Owner) pushes straight to `main` regardless of whose
+  chunk is undone; no A-ID or chunk was ever written to change
+  that before the spec closed complete on 2026-12-29.
+- next: a candidate (or a direct `/plot`) for owner mode's
+  `/undo` to open a pull request instead of pushing straight to
+  `main` when the chunk being undone was built by a
+  contributor, so a second pair of eyes reads the revert of
+  someone else's landed work. Not urgent — owner mode's whole
+  premise is pushing with nobody reading first, so this only
+  sharpens an existing, accepted tradeoff for the one case of
+  undoing another builder's chunk.
+- source: spec 97 close (97.4)
+
 ### [user-issue #220] [HIGH] "packages/cli test suite: 39 pre-existing failures from safe.bareRepository=explicit" open past the 12h SLA
 - category: external-issue
 - impact: 8
