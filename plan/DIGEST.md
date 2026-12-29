@@ -1,82 +1,90 @@
-# Digest — 2026-12-28
+# Digest — 2026-12-29
 
 > Written nightly by `/digest` (see `skills/digest.md`).
 > Overwritten whole each pass; history lives in git.
 
 ## Headline
 
-A 2.3-day quiet stretch — eight straight scheduled ticks
-no-op'd on the weekly quota cap (`seven_day` utilization 0.92
-≥ 0.8) after the last digest's three-spec push used up the
-window — ended cleanly at 08:00 UTC today when the cached
-reading's own window reset and the gate's stale-fail-open path
-(`cc63b38`) let the next tick through; that tick then ran a
-veto sweep (releasing specs 113-116 for real), a critique pass,
-and an ~1h53m, 8-run chain that closed spec 95 and built spec
-96 through its third of four chunks.
+A full day on the chain: spec 96 finished its last chunk,
+spec 97 (`/undo <NN.k> <reason>`) went from chunked to spec
+complete across four built-and-landed chunks, and spec 98
+(answer the loop from your phone) got chunked with a tick
+still running now — `seven_day` quota utilization climbed from
+0.01 to 0.71 of the 0.80 cap on the strength of it, with one
+~10h daytime gap where GitHub's own cron just didn't fire
+(march and heartbeat both missed slots, recovered on their
+own, nothing stalled).
 
 ## While you were out
 
-`seven_day utilization: 0.01 (allowed, resets
-2027-01-04T08:00:00Z)` — a fresh weekly window, barely touched
-yet; last digest's 0.59 climbed to 0.92 before resetting.
+`seven_day utilization: 0.71 (allowed, resets
+2027-01-04T08:00:00Z)` — up from last digest's 0.01; still
+under the 0.80 `NEXUS_QUOTA_MAX` ceiling.
 
-Window: since the last digest commit (2026-12-25 17:21 UTC) —
-about 3 days 3.5 hours.
+Window: since the last digest commit (2026-12-28 21:06 UTC) —
+about 21h.
 
 | Window (UTC) | Verb | Outcome |
 |---|---|---|
-| 12-25 17:21 → 18:42 (~1h20m) | — | Gap, no tick. |
-| 12-25 18:42 | march | No-op: ceiling (the 24h cloud commit budget was still spent from the prior chain). |
-| 12-25 18:42 → 12-26 01:09 (~6h25m) | — | Gap, no tick. |
-| 12-26 01:09, 09:53, 17:39, 21:46; 12-27 05:40, 13:11, 19:43; 12-28 01:02 (8 scheduled ticks, ~6-8h apart) | march | No-op each: quota (`seven_day` utilization 0.92 ≥ `NEXUS_QUOTA_MAX` 0.8) — the whole ~2.3-day gap below. |
-| 12-28 01:02 → 11:24 (~10h20m) | — | Gap, no tick (quota window still open). |
-| 12-28 11:24 | march | Quota gate's cached reading finally past its reset (08:00 UTC), fails open per `cc63b38`: veto sweep (vetoed 0, released 4), critique pass 62 (1 finding: 0 high, 1 med, 0 low), then dispatched the chain below. |
-| 12-28 11:34 → 13:27 (~1h53m, 8 chained runs) | march chain | Spec 95 complete (95.3-95.4); refill (issue-age, cli-deps); spec 96 chunked and built through 96.3 of 4; critique pass 63 (2 findings: 1 high, 0 med, 1 low) — see `Shipped`. |
-| 12-28 13:27 → now (~7h30m) | — | Gap, no tick (this digest tick running now); within normal schedule variance — heartbeat last green at 06:26. |
+| 12-28 21:06 → 22:24 (~1h18m) | — | Gap, no tick. |
+| 12-28 22:24 → 22:48 | march | 96.4 built, closed, settled — spec 96 complete. |
+| 12-28 22:48 → 22:52 | march chain | Spec 97 chunked (4 chunks). |
+| 12-28 22:52 → 23:25 | march chain | 97.1 built (`undo.mjs`, skill, gate wiring), closed, settled. |
+| 12-28 23:25 → 12-29 07:01 (~7h36m) | — | Gap, no tick (overnight). |
+| 12-29 07:01 → 07:12 | march | 97.2 built (conflict refusal names the later chunk), closed, settled. |
+| 12-29 07:12 → 17:14 (~10h2m) | — | Gap — three scheduled slots (cron `17 */3 * * *`, also one heartbeat slot) never fired; GitHub-side cron drop/delay, not a quota or ceiling block (utilization was near-zero the whole stretch). Recovered on its own. |
+| 12-29 17:14 → 17:29 | march | 97.3 built (migration-holding range refuses by name), closed, settled. |
+| 12-29 17:29 → 17:53 | march chain | 97.4 built (Changes screen undo preview), closed, settled. |
+| 12-29 17:53 → 18:03 | march chain | Spec 97 settled — spec complete. |
+| 12-29 18:03 → 18:11 | march chain | Spec 98 chunked (3 chunks). |
+| 12-29 18:11 → now | march chain | In progress — started just before this digest tick; not yet landed. |
+
+Heartbeat: 5/5 recent runs green; last at 07:02 UTC, the next
+(due ~12:15 by its own 6h cron) fell in the same GitHub-side
+gap as march's missed slots and hasn't fired since — no
+flatline alarm, since march itself kept shipping either side
+of the gap.
 
 ## Shipped
 
-- **95** spec complete (95.3-95.4): the Failed/stalled section
-  on While You Were Away (closes A2), `CauseBanner` moved into
-  `cloud-settings/parts.jsx`, an Away rail entry with
-  `awayDue` last-seen tracking, and auto-opening Away after
-  eight hours away (once per load).
-- **96** in progress (96.1-96.3 of 4): `diff.mjs` (changed
-  files, before/after text, fold classification), `GET
-  /api/sessions/:id/diff`, and the Changes view in the
-  cockpit (96.1) — plus two incidental fixes caught in the
-  same chunk (a renamed file's before-content was looked up at
-  the old path; a committed symlink's target content was read
-  as the file's after); a vault value in a changed file's diff
-  is now masked (96.2, closes A5); and a diff-line comment now
-  composes its owner line, finds its tug, wires `server.steer`
-  for an owner line to one session, and `DiffView` grows the
-  per-line comment affordance (96.3). 96.4 (a closed chunk's
-  archive line opens its range in the same view) is the only
-  chunk left — see `Today's intent`.
-- Process: veto sweep (vetoed 0, released 4 — specs 113-116's
-  veto window closed and they promoted for real), refill
-  (issue-age, cli-deps generators), critique pass 62 (1
-  finding: 0 high, 1 med, 0 low), pass 63 (2 findings: 1 high,
-  0 med, 1 low).
+- **96** spec complete (96.4): a closed chunk's archive line
+  now opens its range read-only from the Plan's Changes view —
+  the same diff screen a live session uses, reused rather than
+  rebuilt.
+- **97** spec complete (97.1-97.4): `/undo <NN.k> <reason>`
+  reverts a chunk's archived range as one new commit, gated and
+  landed per owner mode (97.1); a later chunk that touched the
+  same lines refuses it by name instead of just a sha (97.2); a
+  range holding a migration refuses it, pointing at the recovery
+  playbook (97.3); and the Changes screen's closed-chunk view
+  now previews the same guards before anything is written
+  (97.4). Open question left for `/expand`: whether undoing a
+  contributor's chunk should open a pull request even in owner
+  mode.
+- **98** chunked (3 chunks, not yet built): mirror every open
+  durable question as a GitHub issue (98.1), read the owner's
+  reply and apply it next tick (98.2), refuse a reply that
+  looks like a key (98.3).
+- Process: no critique or audit pass this window (pass counts
+  unchanged); two refill generator rows landed in AUDIT
+  (issue-age SLA rows for #220/#221).
 
 ## Queues now
 
-- **Build plan:** 20 specs, 3 chunks left, 1 held (73.1,
+- **Build plan:** 18 specs, 5 chunks left, 1 held (73.1,
   local-session-only `/doctor prompt-audit`, since 2026-12-23,
-  max_age 14d). Next ready chunk: **96.4**.
-- **AUDIT:** 13 pending (up from 12 — one new HIGH row pulled
-  in from critique pass 63), pass 160, refreshed this tick (was
-  stale: last pass 2026-12-23, ~5 days — see below). Top
-  finding: `[HIGH, 7.2]` `templates/claude/settings.json` /
+  max_age 14d). Next ready chunk: **98.1**.
+- **AUDIT:** 15 pending (up from 13 — two new issue-age SLA
+  rows for #220/#221), pass 160, last pass 2026-12-28 — not
+  stale (<48h), not refreshed this tick. Top finding unchanged:
+  `[HIGH, 7.2]` `templates/claude/settings.json` /
   `.claude/settings.json`'s `Read(.env.*)` deny glob also
-  blocks reading `.env.example`, contradicting `guard.mjs`'s
-  own carve-out.
-- **CRITIQUE:** 25 pending, last pass 21h ago (pass 63).
-- **CANDIDATES:** 13 pending (3 >21d), oldest 54d (proposed
+  blocks reading `.env.example`.
+- **CRITIQUE:** 25 pending, last pass 42h ago (pass 63) —
+  unchanged since last digest.
+- **CANDIDATES:** 13 pending (3 >21d), oldest 55d (proposed
   2026-11-05). No cut this window (`promote.mjs cuts --since
-  2026-12-25` → none).
+  2026-12-28` → none).
 - **Support (fix-all):** 0 open user issues · first response
   none (0 opened in 7d) · close none in 7d.
 - **Improve:** `bold` · overrides: Support fix-all, Promote
@@ -85,74 +93,57 @@ about 3 days 3.5 hours.
 
 ## Unreleased CLI fixes
 
-46 since `cli-v0.7.0`: `931e4d3a` feat: wire a diff-line
-comment to the session and its tug state, `76f9d86c` feat:
-DiffView grows an optional per-line comment affordance,
-`b69cca3f` feat: add server.steer for an owner line to one
-session, `f655db68` feat: compose a line comment's owner line
-and find its tug, `d6ef7797` feat: a vault value in a changed
-file's diff is masked (96.2, A5), `4e25b5d9`/`d4dc7305` fix:
-renamed-file and symlink before/after lookup bugs, `a5c416c5`
-feat: Changes view in the cockpit (96.1), `967b22c9` feat: wire
-GET /api/sessions/:id/diff (96.1), `e53dbc40` feat: diff.mjs —
-changed files, before/after text, fold classification (96.1),
-`46d6b561` feat: auto-open Away after eight hours (95.4),
-`fb56ba63` feat: awayDue last-seen tracking (95.4), `2a30c57f`
-feat: add Away rail entry (95.4), `d788b88e` feat: Failed/
-stalled section on While you were away (95.3, closes A2),
-`f004ef13` feat: move CauseBanner into cloud-settings/parts.jsx
-(95.3), plus 31 more since spec 93 and earlier (unchanged
-since the last digest).
+52 since `cli-v0.7.0`: `1ea0e031`/`b2cb6028` feat: undo preview
+on the Changes screen's closed-chunk view (97.4), `75b54346`
+feat: open a closed chunk's archive range in the Plan's Changes
+view (96.4), `57d51e16` feat: serve a closed chunk's fixed
+range at `GET /api/diff`, `4a823ea4` feat: thread a closed
+chunk's archive range into the plan board's model, `7c7bfcbb`
+feat: diff a closed chunk's archive range from git history
+alone, `931e4d3a` feat: wire a diff-line comment to the session
+and its tug state, `76f9d86c` feat: DiffView grows an optional
+per-line comment affordance, `b69cca3f` feat: add
+`server.steer` for an owner line to one session, `f655db68`
+feat: compose a line comment's owner line and find its tug,
+`d6ef7797` feat: a vault value in a changed file's diff is
+masked (96.2), `a5c416c5` feat: Changes view in the cockpit
+(96.1), plus 41 more since spec 95 and earlier (unchanged since
+the last digest).
 
 ## Needs you
 
 - No escalate lines (0 open user issues).
-- Veto window: clean. 113 "Owner mode's no-merge-gate tradeoff
-  is stated, not implicit" (#216), 114 "A lane's loop shape is
-  named, not implicit" (#217), 115 "A new verify leg is
-  designed to block real risk, not add noise" (#218), 116
-  "Automated review names its blind spots, not just its effort
-  level" (#219) all released today (veto sweep: vetoed 0,
-  released 4) and are live, unchunked specs on
-  `plan/README.md`. Sweep this tick: auto-promoted none
-  (nothing newly due).
-- Candidate queue silting trigger is active (the oldest pending
-  candidate is 54d, past the 45d threshold; 3 of 13 pending
-  >21d): still awaiting `/oversight`. Also re-evidenced today:
-  the pending "heartbeat's cadence check counts a quota-gate-
-  skipped tick as a successful run" candidate (score 4.8) hit
-  the identical blind spot again, this time on `march.yml` —
-  eight straight `success`-concluded no-op ticks over ~2.3
-  days (see `While you were out`), with three green heartbeat
-  runs inside that window never surfacing the silence. Not a
-  new proposal (the detection gap is already filed); see
-  `plan/CANDIDATES.md`'s re-evidence list.
-- Motion: `pulse.mjs --motion` reads `ok` (2026-W53 already
-  reaches the floor) — no stall.
+- Veto window: clean (no auto-promoted Held lines waiting).
+  Sweep this tick: auto-promoted none (nothing newly due).
+- Candidate queue silting trigger is still active (oldest
+  pending candidate 55d, past the 45d threshold; 3 of 13
+  pending >21d): still awaiting `/oversight`. Not a new
+  proposal — same gap as the last two digests.
+- Motion: `pulse.mjs --motion` reads `ok` (55 shipped this week
+  against a floor of 7.5) — no stall.
 - No open `[needs-user-call]` rows.
 - Secrets rotation log: 0 events (nothing to rotate).
 
 ## Today's intent
 
-Next ready chunk is **96.4** (a closed chunk's archive line
-opens its range in the same view, closes A4) — small, no
-`needs`, spec 96's last chunk. Top AUDIT finding is new this
-pass: `[HIGH, 7.2]` the `Read(.env.*)` deny glob in both
-`templates/claude/settings.json` and this repo's own
-`.claude/settings.json` also blocks `.env.example`, even
-though `guard.mjs` deliberately treats that file as safe to
-read — worth a narrow fix (`Read(.env)` / `Read(.env.workspace)`
-instead of the blanket glob) before an adopter's own agent
-hits the same false block mid-bootstrap.
+Next ready chunk is **98.1** (mirror every open durable
+question as one GitHub issue, closes A1/A4 — no `needs`, first
+chunk of spec 98). Top AUDIT finding is unchanged: `[HIGH, 7.2]`
+the `Read(.env.*)` deny glob in both `templates/claude/
+settings.json` and this repo's own `.claude/settings.json` also
+blocks `.env.example`, even though `guard.mjs` deliberately
+treats that file as safe to read — still worth the narrow fix
+(`Read(.env)` / `Read(.env.workspace)` instead of the blanket
+glob).
 
 ## Tuning proposals
 
-No new proposal. One re-evidence: the pending heartbeat-
-blind-spot candidate (score 4.8, `plan/CANDIDATES.md`) gained a
-fresh, dated occurrence from this window's eight quota no-ops,
-all `success`, all invisible to heartbeat — cited there with
-the run numbers rather than refiled. Everything else measured
-clean: the ceiling and quota gates both throttled correctly and
-recovered on their own (the stale-fail-open fix worked exactly
-as designed), motion sits at the floor, quota headroom is wide
-open in the fresh window, and Support is empty.
+None new. The ~10h daytime gap where GitHub dropped three
+march cron slots and one heartbeat slot is the kind of thing
+the realized-cadence alarm (`heartbeat.yml`) already watches
+for over a 72h window — this single gap recovered on its own
+(march resumed and shipped through 97 and into 98 the moment a
+slot fired again) and didn't trip that alarm, so it isn't filed
+as a new candidate. Everything else measured clean: quota
+headroom used productively without hitting the ceiling, motion
+sits well above the floor, and Support is empty.
