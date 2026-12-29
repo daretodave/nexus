@@ -34,7 +34,8 @@ you add, as `/plot` does).
 1. **Pre-flight:** `gh auth status || exit 3` (loop continues;
    awareness layers never hard-fail the march).
 2. **List candidates:** open issues without `triage:*` labels,
-   excluding `loop:opened` (the loop's own mirrors).
+   excluding `loop:opened` and `loop:durable-question` (the
+   loop's own mirrors).
 3. **Classify** each: `docs | bug | enhancement | lesson |
    question`. `lesson` = an adopter reporting something the
    kit taught wrong or missed — the highest-value class
@@ -131,7 +132,10 @@ Whatever skill ships the fix for issue `#N` (`/bug`'s `/plot
 ## 5. Hard rules
 
 1. Never delete or edit a reporter's words; quote them.
-2. `loop:opened` issues are never triaged (self-echo).
+2. `loop:opened` and `loop:durable-question` issues are never
+   triaged (self-echo; the latter has its own lifecycle —
+   `scripts/plan/durable-issues.mjs` /
+   `scripts/plan/durable-replies.mjs`).
 3. Ambiguous → `triage:needs-user`, never a guess-close.
 4. Labels created idempotently (`gh label create`, swallow
    "already exists").
@@ -159,7 +163,7 @@ Whatever skill ships the fix for issue `#N` (`/bug`'s `/plot
 
 ```bash
 gh issue list --repo daretodave/nexus --state open \
-  --search "-label:triage:loop-queued -label:triage:planned -label:triage:needs-user -label:triage:closed -label:triage:reviewed -label:loop:opened" \
+  --search "-label:triage:loop-queued -label:triage:planned -label:triage:needs-user -label:triage:closed -label:triage:reviewed -label:loop:opened -label:loop:durable-question" \
   --json number,title
 node scripts/plan/triage-match.mjs <N>   # spec | ambiguous | none | covered (--text, --json, --no-prs)
 node scripts/plan/support.mjs route <N> --kind bug   # bug (skills/bug.md now) | stock (route as today)
