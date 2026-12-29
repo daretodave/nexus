@@ -267,6 +267,31 @@
 - gate: npm --prefix packages/cli test
 - generator: cli-deps · filed 2026-12-28
 
+### [ ] [LOW, 1.5] plan/98-answer-by-phone.md (deleted) — whether an adopter's public repo should be able to keep durable-question issues private was never answered
+- category: coverage
+- impact: 3, ease: 5
+- evidence: spec 98 shipped one GitHub issue per open durable
+  question, with lettered choices and the recommended one
+  (98.1); the owner's reply — a bare letter or plain words —
+  lands on the row it mirrors, comments what it applied and
+  closes the issue, the same tick (98.2); and a reply shaped
+  like a secret is refused instead, never applied, with a
+  fixed comment pointing at `scripts/secrets-vault.mjs` (98.3)
+  — every Design bullet its Acceptance named. Its Open
+  questions section asked a second thing none of 98.1-98.3 ever
+  answered: "whether an adopter's public repo should be able to
+  keep these private, and where they would go." Today every
+  mirror issue is public on whatever repo hosts it; no A-ID or
+  chunk was ever written to change that before the spec closed
+  complete on 2026-12-29.
+- next: a candidate (or a direct `/plot`) for an adopter whose
+  repo is public to route durable-question mirrors somewhere
+  private instead (a private tracking repo, a draft issue, or
+  similar) — this mechanism is nexus's own cloud-loop feature
+  only so far, not yet in `templates/`, so the question matters
+  most once it is offered to adopters.
+- source: spec 98 close (98.3)
+
 ## Done
 
 ### [x] [MED, 4.2] /board @ desktop (fleet-to-tug) — claims panel truncates chunk titles with no way to recover them — this commit
