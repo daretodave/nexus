@@ -175,6 +175,15 @@ export function rowFields(text) {
 
 // --- issue body: the question, why it matters, lettered choices, and the no-reply default --------------------------
 
+/** The lettered choices for a row's fields: { A, B? } — A is the row's own suggested fix (recommended) with B as the
+ * free-words fallback when it has one, else just A inviting plain words. scripts/plan/durable-replies.mjs (98.2)
+ * reads this same mapping back to turn a bare "A"/"B" reply into the answer it stands for — keep the two in step. */
+export function choices(fields) {
+  return fields.fix
+    ? { A: fields.fix, B: 'Something else — reply in your own words' }
+    : { A: 'Reply in your own words — this row names no suggested fix to recommend.' };
+}
+
 /** The issue body for one durable question row: its text, why it matters when the row says, lettered choices with
  * its own suggested fix as the recommended one, and what happens if nobody answers (it stays open; the loop keeps
  * whatever default it already would — no new default is invented here). */
@@ -182,12 +191,9 @@ export function issueBody(q, fields = rowFields(q.text)) {
   const lines = [fields.question, ''];
   if (fields.why) lines.push(`Why it matters: ${fields.why}`, '');
   lines.push('Reply with a letter, or your own words:', '');
-  if (fields.fix) {
-    lines.push(`A. ${fields.fix} (recommended)`);
-    lines.push('B. Something else — reply in your own words');
-  } else {
-    lines.push('A. Reply in your own words — this row names no suggested fix to recommend.');
-  }
+  const ch = choices(fields);
+  lines.push(`A. ${ch.A}${fields.fix ? ' (recommended)' : ''}`);
+  if (ch.B) lines.push(`B. ${ch.B}`);
   lines.push('');
   lines.push('If nobody answers: this stays open, and the loop keeps whatever default it already would.');
   lines.push('');
