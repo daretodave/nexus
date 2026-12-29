@@ -9,6 +9,11 @@
 > it touched. Surfaced at upgrade time — see
 > `playbooks/upgrade.md`.
 
+- templates/scripts/plan/undo.mjs: a later chunk's commit that
+  touched the same files now names that chunk's own id in the
+  refusal (deduped across more than one touching commit), not
+  just its raw sha and subject — falling back to sha+subject
+  only when no archived range brackets it (2026-12-29, 97.2).
 - templates/skills/undo.md: new — `/undo <NN.k> <reason>`
   reverts a shipped chunk's archive range as one commit and
   puts it back in its spec, gated and landed per owner mode
