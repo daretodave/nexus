@@ -32,7 +32,7 @@ line goes; each line is a lock that times out, so it carries
 | # | Initiative | Spec | Status | Progress |
 |---|---|---|---|---|
 | 73 | Prompt audit joins the kit's prompt-maintenance story | [73-prompt-audit-story.md](73-prompt-audit-story.md) | planned | 0 of 2 chunks |
-| 98 | Answer the loop from your phone | [98-answer-by-phone.md](98-answer-by-phone.md) | planned | 0 of 3 chunks |
+| 98 | Answer the loop from your phone | [98-answer-by-phone.md](98-answer-by-phone.md) | planned | 1 of 3 chunks |
 | 101 | A second reader signs every chunk | [101-second-reader.md](101-second-reader.md) | planned | Not chunked yet. |
 | 102 | Every finished chunk carries its proof | [102-proof-of-done.md](102-proof-of-done.md) | planned | Not chunked yet. |
 | 105 | Your computer takes over when the cloud stops | [105-local-takes-over.md](105-local-takes-over.md) | planned | Not chunked yet. |

@@ -37,12 +37,9 @@ already where the loop files its issues.
 
 ## Acceptance
 
-- **A1** A durable question opens one issue, and a second tick
-  opens no other.
 - **A2** The owner's "B" is applied at the next tick, with the
   exchange kept in the commit body.
 - **A3** The same comment from anyone else changes nothing.
-- **A4** Answering in the GUI closes the issue.
 - **A5** A comment that looks like a key is not applied; the
   reply says to revoke it and use the vault.
 
@@ -50,34 +47,15 @@ already where the loop files its issues.
 
 - Whether an adopter's public repo should be able to keep these
   private, and where they would go.
+- Whether `scripts/plan/durable-issues.mjs` gets its own
+  `skills/march.md` step, or is wired in together with 98.2's
+  reply-reading step — left for 98.2's builder to decide.
 
 ## Chunks
-Measure: 5 open · 0 closed · next A6
+Measure: 3 open · 2 closed · next A6
 
-- [ ] **98.1** Mirror every open durable question as one
-  GitHub issue · M · closes A1, A4 · needs —
-  - Finds `[needs-user-call]` rows and spec "Open questions"
-    bullets across `plan/*.md` — the shape
-    `packages/cli/server/repo.mjs`'s `durableQuestions()`
-    already parses for the GUI, reread here standalone (no
-    CLI server to call into from a tick).
-  - One row → one issue, idempotent across ticks: find or
-    create by a dedicated label, the pattern
-    `templates/scripts/loop-issue.mjs`'s `spec-open` already
-    uses for spec mirrors.
-  - A row no longer open (closed by `/oversight`, the GUI
-    answer path, or any other skill) whose mirror issue is
-    still open → close it with a comment, the way
-    `scripts/generators/mirror-orphan.mjs` already closes a
-    mirror whose source is gone.
-  - Issue body: the question, why it matters (the row's own
-    category or evidence line, when it has one), lettered
-    choices with the row's own suggested fix as the
-    recommended one, and what happens if nobody answers (it
-    stays open; the loop keeps whatever default it already
-    would).
 - [ ] **98.2** Read the owner's reply and apply it next tick ·
-  M · closes A2, A3 · needs 98.1
+  M · closes A2, A3 · needs —
   - Lists open mirror issues whose newest comment is not the
     loop's own and comes from the repo's owner, by login and
     author association — the same `gh api
