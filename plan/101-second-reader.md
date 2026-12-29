@@ -55,4 +55,28 @@ test the promise.
 ## Chunks
 Measure: 5 open · 0 closed · next A6
 
-Not chunked yet.
+- [ ] **101.1** A fresh-context reader checks an M/L chunk's
+  diff against its acceptance bullets, advisory, its verdict
+  and model recorded beside the close · M · closes A2, A4 ·
+  needs —
+  - The reader's prompt carries the acceptance bullets and the
+    diff only — never the builder's report (spec Design,
+    bullet 1).
+  - Each A-ID gets met, not met or cannot tell, with the file
+    and line that shows it; "met" with no line is "cannot
+    tell" (Design, bullet 2).
+  - Default scope is M and L chunks; a knob in
+    `plan/bearings.md` widens it to S or stops the pass
+    (Design, bullet 6).
+  - Where another model is available the reader runs on it;
+    either way the model used is recorded next to the verdict
+    (Design, bullet 4).
+- [ ] **101.2** A seeded chunk whose test passes without
+  meeting its acceptance bullet is marked not met · S · closes
+  A1 · needs 101.1
+- [ ] **101.3** A chunk the reader marks not met twice is
+  parked for the owner, with both reasons, and never lands ·
+  M · closes A3 · needs 101.1
+- [ ] **101.4** `concepts/loop-honesty.md` names the cells the
+  reader now checks and says what is still trust · S · closes
+  A5 · needs 101.1
