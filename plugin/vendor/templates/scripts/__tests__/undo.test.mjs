@@ -4,10 +4,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { closeChunk, setLeft } from '../plan/settle.mjs';
 import {
+  allArchiveLines,
   appendUnderChunk,
   appendUndoLine,
   archiveLines,
   bumpLeft,
+  chunkForCommit,
+  conflictLabels,
   laterTouches,
   parseRange,
   reasonLine,
@@ -86,6 +89,76 @@ describe('laterTouches', () => {
   });
   it('is empty with no later commits at all', () => {
     assert.deepEqual(laterTouches([], ['scripts/plan/undo.mjs']), []);
+  });
+});
+
+describe('allArchiveLines', () => {
+  it('finds every id\'s lines, not just one (unlike archiveLines)', () => {
+    assert.deepEqual(allArchiveLines(ARCHIVE), [
+      { date: '2026-07-02', id: '02', says: "The kit's own verify gate", range: '84ea179' },
+      { date: '2026-07-03', id: '07.1', says: 'Reads land as first class', range: '30a55bdc..4c99eb6e' },
+    ]);
+  });
+  it('is empty for an empty archive', () => {
+    assert.deepEqual(allArchiveLines(''), []);
+  });
+});
+
+describe('chunkForCommit', () => {
+  const ORDER = ['aaaaaaa', 'bbbbbbb', 'ccccccc', 'ddddddd', 'eeeeeee', 'fffffff', '1111111'];
+  const LINES = [
+    { date: '2026-07-01', id: '95.3', says: 'adds thing', range: 'bbbbbbb..ccccccc' },
+    { date: '2026-07-05', id: '96.1', says: 'adds another', range: 'eeeeeee' },
+  ];
+  it('names the chunk whose range brackets the commit (either end)', () => {
+    assert.equal(chunkForCommit(ORDER, LINES, 'bbbbbbb'), '95.3');
+    assert.equal(chunkForCommit(ORDER, LINES, 'ccccccc'), '95.3');
+  });
+  it('names the chunk for a lone-commit range too', () => {
+    assert.equal(chunkForCommit(ORDER, LINES, 'eeeeeee'), '96.1');
+  });
+  it('is null when no range brackets the commit', () => {
+    assert.equal(chunkForCommit(ORDER, LINES, 'fffffff'), null);
+    assert.equal(chunkForCommit(ORDER, LINES, '1111111'), null);
+  });
+  it('is null when the commit is not even in order', () => {
+    assert.equal(chunkForCommit(ORDER, LINES, 'zzzzzzz'), null);
+  });
+  it('matches an abbreviated range sha against a fuller one in order', () => {
+    const order = ['aaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccc'];
+    const lines = [{ date: '2026-07-01', id: '95.3', says: 'x', range: 'bbbbbbb' }];
+    assert.equal(chunkForCommit(order, lines, 'bbbbbbbbbbbbbbbbbbbb'), '95.3');
+  });
+});
+
+describe('conflictLabels', () => {
+  const ORDER = ['aaaaaaa', 'bbbbbbb', 'ccccccc', 'ddddddd', 'eeeeeee', 'fffffff', '1111111'];
+  const LINES = [
+    { date: '2026-07-01', id: '95.3', says: 'adds thing', range: 'bbbbbbb..ccccccc' },
+    { date: '2026-07-05', id: '96.1', says: 'adds another', range: 'eeeeeee' },
+  ];
+  it('names the chunk id when the conflicting commit resolves to one', () => {
+    const conflicts = [{ sha: 'bbbbbbb', subject: 'feat: touches it', files: [] }];
+    assert.deepEqual(conflictLabels(conflicts, ORDER, LINES), ['95.3']);
+  });
+  it('dedups when two conflicting commits resolve to the same chunk', () => {
+    const conflicts = [
+      { sha: 'bbbbbbb', subject: 'feat: touches it', files: [] },
+      { sha: 'ccccccc', subject: 'feat: touches it again', files: [] },
+    ];
+    assert.deepEqual(conflictLabels(conflicts, ORDER, LINES), ['95.3']);
+  });
+  it('falls back to sha+subject when a conflicting commit resolves to no chunk', () => {
+    const conflicts = [{ sha: 'fffffff', subject: 'chore: settle only', files: [] }];
+    assert.deepEqual(conflictLabels(conflicts, ORDER, LINES), ['fffffff (chore: settle only)']);
+  });
+  it('mixes chunk ids and sha fallbacks, in order, each deduped on its own terms', () => {
+    const conflicts = [
+      { sha: 'fffffff', subject: 'chore: settle only', files: [] },
+      { sha: 'bbbbbbb', subject: 'feat: touches it', files: [] },
+      { sha: 'eeeeeee', subject: 'feat: another chunk', files: [] },
+    ];
+    assert.deepEqual(conflictLabels(conflicts, ORDER, LINES), ['fffffff (chore: settle only)', '95.3', '96.1']);
   });
 });
 
