@@ -11,7 +11,9 @@ import {
   bumpLeft,
   chunkForCommit,
   conflictLabels,
+  isMigrationPath,
   laterTouches,
+  migrationPaths,
   parseRange,
   reasonLine,
   restoreRoadmapRow,
@@ -89,6 +91,39 @@ describe('laterTouches', () => {
   });
   it('is empty with no later commits at all', () => {
     assert.deepEqual(laterTouches([], ['scripts/plan/undo.mjs']), []);
+  });
+});
+
+describe('isMigrationPath', () => {
+  it('flags a supabase migration file', () => {
+    assert.equal(isMigrationPath('supabase/migrations/0001_init.sql'), true);
+  });
+  it('flags a prisma migration file nested one level deeper', () => {
+    assert.equal(isMigrationPath('prisma/migrations/20230101_init/migration.sql'), true);
+  });
+  it('flags a bare migrations/ directory', () => {
+    assert.equal(isMigrationPath('migrations/foo.sql'), true);
+  });
+  it('is case-insensitive', () => {
+    assert.equal(isMigrationPath('Migrations/x.sql'), true);
+  });
+  it('is false for a non-migration path', () => {
+    assert.equal(isMigrationPath('scripts/plan/undo.mjs'), false);
+  });
+  it('is false for a path that merely contains the substring, no real segment', () => {
+    assert.equal(isMigrationPath('my-migrations-notes.md'), false);
+  });
+});
+
+describe('migrationPaths', () => {
+  it('filters a mixed array down to just the matching ones, in order', () => {
+    assert.deepEqual(
+      migrationPaths(['scripts/plan/undo.mjs', 'supabase/migrations/0001_init.sql', 'my-migrations-notes.md', 'prisma/migrations/20230101_init/migration.sql']),
+      ['supabase/migrations/0001_init.sql', 'prisma/migrations/20230101_init/migration.sql'],
+    );
+  });
+  it('is empty when nothing matches', () => {
+    assert.deepEqual(migrationPaths(['scripts/plan/undo.mjs']), []);
   });
 });
 
