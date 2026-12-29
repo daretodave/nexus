@@ -392,3 +392,4 @@ still pending at the move and live on as specs.
 - 2026-12-28 · 97.1 · /undo <NN.k> <reason> reverts a chunk's range, gated · 3a8928ad..fcae13d7
 - 2026-12-29 · 97.2 · Undo's conflict refusal names the later chunk, not its sha · 5cfe1535..100de70a
 - 2026-12-29 · 97.3 · A range holding a migration refuses the undo, by name · a77aa3a8..f3e97d3c
+- 2026-12-29 · 97.4 · The Changes screen previews an undo's guards before it writes · 6e558654..1088555f

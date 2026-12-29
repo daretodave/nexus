@@ -47,7 +47,4 @@ It is written for an incident, not for "I do not like that one".
 ## Chunks
 Measure: 1 open · 4 closed · next A6
 
-- [ ] **97.4** An Undo button on a closed chunk's archive-range
-  view (the Changes screen, 96.4) previews the revert — and
-  runs the same conflict and migration guards — before
-  anything is written · M · partial A5 · needs —
+Not chunked yet.
