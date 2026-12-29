@@ -56,6 +56,56 @@ export function laterTouches(laterCommits, paths) {
   return laterCommits.filter((c) => c.files.some((f) => set.has(f)));
 }
 
+/** Every ARCHIVE.md line across every chunk id (not just one, unlike `archiveLines`) — the same shape, unscoped,
+ * so a conflicting commit's own chunk can be found by checking every range rather than the chunk being undone. */
+export function allArchiveLines(archive) {
+  const re = /^- (\d{4}-\d{2}-\d{2}) · (\d{2,}(?:\.\w+)?)(?: \([^)]*\))? · (.+) · (\S+)$/gm;
+  return [...(archive ?? '').matchAll(re)].map((m) => ({ date: m[1], id: m[2], says: m[3], range: m[4] }));
+}
+
+/**
+ * The chunk id whose archived range contains commit `sha`, or null when no line's range brackets it (it landed
+ * outside any chunk close — a settle-only or lock-sweep commit, say): the caller falls back to sha+subject rather
+ * than guess. `order` is every commit on the branch, oldest first (history here is a straight line — this repo
+ * never force-pushes or merges feature work — so a plain index comparison is enough, no merge-base needed);
+ * `lines` is `allArchiveLines`'s own output. A range's first/last may be an abbreviated sha, matched by prefix.
+ */
+export function chunkForCommit(order, lines, sha) {
+  const indexOf = (abbrev) => order.findIndex((full) => full.startsWith(abbrev));
+  const shaIdx = indexOf(sha);
+  if (shaIdx < 0) return null;
+  for (const line of lines) {
+    const range = parseRange(line.range);
+    if (!range) continue;
+    const firstIdx = indexOf(range.first);
+    const lastIdx = indexOf(range.last);
+    if (firstIdx < 0 || lastIdx < 0) continue;
+    if (shaIdx >= firstIdx && shaIdx <= lastIdx) return line.id;
+  }
+  return null;
+}
+
+/**
+ * `laterTouches`'s conflicts, named for the refusal message: each commit's own chunk id when `chunkForCommit`
+ * resolves one — deduped, since one chunk's range can touch the conflicting path more than once but should only be
+ * named once — else that commit's sha+subject, as 97.1 always named it. Order follows `conflicts`.
+ */
+export function conflictLabels(conflicts, order, lines) {
+  const seen = new Set();
+  const labels = [];
+  for (const c of conflicts) {
+    const chunkId = chunkForCommit(order, lines, c.sha);
+    if (chunkId) {
+      if (seen.has(chunkId)) continue;
+      seen.add(chunkId);
+      labels.push(chunkId);
+    } else {
+      labels.push(`${c.sha.slice(0, 8)} (${c.subject})`);
+    }
+  }
+  return labels;
+}
+
 /** A sub-bullet line, two-space indented like every other one under a chunk, saying why it's back. */
 export function reasonLine(date, reason) {
   return `  - Undone ${date}: ${reason}`;
@@ -223,7 +273,10 @@ export function main(argv, { cwd = process.cwd() } = {}) {
   }));
   const conflicts = laterTouches(laterCommits, paths);
   if (conflicts.length) {
-    return refuse(`${id} isn't the newest thing on its own files — ${conflicts.map((c) => `${c.sha.slice(0, 8)} (${c.subject})`).join(', ')} touched them after it landed; undo that first, or plot the change forward`);
+    // Oldest first, the whole branch: chunkForCommit's own ordering contract (a straight line, no merges).
+    const order = git(['log', '--format=%H', '--reverse'], root).split('\n').filter(Boolean);
+    const labels = conflictLabels(conflicts, order, allArchiveLines(archive));
+    return refuse(`${id} isn't the newest thing on its own files — ${labels.join(', ')} touched them after it landed; undo that first, or plot the change forward`);
   }
 
   // Guard 2 + the restore itself: the spec, exactly as closing id would leave it, or refuse rather than guess.
