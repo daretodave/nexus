@@ -9,6 +9,10 @@
 > it touched. Surfaced at upgrade time — see
 > `playbooks/upgrade.md`.
 
+- templates/scripts/plan/undo.mjs: a range holding a migration
+  now refuses the undo outright, pointing to
+  playbooks/recovery.md, rather than attempt to reverse it
+  (2026-12-29, 97.3).
 - templates/scripts/plan/undo.mjs: a later chunk's commit that
   touched the same files now names that chunk's own id in the
   refusal (deduped across more than one touching commit), not
